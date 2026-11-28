@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | behaviour-note-checks | none | done c06db910 |
-| F01 | Carried-note Fix says to drop the marker after a re-run | none | doing |
+| F01 | Carried-note Fix says to drop the marker after a re-run | none | done e11be206 |
 | F02 | AC2 test with a Range end behind HEAD | none | doing |
 
 ## Open questions
