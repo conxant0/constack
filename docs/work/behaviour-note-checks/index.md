@@ -21,3 +21,4 @@ none
 
 ## Rulings
 - 2026-11-28, P1 (direct): owner chose the loose count format, any "<n> of <m>" inside the measured brackets passes, so counts written in words (retro-log finding) are accepted
+- 2026-11-28, P1 (direct): skills/build/scripts/test/check-review-warnings-test.sh may change: US-1.AC2 message says "reviewed commit" not "Range end", owner approved, because /pr treats "Range end" lines as a stale range
