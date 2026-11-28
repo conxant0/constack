@@ -1,0 +1,22 @@
+# Behaviour note checks: build index
+
+Spec: docs/work/behaviour-note-checks/spec.md
+Branch: feature/behaviour-note-checks
+Base: origin/main
+Test command: test/run-all.sh <python3 that has pytest, e.g. a venv's bin/python3>
+
+Status values: todo | doing | done <merge sha> | blocked: <reason>
+
+| Part | Title | Blocked by | Status |
+|---|---|---|---|
+| P1 | behaviour-note-checks | none | todo |
+
+## Open questions
+
+none
+
+## Parts
+
+- P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/build/scripts/wf, skills/build/scripts/test/check-review-warnings-test.sh, skills/final-review/references/behaviour.md, skills/final-review/assets/review-template.md
+
+## Rulings
