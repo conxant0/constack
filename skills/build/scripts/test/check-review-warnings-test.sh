@@ -141,6 +141,20 @@ out=$("$wf" check-review "$F"); rc=$?
 review_beh "$E" '- a.sh:3: x. Common: no.' '### Notes' "$C" "- empty input. Common: no (measured: 0 of 1). (carried from $T)"
 out=$("$wf" check-review "$F")
 ! grep -q 'Range end' <<<"$out" || bad "behaviour lines must not say Range end (/pr reads it as a stale range): $out"
+# A Range end E2 that is not HEAD: a.sh changes between S2 and E2, then HEAD puts it back,
+# so S2..HEAD is unchanged while S2..E2 is changed; and the reverse case.
+echo 1 > "$R/a.sh"; git -C "$R" commit -qam s2; S2=$(git -C "$R" rev-parse --short=7 HEAD)
+echo 3 > "$R/a.sh"; git -C "$R" commit -qam e2; E2=$(git -C "$R" rev-parse HEAD)
+echo 1 > "$R/a.sh"; git -C "$R" commit -qam back
+C2="- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from $S2)"
+review_beh "$E2" 'none' '### Notes' "$C2"
+out=$("$wf" check-review "$F")
+grep -qF "$F:$(lno "$C2"): note carried from $S2 cites a.sh, which changed between $S2 and the reviewed commit ${E2:0:9}." <<<"$out" || bad "US-1.AC2 [Range end behind HEAD] line: $out"
+B2=$(git -C "$R" rev-parse --short=7 HEAD); echo 4 > "$R/a.sh"; git -C "$R" commit -qam later
+C3="- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from $B2)"
+review_beh "$B2" 'none' '### Notes' "$C3"
+out=$("$wf" check-review "$F")
+grep -qF "note carried from $B2" <<<"$out" && bad "US-1.AC2 [unchanged to Range end, changed after] flagged: $out"
 
 fix3='Fix: write it as "<file>:<line> ... carried from <sha>" with a commit sha from this repo, or re-run its probe and drop "carried from".'
 for N in "- empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from $T)" \
