@@ -84,7 +84,7 @@ grep -qF "check warning fixed-in names no done ticket: $L1. Fix: name a ticket t
 mv "$d/index.md" "$R/docs/work/f/index.md"
 
 rm -f "$R/docs/work/f/check-warnings.log"
-review_beh() { # review_beh <range end> <lines...>: a clean PASS review whose ## Behaviour holds the given lines
+review_beh() {
   local e=$1; shift
   { echo 'Verdict: PASS'; echo 'Spec: docs/work/f/spec.md'; echo "Range: $head...$e"
     echo; echo '## Acceptance criteria'; echo '| AC | Test | Test checks the AC | Note |'; echo '| US-1.AC1 | t | yes | |'
