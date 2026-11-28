@@ -551,6 +551,21 @@ check_review() {
       changed=$(git -C "$root" diff --name-only "$end" "$head" | grep -vE "\.md\$|(^|/)docs/|$test_re" | head -n 5 | paste -sd, - | sed 's/,/, /g')
       [ -z "$changed" ] || out="$out${out:+$'\n'}$f:$ln: $changed changed since the Range end ${end:0:9}. Fix: re-run /final-review $spec (a delta run covers only these)."
     fi
+    if git -C "$root" rev-parse -q --verify "${end:-none}^{commit}" >/dev/null && [ "$end" != HEAD ]; then
+      while IFS=$'\t' read -r n sha path; do
+        if [ "$path" != - ] && git -C "$root" rev-parse -q --verify "$sha^{commit}" >/dev/null; then
+          git -C "$root" diff --quiet "$sha" "$end" -- "$path" || out="$out${out:+$'\n'}$f:$n: note carried from $sha cites $path, which changed between $sha and the Range end ${end:0:9}. Fix: re-run the note's probe and paste its output, or drop the note."
+        fi
+      done < <(awk '
+        /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); next }
+        sec == "Behaviour" && /^- / && tolower($0) ~ /carried from/ {
+          l=tolower($0); sha="-"; path="-"
+          if (match(l, /carried from [0-9a-f][0-9a-f][0-9a-f][0-9a-f]+/)) sha=substr(l, RSTART + 13, RLENGTH - 13)
+          t=$0; gsub(/`/, "", t)
+          if (match(t, /[^ ():,]+:[0-9]+/)) { path=substr(t, RSTART, RLENGTH); sub(/:[0-9]+$/, "", path) }
+          printf "%d\t%s\t%s\n", FNR, sha, path
+        }' "$f")
+    fi
   fi
   [ -z "$out" ] || { printf '%s\n' "$out"; exit 1; }
 }
