@@ -556,7 +556,7 @@ check_review() {
     if git -C "$root" rev-parse -q --verify "${end:-none}^{commit}" >/dev/null && [ "$end" != HEAD ]; then
       while IFS=$'\t' read -r n sha path; do
         if [ "$path" != - ] && git -C "$root" rev-parse -q --verify "$sha^{commit}" >/dev/null && git -C "$root" cat-file -e "$sha:$path" 2>/dev/null; then
-          git -C "$root" diff --quiet "$sha" "$end" -- "$path" || out="$out${out:+$'\n'}$f:$n: note carried from $sha cites $path, which changed between $sha and the reviewed commit ${end:0:9}. Fix: re-run the note's probe and paste its output, or drop the note."
+          git -C "$root" diff --quiet "$sha" "$end" -- "$path" || out="$out${out:+$'\n'}$f:$n: note carried from $sha cites $path, which changed between $sha and the reviewed commit ${end:0:9}. Fix: re-run the note's probe and paste its output, or drop the note. After a re-run, drop \"carried from $sha\" from the line."
         else out="$out${out:+$'\n'}$f:$n: note says \"carried from\" but names no <file>:<line> or no commit sha that exists. Fix: write it as \"<file>:<line> ... carried from <sha>\" with a commit sha from this repo, or re-run its probe and drop \"carried from\"."
         fi
       done < <(awk '
