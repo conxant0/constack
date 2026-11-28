@@ -59,7 +59,9 @@
 #                            the AC, no Verify row says fail or not run, no Verify line starts "not run:" but "not run: no verify skill" (optionally followed by " ", "(" or "."), Fix tickets and OPEN are none or absent (an "overruled by hand" PASS may keep
 #                            OPEN). Full suite is not judged: a PASS may record baseline failures. FAIL: Fix tickets
 #                            or OPEN is not none. Either verdict: no row says partly, a no row's Note starts "Mutation:", the Range end is a sha, an ancestor of head (default
-#                            HEAD), and nothing but docs, *.md or tests changed since; each such line names "Range end". One file:line: problem. Fix: ... per line, exit 1 on any.
+#                            HEAD), and nothing but docs, *.md or tests changed since; each such line names "Range end". Every "- " line under ## Behaviour
+#                            says "Common: yes|no (measured: <n> of <m>", and one saying "carried from <sha>" names a <file>:<line>
+#                            unchanged between that sha and the Range end. One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf verify-skill          The verify skill /final-review step 6b follows, run inside the repo under review: the repo's own
 #                            .claude/skills/verify/SKILL.md (absolute path), else the file git config constack.verify names if it
 #                            exists, else "none" (exit 0). Exit 1 with one "not run: verify skill missing: ... Fix: ..." line when
