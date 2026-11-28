@@ -115,4 +115,17 @@ review_beh "$head" 'none' '### Notes' '- (dropped: a.sh:3 x, the spec chose it)'
 out=$("$wf" check-review "$F")
 grep -qF "Behaviour line has no measured count" <<<"$out" || bad "US-1.AC1 [dropped] accepted: $out"
 
+echo 1 > "$R/a.sh"; git -C "$R" add -A; git -C "$R" commit -q -m s; S=$(git -C "$R" rev-parse --short=7 HEAD)
+echo 2 > "$R/a.sh"; git -C "$R" commit -qam t; T=$(git -C "$R" rev-parse --short=7 HEAD)
+echo 1 > "$R/z.sh"; git -C "$R" add -A; git -C "$R" commit -q -m e; E=$(git -C "$R" rev-parse HEAD)
+C="- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from $S)"
+review_beh "$E" 'none' '### Notes' "$C"
+out=$("$wf" check-review "$F"); rc=$?
+[ $rc = 1 ] || bad "US-1.AC2 [changed] exit $rc, want 1: $out"
+grep -qF "$F:$(lno "$C"): note carried from $S cites a.sh, which changed between $S and the Range end ${E:0:9}. Fix: re-run the note's probe and paste its output, or drop the note." <<<"$out" || bad "US-1.AC2 [changed] line: $out"
+U="- \`a.sh\`:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither. Carried from $T"
+review_beh "$E" 'none' '### Notes' "$U"
+out=$("$wf" check-review "$F"); rc=$?
+[ $rc = 0 ] || bad "US-1.AC2 [unchanged] exit $rc, want 0: $out"
+
 [ $fail = 0 ] && echo "OK check-review-warnings-test"; exit $fail
