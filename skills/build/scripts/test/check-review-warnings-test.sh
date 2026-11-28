@@ -145,7 +145,8 @@ out=$("$wf" check-review "$F")
 fix3='Fix: write it as "<file>:<line> ... carried from <sha>" with a commit sha from this repo, or re-run its probe and drop "carried from".'
 for N in "- empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from $T)" \
          "- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from 0badc0de)" \
-         "- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from the last review)"; do
+         "- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from the last review)" \
+         "- wf:367: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from $T)"; do
   review_beh "$E" 'none' '### Notes' "$N"
   out=$("$wf" check-review "$F"); rc=$?
   [ $rc = 1 ] || bad "US-1.AC3 [$N] exit $rc, want 1: $out"
