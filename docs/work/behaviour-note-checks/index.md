@@ -3,13 +3,14 @@
 Spec: docs/work/behaviour-note-checks/spec.md
 Branch: feature/behaviour-note-checks
 Base: origin/main
-Test command: `test/run-all.sh ~/.local/share/constack/venv/bin/python3` (any python3 with pytest works)
+Test command: `test/run-all.sh ~/.local/share/constack/venv/bin/python3`
 
 Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | behaviour-note-checks | none | done c06db910 |
+| F01 | Carried-note Fix says to drop the marker after a re-run | none | todo |
 
 ## Open questions
 
@@ -23,3 +24,4 @@ none
 - 2026-11-28, P1 (direct): owner chose the loose count format, any "<n> of <m>" inside the measured brackets passes, so counts written in words (retro-log finding) are accepted
 - 2026-11-28, P1 (direct): skills/build/scripts/test/check-review-warnings-test.sh may change: US-1.AC2 message says "reviewed commit" not "Range end", owner approved, because /pr treats "Range end" lines as a stale range
 - 2026-11-28, P1 (direct): owner chose to fail a carried note whose cited file does not exist at its sha, since git diff reports a missing file as unchanged
+- 2026-11-28, final-review (fable): index Test command line had a note after the command, so review-lanes could not run the suite; decided: remove the note by hand, Out of Scope line plus TODOS.md entry for wf check-plan; why: the smaller change (preference 2)
