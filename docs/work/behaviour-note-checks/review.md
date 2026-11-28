@@ -2,7 +2,7 @@
 
 Verdict: PASS
 Spec: docs/work/behaviour-note-checks/spec.md
-Range: origin/main...ccb51e09d3dd4947c7e0bd1d2309f8bc8ed327fa
+Range: origin/main...abe9c30f5fff5663b17f17b63f61ca7a5d1bd142
 Mode: delta since 4c0b6267d3c7324abc2e103dca922c9a3ea2fd94
 Date: 2026-11-29
 
@@ -10,10 +10,10 @@ Date: 2026-11-29
 
 | AC | Red commit | Test checks the AC | Note |
 |---|---|---|---|
-| US-1.AC1 | 2c37488, 1e9f65f | yes | Re-judged (its test file changed since 4c0b626). Its assertions are unchanged: bare `Common: no.` fails as a finding and as a note, with the line number and the exact `Fix:`; the counted form, words before `<n> of <m>`, and `none` pass; `(measured: 10 rows)` fails. Commit 4c09559 records that cutting the Behaviour regex to `Common: (yes\|no)` fails `US-1.AC1 [finding]`. |
-| US-1.AC2 | 22d11a4, fc318e9 (guard) | yes | The guard adds a case where the file differs at the Range end but matches again at HEAD. Its Mutation patch (diff against HEAD instead of the Range end) was applied at ccb51e0 and the test failed with `US-1.AC2 [Range end behind HEAD] line`. ccb51e0 adds the reverse case: unchanged up to the Range end, changed after it, must not be flagged. AC2 already held before F02, because wf compared against `$end` at 4c0b626. |
+| US-1.AC1 | 2c37488, 1e9f65f | yes | Re-judged (its test file changed since 4c0b626). Its assertions are unchanged: bare `Common: no.` fails as a finding and as a note, with the line number and the exact `Fix:`; the counted form, words before `<n> of <m>`, and `none` pass; `(measured: 10 rows)` fails. Commit 2d9de20 records that cutting the Behaviour regex to `Common: (yes\|no)` fails `US-1.AC1 [finding]`. |
+| US-1.AC2 | 22d11a4, 495343f (guard) | yes | The guard adds a case where the file differs at the Range end but matches again at HEAD. Its Mutation patch (diff against HEAD instead of the Range end) was applied at abe9c30 and the test failed with `US-1.AC2 [Range end behind HEAD] line`. abe9c30 adds the reverse case: unchanged up to the Range end, changed after it, must not be flagged. AC2 already held before F02, because wf compared against `$end` at 4c0b626. |
 | US-1.AC3 | efaf093, 0e1efef | yes | Re-judged. With the `cat-file -e "$sha:$path"` check removed from wf, the test fails at `US-1.AC3 [- wf:367: ...]`. |
-| US-1.AC4 | f0b4a40 | yes | Asserts the full line, which keeps AC2's `Fix:` word for word and adds `After a re-run, drop "carried from <sha>" from the line.` It also asserts that the note rewritten with the probe output and no marker exits 0. Removing the added sentence from wf fails `US-1.AC4 [fix text] line`. |
+| US-1.AC4 | 44f48b2 | yes | Asserts the full line, which keeps AC2's `Fix:` word for word and adds `After a re-run, drop "carried from <sha>" from the line.` It also asserts that the note rewritten with the probe output and no marker exits 0. Removing the added sentence from wf fails `US-1.AC4 [fix text] line`. |
 
 Copy: `LANE wording: PASS`. It mutated nothing because the branch changes no Python file. `wf` is a bash script; each AC's test asserts its full `Fix:` text.
 
