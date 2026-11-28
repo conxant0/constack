@@ -111,6 +111,17 @@ out=$("$wf" check-review "$F"); rc=$?
 review_beh "$head" 'none' '### Notes' 'none'
 out=$("$wf" check-review "$F"); rc=$?
 [ $rc = 0 ] || bad "US-1.AC1 [none] exit $rc, want 0: $out"
+W='- a.sh:3: x. Common: yes (measured: 10 scheduled rows in 4 log files across 2 of 15 project folders). Money: no.'
+review_beh "$head" "$W" '### Notes' 'none'
+out=$("$wf" check-review "$F"); rc=$?
+[ $rc = 0 ] || bad "US-1.AC1 [words before n of m] exit $rc, want 0: $out"
+for N in '- a.sh:3: x. Common: yes (measured: 10 rows). neither' \
+         '- a.sh:3: x. Common: no (measured: none of the callers). neither' \
+         '- a.sh:3: x. Common: no (measured: 0 rows) in 2 of 15 folders. neither'; do
+  review_beh "$head" 'none' '### Notes' "$N"
+  out=$("$wf" check-review "$F")
+  grep -qF "$F:$(lno "$N"): Behaviour line has no measured count. $fixC" <<<"$out" || bad "US-1.AC1 [$N] accepted: $out"
+done
 review_beh "$head" 'none' '### Notes' '- (dropped: a.sh:3 x, the spec chose it)'
 out=$("$wf" check-review "$F")
 grep -qF "Behaviour line has no measured count" <<<"$out" || bad "US-1.AC1 [dropped] accepted: $out"
