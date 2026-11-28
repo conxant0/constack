@@ -3,7 +3,7 @@
 Spec: docs/work/behaviour-note-checks/spec.md
 Branch: feature/behaviour-note-checks
 Base: origin/main
-Test command: test/run-all.sh <python3 that has pytest, e.g. a venv's bin/python3>
+Test command: `test/run-all.sh ~/.local/share/constack/venv/bin/python3` (any python3 with pytest works)
 
 Status values: todo | doing | done <merge sha> | blocked: <reason>
 
