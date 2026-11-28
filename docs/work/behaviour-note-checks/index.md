@@ -20,3 +20,4 @@ none
 - P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/build/scripts/wf, skills/build/scripts/test/check-review-warnings-test.sh, skills/final-review/references/behaviour.md, skills/final-review/assets/review-template.md
 
 ## Rulings
+- 2026-11-28, P1 (direct): owner chose the loose count format, any "<n> of <m>" inside the measured brackets passes, so counts written in words (retro-log finding) are accepted
