@@ -83,4 +83,36 @@ out=$("$wf" check-review "$R/docs/work/f/review.md"); rc=$?
 grep -qF "check warning fixed-in names no done ticket: $L1. Fix: name a ticket the index records done, or grade it real: <reason> (F<nn>) with a fix ticket." <<<"$out" || bad "AC15 [no index] line: $out"
 mv "$d/index.md" "$R/docs/work/f/index.md"
 
+rm -f "$R/docs/work/f/check-warnings.log"
+review_beh() { # review_beh <range end> <lines...>: a clean PASS review whose ## Behaviour holds the given lines
+  local e=$1; shift
+  { echo 'Verdict: PASS'; echo 'Spec: docs/work/f/spec.md'; echo "Range: $head...$e"
+    echo; echo '## Acceptance criteria'; echo '| AC | Test | Test checks the AC | Note |'; echo '| US-1.AC1 | t | yes | |'
+    echo; echo '## Behaviour'; echo; for r in "$@"; do echo "$r"; done
+    echo; echo '## Fix tickets'; echo 'none'
+    echo; echo '## OPEN'; echo 'none'
+  } > "$R/docs/work/f/review.md"
+}
+lno() { grep -nF -- "$1" "$R/docs/work/f/review.md" | head -n 1 | cut -d: -f1; }
+F=$R/docs/work/f/review.md
+fixC='Fix: count the real rows, folders or callers it affects and write "Common: yes|no (measured: <n> of <m> <what>)" on this bullet line.'
+
+B='- a.sh:3: empty input prints nothing. Common: no. neither'
+for where in finding note; do
+  if [ $where = finding ]; then review_beh "$head" "$B" '### Notes' 'none'; else review_beh "$head" 'none' '### Notes' "$B"; fi
+  out=$("$wf" check-review "$F"); rc=$?
+  [ $rc = 1 ] || bad "US-1.AC1 [$where] exit $rc, want 1: $out"
+  grep -qF "$F:$(lno "$B"): Behaviour line has no measured count. $fixC" <<<"$out" || bad "US-1.AC1 [$where] line: $out"
+done
+G='- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither'
+review_beh "$head" "$G" '### Notes' "$G"
+out=$("$wf" check-review "$F"); rc=$?
+[ $rc = 0 ] || bad "US-1.AC1 [counted] exit $rc, want 0: $out"
+review_beh "$head" 'none' '### Notes' 'none'
+out=$("$wf" check-review "$F"); rc=$?
+[ $rc = 0 ] || bad "US-1.AC1 [none] exit $rc, want 0: $out"
+review_beh "$head" 'none' '### Notes' '- (dropped: a.sh:3 x, the spec chose it)'
+out=$("$wf" check-review "$F")
+grep -qF "Behaviour line has no measured count" <<<"$out" || bad "US-1.AC1 [dropped] accepted: $out"
+
 [ $fail = 0 ] && echo "OK check-review-warnings-test"; exit $fail
