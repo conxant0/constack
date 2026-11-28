@@ -149,8 +149,6 @@ out=$("$wf" check-review "$F"); rc=$?
 review_beh "$E" '- a.sh:3: x. Common: no.' '### Notes' "$C" "- empty input. Common: no (measured: 0 of 1). (carried from $T)"
 out=$("$wf" check-review "$F")
 ! grep -q 'Range end' <<<"$out" || bad "behaviour lines must not say Range end (/pr reads it as a stale range): $out"
-# A Range end E2 that is not HEAD: a.sh changes between S2 and E2, then HEAD puts it back,
-# so S2..HEAD is unchanged while S2..E2 is changed; and the reverse case.
 echo 1 > "$R/a.sh"; git -C "$R" commit -qam s2; S2=$(git -C "$R" rev-parse --short=7 HEAD)
 echo 3 > "$R/a.sh"; git -C "$R" commit -qam e2; E2=$(git -C "$R" rev-parse HEAD)
 echo 1 > "$R/a.sh"; git -C "$R" commit -qam back
