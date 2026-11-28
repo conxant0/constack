@@ -128,4 +128,14 @@ review_beh "$E" 'none' '### Notes' "$U"
 out=$("$wf" check-review "$F"); rc=$?
 [ $rc = 0 ] || bad "US-1.AC2 [unchanged] exit $rc, want 0: $out"
 
+fix3='Fix: write it as "<file>:<line> ... carried from <sha>" with a commit sha from this repo, or re-run its probe and drop "carried from".'
+for N in "- empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from $T)" \
+         "- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from 0badc0de)" \
+         "- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from the last review)"; do
+  review_beh "$E" 'none' '### Notes' "$N"
+  out=$("$wf" check-review "$F"); rc=$?
+  [ $rc = 1 ] || bad "US-1.AC3 [$N] exit $rc, want 1: $out"
+  grep -qF "$F:$(lno "$N"): note says \"carried from\" but names no <file>:<line> or no commit sha that exists. $fix3" <<<"$out" || bad "US-1.AC3 [$N] line: $out"
+done
+
 [ $fail = 0 ] && echo "OK check-review-warnings-test"; exit $fail
