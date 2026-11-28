@@ -25,3 +25,4 @@ none
 - 2026-11-28, P1 (direct): skills/build/scripts/test/check-review-warnings-test.sh may change: US-1.AC2 message says "reviewed commit" not "Range end", owner approved, because /pr treats "Range end" lines as a stale range
 - 2026-11-28, P1 (direct): owner chose to fail a carried note whose cited file does not exist at its sha, since git diff reports a missing file as unchanged
 - 2026-11-28, final-review (fable): index Test command line had a note after the command, so review-lanes could not run the suite; decided: remove the note by hand, Out of Scope line plus TODOS.md entry for wf check-plan; why: the smaller change (preference 2)
+- 2026-11-28, final-review (fable): wording of the new AC for the carried-note Fix loop (wf:559); decided: US-1.AC4, keep the AC2 Fix sentence word for word and append one sentence telling the reviewer to drop the marker after a re-run; why: existing behaviour stays, the AC2 assertion is not edited (preference 3)
