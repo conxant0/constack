@@ -22,6 +22,6 @@ Re-run each probe yourself and answer money and common again from its output; wh
 - **Finding:** money or common is yes, and the index's `Base:` (also on a delta run, where `<BASE>` is `PREV`) gives a different reply. It fails the verdict and goes to the user in step 8.
 - **Note:** everything else. One line under `### Notes` in `## Behaviour`: `file:line`, the state, and `older` (same reply at `Base:`) or `neither`. No ticket, no AC.
 
-Every finding and note writes its common answer on its bullet line as `Common: yes|no (measured: <n> of <m> <what>)`, counted from real rows, folders or callers. On a delta run, a note copied from the previous `review.md` ends `carried from <PREV short sha>` and keeps its `file:line`; copy it only if that file is unchanged between that sha and HEAD, else re-run its probe. A dropped bug gets no line. `wf check-review` fails any line that breaks this.
+Every finding and note writes its common answer on its bullet line as `Common: yes|no (measured: <n> of <m> <what>)`, counted from real rows, folders or callers. On a delta run, a note copied from the previous `review.md` ends `carried from <PREV short sha>` and keeps its `file:line`; copy it only if that file is unchanged between that sha and HEAD, else re-run its probe and write the note without `carried from`. A dropped bug gets no line. `wf check-review` fails any line that breaks this.
 
 Done when every bug is a finding or a note.
