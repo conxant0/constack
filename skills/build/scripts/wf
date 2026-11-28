@@ -555,6 +555,7 @@ check_review() {
       while IFS=$'\t' read -r n sha path; do
         if [ "$path" != - ] && git -C "$root" rev-parse -q --verify "$sha^{commit}" >/dev/null; then
           git -C "$root" diff --quiet "$sha" "$end" -- "$path" || out="$out${out:+$'\n'}$f:$n: note carried from $sha cites $path, which changed between $sha and the Range end ${end:0:9}. Fix: re-run the note's probe and paste its output, or drop the note."
+        else out="$out${out:+$'\n'}$f:$n: note says \"carried from\" but names no <file>:<line> or no commit sha that exists. Fix: write it as \"<file>:<line> ... carried from <sha>\" with a commit sha from this repo, or re-run its probe and drop \"carried from\"."
         fi
       done < <(awk '
         /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); next }
