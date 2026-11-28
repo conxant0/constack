@@ -18,6 +18,7 @@ As the owner reading a final review, I want the review checker to fail a behavio
 - US-1.AC1: Given a review whose Behaviour section holds the bullet `- a.sh:3: empty input prints nothing. Common: no. neither`, when the review checker runs, then it exits 1 and prints that bullet's file:line in the review with a `Fix:` telling the reviewer to count the real rows, folders or callers and write `Common: yes|no (measured: <n> of <m> ...)`; and given the same bullet reading `Common: no (measured: 0 of 12 callers)`, it prints nothing about it; words may come before the count inside the brackets, so `Common: yes (measured: 10 rows in 4 files across 2 of 15 folders)` passes, while `Common: yes (measured: 10 rows)` with no `of <m>` fails. This holds for findings and for lines under Notes alike, and a section reading `none` passes.
 - US-1.AC2: Given a review whose Range end is commit E and a note `- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from S)`, when `a.sh` differs between S and E, then the review checker exits 1, prints the note's line with a `Fix:` telling the reviewer to re-run the probe and paste its output or drop the note; and when `a.sh` is the same at S and E, it prints nothing about that note.
 - US-1.AC3: Given a note that says `carried from <sha>` but has no `<file>:<line>`, cites a file that does not exist at that sha (for example `wf:367` when the file lives at a longer path), or whose sha is not a commit in the repo, when the review checker runs, then it exits 1 and prints the note's line with a `Fix:` asking for `<file>:<line> ... carried from <sha>`.
+- US-1.AC4: Given a note carried from S whose file changed between S and the reviewed commit, when the review checker runs, then the line it prints keeps US-1.AC2's `Fix:` and adds that after a re-run the reviewer drops `carried from <sha>` from the line; and given that note rewritten with the probe's output pasted and no `carried from`, it prints nothing about it.
 
 ## Decisions
 
@@ -36,6 +37,7 @@ As the owner reading a final review, I want the review checker to fail a behavio
 - Comparing only the cited line range instead of the whole file.
 - Checking carried rows in the AC table or Verify section.
 - Rewriting existing review files to the new format.
+- Making `wf check-plan` or review-lanes reject or ignore text after the backticked command on the index's `Test command:` line (review-lanes runs the whole line; this branch's index is fixed by hand).
 
 ## Manual check
 
