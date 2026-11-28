@@ -38,6 +38,7 @@ As the owner reading a final review, I want the review checker to fail a behavio
 - Checking carried rows in the AC table or Verify section.
 - Rewriting existing review files to the new format.
 - Making `wf check-plan` or review-lanes reject or ignore text after the backticked command on the index's `Test command:` line (review-lanes runs the whole line; this branch's index is fixed by hand).
+- Quoting the carried marker in the US-1.AC4 message as it is written on the note's line (the message quotes it in lowercase, so a note written "Carried from <sha>" has no exact match for the quoted text; the check still fails until the marker is removed).
 
 ## Manual check
 

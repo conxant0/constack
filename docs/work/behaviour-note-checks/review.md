@@ -1,54 +1,37 @@
 # Behaviour note checks: final review
 
-Verdict: FAIL
+Verdict: PASS
 Spec: docs/work/behaviour-note-checks/spec.md
-Range: origin/main...4c0b6267d3c7324abc2e103dca922c9a3ea2fd94
-Mode: full
-Date: 2026-11-28
+Range: origin/main...ccb51e09d3dd4947c7e0bd1d2309f8bc8ed327fa
+Mode: delta since 4c0b6267d3c7324abc2e103dca922c9a3ea2fd94
+Date: 2026-11-29
 
 ## Acceptance criteria
 
 | AC | Red commit | Test checks the AC | Note |
 |---|---|---|---|
-| US-1.AC1 | 2c37488, 1e9f65f | yes | Bare `Common: no.` fails as a finding and as a note, with the line number and the exact `Fix:` text; the counted form, words before `<n> of <m>`, and `none` pass; `(measured: 10 rows)` and two other forms with no `<n> of <m>` inside the brackets fail. |
-| US-1.AC2 | 22d11a4 | no | Mutation: mutations/US-1.AC2.diff; bash skills/build/scripts/test/check-review-warnings-test.sh ~/.local/share/constack/venv/bin/python3 |
-| US-1.AC3 | efaf093, 0e1efef | yes | No `<file>:<line>`, a sha that is not a commit, no sha at all, and `wf:367` missing at that sha each give exit 1 and the exact line and `Fix:`. |
+| US-1.AC1 | 2c37488, 1e9f65f | yes | Re-judged (its test file changed since 4c0b626). Its assertions are unchanged: bare `Common: no.` fails as a finding and as a note, with the line number and the exact `Fix:`; the counted form, words before `<n> of <m>`, and `none` pass; `(measured: 10 rows)` fails. Commit 4c09559 records that cutting the Behaviour regex to `Common: (yes\|no)` fails `US-1.AC1 [finding]`. |
+| US-1.AC2 | 22d11a4, fc318e9 (guard) | yes | The guard adds a case where the file differs at the Range end but matches again at HEAD. Its Mutation patch (diff against HEAD instead of the Range end) was applied at ccb51e0 and the test failed with `US-1.AC2 [Range end behind HEAD] line`. ccb51e0 adds the reverse case: unchanged up to the Range end, changed after it, must not be flagged. AC2 already held before F02, because wf compared against `$end` at 4c0b626. |
+| US-1.AC3 | efaf093, 0e1efef | yes | Re-judged. With the `cat-file -e "$sha:$path"` check removed from wf, the test fails at `US-1.AC3 [- wf:367: ...]`. |
+| US-1.AC4 | f0b4a40 | yes | Asserts the full line, which keeps AC2's `Fix:` word for word and adds `After a re-run, drop "carried from <sha>" from the line.` It also asserts that the note rewritten with the probe output and no marker exits 0. Removing the added sentence from wf fails `US-1.AC4 [fix text] line`. |
 
-US-1.AC2 (F02): comparing the cited file against HEAD instead of the Range end still passes the test, because in every AC2 case the Range end is the throwaway repo's HEAD.
-
-Copy: `LANE wording: PASS`. It mutated nothing, because the branch changes no Python file. `wf` is a bash script, so no wording check covered it. By hand: each AC's test asserts its full `Fix:` text.
+Copy: `LANE wording: PASS`. It mutated nothing because the branch changes no Python file. `wf` is a bash script; each AC's test asserts its full `Fix:` text.
 
 ## Full suite
 
-`test/run-all.sh ~/.local/share/constack/venv/bin/python3` (any python3 with pytest works): fail (the command line could not run)
-
-As run from the committed index:
+`test/run-all.sh ~/.local/share/constack/venv/bin/python3`: pass
 
 ```
-LANE full: FAIL start=1795880142 end=1795880142
-  bash: -c: line 1: syntax error near unexpected token `('
-  bash: -c: line 1: `test/run-all.sh ~/.local/share/constack/venv/bin/python3 (any python3 with pytest works)'
-LANE clean: FAIL start=1795880142 end=1795880143 unset=<vendor token>,PUBLIC_BASE_URL
-  bash: -c: line 1: syntax error near unexpected token `('
-  bash: -c: line 1: `test/run-all.sh ~/.local/share/constack/venv/bin/python3 (any python3 with pytest works)'
-LANE wording: PASS start=1795880142 end=1795880142
+LANE full: PASS start=1795881437 end=1795881519
+LANE clean: PASS start=1795881437 end=1795881519 unset=<vendor token>,PUBLIC_BASE_URL
+LANE wording: PASS start=1795881437 end=1795881437
 ```
-
-Re-run from a scratch checkout of 4c0b626 whose index line had the trailing `(any python3 with pytest works)` removed. This is not the result for the committed index:
-
-```
-LANE full: PASS start=1795880223 end=1795880295
-LANE clean: PASS start=1795880223 end=1795880295 unset=<vendor token>,PUBLIC_BASE_URL
-LANE wording: PASS start=1795880223 end=1795880223
-```
-
-The failure is the index's `Test command:` line (index.md:6, set in 3418eec): review-lanes strips the backticks and runs the whole line, so the note after the command reaches bash. Decided (fable): remove the note from index.md:6 by hand (done in ruling commit a9168c9), plus an Out of Scope line and a TODOS.md entry for making `wf check-plan` reject text after the command.
 
 ## Out of Scope
 
 none
 
-`wf scope` listed all four changed non-doc files as "no ticket lists it under Files". They are exactly the `files:` list of part P1 in the index; /direct writes parts, not ticket files. Each Out of Scope line was checked against the diff: no probe re-run, no Money or `older`/`neither` check, a whole-file diff, the awk reads only `## Behaviour` (not the AC table or Verify), and no existing review file was rewritten.
+`wf scope` lists `TODOS.md` and `skills/final-review/assets/review-template.md` as files no ticket lists. `TODOS.md` gets the `wf check-plan` entry that the last round's Fable decision added. `review-template.md` is in part P1's `files:` list. Every Out of Scope line was checked against the 4c0b626..HEAD diff. Probes are not re-run automatically. Money and `older`/`neither` are not checked. The comparison is still the whole file. The awk still reads only `## Behaviour`. No old review file was rewritten. `wf check-plan` was not changed.
 
 ## Structure
 
@@ -59,19 +42,21 @@ none
 
 none
 
-Coverage: the finder covered `skills/build/scripts/wf` (the usage text, the new Behaviour rule in `check_review`'s awk, the new carried-note block) and read the test file, spec, index, `review-template.md` and `behaviour.md`. Callers it named: `wf:706`, `afk-loop:78`, `final-review/SKILL.md:48,60`, `pr/SKILL.md:66`. Spot-checked `afk-loop:78`: it runs `wf check-review` on a PASS review and only puts the first printed line into a notify string.
+Coverage: the finder covered every file in `git diff --stat 4c0b626...HEAD`, including the one changed block in `skills/build/scripts/wf` (the carried-note message at wf:559). It named these callers: `wf:706`, `afk-loop:78`, `final-review/SKILL.md:48,60` and `pr/SKILL.md:66`. I spot-checked `afk-loop:78,16-22`. It puts the first printed line, with `"` removed by `tr`, into `notify`. The new sentence adds only a hex sha and double quotes, and `tr` removes the quotes.
 
-Safe because: every string the checker takes from review.md reaches git only as a hex sha verified with `rev-parse --verify <sha>^{commit}`, or as a path after `<sha>:` or after `--`, and never through a shell. Proof: `/tmp/tmp.Lz0l1FC9YX/proof.sh skills/build/scripts/wf` (scratchpad; it writes five carried notes whose paths or shas are `$(touch M/pwn1)`, `` `touch M/pwn2` ``, `--output=M/pwn3`, `a.sh;touch$IFS M/pwn4` and `carried from --output=M/pwn5`, then runs `wf check-review` in a throwaway repo) -> each of the five lines prints `note says "carried from" but names no <file>:<line> or no commit sha that exists`, `exit=1`, `PROOF OK: no file created by any injected note`.
+Safe because: every string the checker takes from review.md reaches git only as a hex sha verified with `rev-parse --verify <sha>^{commit}`, or as a path after `<sha>:` or after `--`, and never through a shell. The fix diff does not change this fact, so last round's proof was re-run at HEAD. Proof: `bash /tmp/tmp.Lz0l1FC9YX/proof.sh /home/lumbab/Developer/behaviour-note-checks/skills/build/scripts/wf` -> the five injected notes (lines 6-10) each print `note says "carried from" but names no <file>:<line> or no commit sha that exists`, then `exit=1`, then `PROOF OK: no file created by any injected note`.
 
 ## Behaviour
 
-- skills/build/scripts/wf:559: a delta-run note copied from commit S, whose file changed between S and the reviewed commit. The reviewer gets `Fix: re-run the note's probe and paste its output, or drop the note.` Following the first half (re-run, paste the output) leaves the copied-from marker on the line, so the next pass prints the same line word for word; only removing that marker, which neither the `Fix:` nor `references/behaviour.md` says, clears it. After 2 passes step 7 moves it to OPEN and sets FAIL, which stops an AFK run on a note that was re-measured. Money: no. Common: yes (measured: 9 of 24 carried Behaviour notes across 70 real reviews in constack and two product repos get this message). Probe: `bash /tmp/tmp.bI1EGLPxLn/p1-carried-fix-loops.sh` -> pass 2 (output pasted): the same "cites a.sh, which changed between 59b5207 and the reviewed commit 7a206c44a" line exit 1; pass 3 (marker removed): exit 0. Base gives exit 0 at every pass. Decided (fable): new US-1.AC4; the Fix keeps its current sentence word for word and appends one sentence telling the reviewer to drop the copied-from marker after a re-run (F01)
+none
 
 ### Notes
 
-- skills/build/scripts/wf:564: a new note whose own words say it was copied over from the previous review is failed as a copied note with no sha. Common: no (measured: 0 of 24 real copied-note bullets lack a sha). This review's own first draft hit it three times, by quoting the marker while describing the finding above. neither
-- skills/build/scripts/wf:568: a carried note citing a path with a space (`my dir/a.sh:1`), unchanged since its sha, is told it names no file. Common: no (measured: 0 of 24 real carried-from bullets lack a path token). neither
-- skills/build/scripts/wf:503: a `- ` line of probe output inside a fenced block under Behaviour is told to add a measured count. Common: no (measured: 0 of 70 real reviews have such a line). neither
+- skills/build/scripts/wf:559: a note holding two copied-from markers (the reviewer appended the new one instead of replacing the old one), whose file changed. Pass 1 names only the first sha. After the reviewer drops that one, pass 2 prints the same line for the second sha. Common: no (measured: 0 of 24 real copied Behaviour bullets across 70 reviews hold two markers). Probe: `bash /tmp/bnc-probe.wbp0/probe.sh <wf>` case A. neither
+- skills/build/scripts/wf:564: a new note whose own words say it was copied over from the old review, with no sha, is failed as a copied note with no sha. Common: no (measured: 0 of 24 real copied-note bullets lack a sha). Probe: `bash /tmp/tmp.4L37sXW3g2/old-notes.sh <wf>` N1 -> rc=1. neither
+- skills/build/scripts/wf:568: a copied note citing a path with a space (`my dir/a.sh:1`), unchanged since its sha, is told it names no file. Common: no (measured: 0 of 24 real copied-note bullets cite a path with a space). Probe: same script, N2 -> rc=1. neither
+- skills/build/scripts/wf:503: a `- ` line of probe output inside a fenced block under Behaviour is told to add a measured count. A reviewer who follows the carried-note Fix and pastes a diff can hit it. Common: no (measured: 0 of 70 real reviews have such a line). Probe: same script, N3 -> rc=1 at line 17. neither
+- skills/build/scripts/wf:559: the US-1.AC4 drop sentence quotes the copied-from marker in lowercase (the awk at wf:569 reads `tolower($0)`), so a note written with a capital C holds no exact match for the quoted text. An exact-string edit changes nothing (rc=1); deleting the marker as written gives rc=0. Money: no. Common: yes (measured: 4 of 9 real changed-file copied notes across 70 reviews use a capital C). Probe: `bash /tmp/tmp.4L37sXW3g2/b2.sh <wf>`. neither. Decided (fable): Out of Scope line plus a TODOS.md entry, no code change; the check fails closed and both clauses of US-1.AC4 hold
 
 ## Verify
 
@@ -84,8 +69,7 @@ none
 
 ## Fix tickets
 
-F01 Carried-note Fix says to drop the marker after a re-run: fixes the Behaviour finding at wf:559 (US-1.AC4).
-F02 AC2 test with a Range end behind HEAD: fixes US-1.AC2 (test checks the AC: no).
+none
 
 ## OPEN
 
