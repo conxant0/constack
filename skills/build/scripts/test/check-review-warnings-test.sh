@@ -133,11 +133,14 @@ C="- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers).
 review_beh "$E" 'none' '### Notes' "$C"
 out=$("$wf" check-review "$F"); rc=$?
 [ $rc = 1 ] || bad "US-1.AC2 [changed] exit $rc, want 1: $out"
-grep -qF "$F:$(lno "$C"): note carried from $S cites a.sh, which changed between $S and the Range end ${E:0:9}. Fix: re-run the note's probe and paste its output, or drop the note." <<<"$out" || bad "US-1.AC2 [changed] line: $out"
+grep -qF "$F:$(lno "$C"): note carried from $S cites a.sh, which changed between $S and the reviewed commit ${E:0:9}. Fix: re-run the note's probe and paste its output, or drop the note." <<<"$out" || bad "US-1.AC2 [changed] line: $out"
 U="- \`a.sh\`:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither. Carried from $T"
 review_beh "$E" 'none' '### Notes' "$U"
 out=$("$wf" check-review "$F"); rc=$?
 [ $rc = 0 ] || bad "US-1.AC2 [unchanged] exit $rc, want 0: $out"
+review_beh "$E" '- a.sh:3: x. Common: no.' '### Notes' "$C" "- empty input. Common: no (measured: 0 of 1). (carried from $T)"
+out=$("$wf" check-review "$F")
+! grep -q 'Range end' <<<"$out" || bad "behaviour lines must not say Range end (/pr reads it as a stale range): $out"
 
 fix3='Fix: write it as "<file>:<line> ... carried from <sha>" with a commit sha from this repo, or re-run its probe and drop "carried from".'
 for N in "- empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from $T)" \
