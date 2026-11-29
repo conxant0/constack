@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | wf parts, scope and final gate read fix lines | none | todo |
+| P1 | wf parts, scope and final gate read fix lines | none | doing |
 | P2 | red/green check on a fix line | none | todo |
 | P3 | afk-loop routes fix rounds and starts after the spec | none | todo |
 | P4 | skill texts write and build fix lines | none | todo |
