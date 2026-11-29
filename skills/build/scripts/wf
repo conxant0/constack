@@ -36,6 +36,9 @@
 #                            F<nn> may re-list an AC a done part holds). A trailing "; fixes: <note>" is neither files nor ACs;
 #                            an F line's "none (<kind>)" needs kind removal, test isolation or refactor.
 #                            One file:line: problem. Fix: ... per line, exit 1 on any.
+#   wf lane <index.md>       Which build lane the index takes, the rule afk-loop and gate --final share: "direct" when it
+#                            has "## Parts" and either no tickets/ folder beside it or an F row todo or doing (a fix
+#                            round), else "build". Exit 0; unreadable or malformed index: exit 2.
 #   wf gate <spec|index.md> [--build|--final|--slice|--direct|--task]
 #                            Current branch is the file's Branch: and the tree is clean.
 #                            --slice and --direct (spec): Status: approved and wf check-spec clean. --task: same,
@@ -349,6 +352,14 @@ check_spec() {
   [ -z "$out" ] || { printf '%s\n' "$out"; exit 1; }
 }
 
+fix_round() { # exit 0 when index $1 has "## Parts" and an F row that is todo or doing
+  grep -q '^## Parts' "$1" && tickets "$1" 2>/dev/null | awk -F'\t' '$1 ~ /^F/ && ($3 == "todo" || $3 == "doing") { y=1 } END { exit !y }'
+}
+
+lane_of() { # direct: index $1 has "## Parts" and no tickets/ folder beside it, or is a fix round; else build
+  if grep -q '^## Parts' "$1" && { [ ! -e "$(dirname "$1")/tickets" ] || fix_round "$1"; }; then echo direct; else echo build; fi
+}
+
 gate() {
   local f=$1 mode=${2:-} dir root want ln cur rule need have p
   [ -r "$f" ] || { echo "$f: cannot read"; exit 2; }
@@ -375,8 +386,8 @@ gate() {
     if [ "$mode" = --final ]; then
       if [ "$(frontier "$dir/index.md" 2>&1)" != "all done" ]; then
         have= fixround=
-        tickets "$dir/index.md" 2>/dev/null | awk -F'\t' '$1 ~ /^F/ && ($3 == "todo" || $3 == "doing") { y=1 } END { exit !y }' && grep -q '^## Parts' "$dir/index.md" && fixround=1
-        if grep -q '^## Parts' "$dir/index.md" && { [ ! -e "$dir/tickets" ] || [ -n "$fixround" ]; }; then
+        fix_round "$dir/index.md" && fixround=1
+        if [ "$(lane_of "$dir/index.md")" = direct ]; then
           have=$(git -C "$root" log --format='%H %s' "$(base_ref "$dir/index.md")..HEAD" 2>/dev/null | awk -v f="$dir/index.md" '
             NR == FNR { if ($3 == "doing") { id[++n]=$1; ln[n]=$4 }; next }
             { for (i=1; i<=n; i++) if (index($0, " merge " id[i] ":") == 41 && !(id[i] in got)) got[id[i]]=substr($1, 1, 8) }
@@ -714,6 +725,7 @@ case $cmd in
   check-plan) [ $# -eq 1 ] || { echo "usage: wf check-plan <index.md>"; exit 2; }; check_plan "$1" ;;
   check-spec) [ $# -eq 1 ] || { echo "usage: wf check-spec <spec.md>"; exit 2; }; check_spec "$1" ;;
   parts) [ $# -eq 1 ] || { echo "usage: wf parts <index.md>"; exit 2; }; parts "$1" ;;
+  lane) [ $# -eq 1 ] || { echo "usage: wf lane <index.md>"; exit 2; }; [ -r "$1" ] || { echo "$1: cannot read"; exit 2; }; tickets "$1" >/dev/null || exit 2; lane_of "$1" ;;
   questions) [ $# -eq 1 ] || { echo "usage: wf questions <index.md>"; exit 2; }; questions "$1" ;;
   entry) [ $# -le 1 ] || { echo "usage: wf entry '<raw argument>'"; exit 2; }; entry "${1:-}" ;;
   gate)
@@ -746,5 +758,5 @@ case $cmd in
       grep -qxF check-warnings.log "$gd/info/exclude" 2>/dev/null || echo check-warnings.log >> "$gd/info/exclude"
     fi
     grep -Fxq -- "$line" "$1/check-warnings.log" 2>/dev/null || printf '%s\n' "$line" >> "$1/check-warnings.log" ;;
-  *) echo "usage: wf base|frontier|chains|waves|check-plan|check-spec|questions|parts|entry|check-review|verify-skill|gate|scope|red|lead|size|set|done|ruling|mode|warn-log <index.md> ..."; exit 2 ;;
+  *) echo "usage: wf base|frontier|chains|waves|check-plan|check-spec|questions|parts|lane|entry|check-review|verify-skill|gate|scope|red|lead|size|set|done|ruling|mode|warn-log <index.md> ..."; exit 2 ;;
 esac
