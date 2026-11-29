@@ -15,7 +15,14 @@ git rev-parse -q --verify "$1^{commit}" >/dev/null || die "$1 is not a commit" "
 
 git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ -U0 "$1...HEAD" | awk '
   function fold(t) { t = tolower(t); gsub(/_/, "", t); return t }
-  function flush() { if (cnt >= 2) print path "\t" names; cnt = 0; names = ""; split("", seen) }
+  function flush(   i, j, x, sorted) {
+    if (cnt >= 2) {
+      for (i = 2; i <= cnt; i++) { x = nm[i]; for (j = i - 1; j >= 1 && fold(nm[j]) > fold(x); j--) nm[j + 1] = nm[j]; nm[j + 1] = x }
+      sorted = nm[1]; for (i = 2; i <= cnt; i++) sorted = sorted ", " nm[i]
+      print path "\t" names "\t" sorted
+    }
+    cnt = 0; names = ""; split("", seen); split("", nm)
+  }
   BEGIN {
     n = split("loading pending running done failed error ready finished complete completed started success succeeded busy saving fetching submitting", w, " ")
     for (i = 1; i <= n; i++) { mode[w[i]] = 1; mode["is" w[i]] = 1; mode["has" w[i]] = 1 }
@@ -50,14 +57,14 @@ git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-
         && !(i < n && ty[i + 1] && blank(s, i, i + 1)) && !(i > 1 && ty[i - 1] && blank(s, i - 1, i))) continue
       k = fold(tk[i])
       if (k in seen) continue
-      seen[k] = 1; cnt++; names = names (cnt > 1 ? ", " : "") tk[i]
+      seen[k] = 1; cnt++; nm[cnt] = tk[i]; names = names (cnt > 1 ? ", " : "") tk[i]
     }
-  }' | while IFS=$'\t' read -r path names; do
+  }' | while IFS=$'\t' read -r path names sorted; do
   [[ $path =~ $test_re ]] && continue
   case $(printf '%s' "$path" | tr '[:upper:]' '[:lower:]') in
     *.md|*.txt|*.json|*.yaml|*.yml|*.toml|*.lock|*.csv|*.html|*.css|*.svg) continue ;;
   esac
   echo "$path: $names. Fix: replace $names with one status (an enum or tagged union) set in one named place; if they are independent, grade this line false alarm."
-  [ -z "$log" ] || "$here/wf" warn-log "$log" state-machine final-review "$path: $names"
+  [ -z "$log" ] || "$here/wf" warn-log "$log" state-machine final-review "$path: $sorted"
 done
 exit 0
