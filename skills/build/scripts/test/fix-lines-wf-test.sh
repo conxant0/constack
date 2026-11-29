@@ -43,4 +43,17 @@ plan docs 1 '| P1 | a | none | done abc12345 |' '| F03 | fix | P1 | todo |' -- '
 expect "US-1.AC5 unknown kind" 1 "$d/docs/index.md:20: F03 says none (docs), but a fix line with no AC ids needs one of the kinds removal, test isolation or refactor. Fix: write none (removal), none (test isolation) or none (refactor), or list the AC ids it re-delivers." parts "$d/docs/index.md"
 case $("$wf" parts "$d/docs/index.md" 2>&1) in *"Fix: "*removal*"test isolation"*refactor*) ;; *) echo "FAIL US-1.AC5 the Fix: does not name removal, test isolation and refactor"; fail=1 ;; esac
 
+# US-1.AC6: wf scope counts the files: of every part line, not its fixes: note; ticket files still count
+r=$d/scope; mkdir -p "$r"; git -C "$r" init -q -b main; git -C "$r" config user.email t@t; git -C "$r" config user.name t
+echo a > "$r/README"; git -C "$r" add -A; git -C "$r" commit -qm base
+git -C "$r" checkout -qb feature/x; x=$r/docs/work/x; mkdir -p "$x" "$r/src" "$r/lib/deep"
+printf '# X: build index\n\nSpec: docs/work/x/spec.md\nBranch: feature/x\nBase: main\nTest command: `true`\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | done abc12345 |\n| F01 | fix | P1 | todo |\n\n## Open questions\n\nnone\n\n## Parts\n\n- P1: US-1.AC1; files: src/a.py, lib/\n- F01: US-1.AC1; files: src/b.py; fixes: src/note.py line 3\n' > "$x/index.md"
+for p in src/a.py lib/deep/m.py src/b.py src/note.py src/extra.py; do echo x > "$r/$p"; done
+git -C "$r" add -A; git -C "$r" commit -qm work
+fixln() { printf '%s: changed, but no part lists it after files: in %s. Fix: add it after files: on the line of the part that changes it, or revert the change.' "$1" "$x/index.md"; }
+expect "US-1.AC6 parts index, no tickets folder" 1 "$(fixln src/extra.py)
+$(fixln src/note.py)" scope "$x/index.md"
+mkdir -p "$x/tickets"; printf '# T01 a\n\n## Files\n\n- modify: src/extra.py\n' > "$x/tickets/T01-a.md"; git -C "$r" add -A; git -C "$r" commit -qm 'docs(slice): T01'
+expect "US-1.AC6 parts index with a tickets folder" 1 "$(fixln src/note.py)" scope "$x/index.md"
+
 [ $fail = 0 ] && echo "OK fix-lines-wf-test"; exit $fail
