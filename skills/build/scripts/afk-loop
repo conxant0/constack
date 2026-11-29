@@ -11,7 +11,7 @@ idx=$1; rounds=${2:-3}; dir=$(dirname "$idx"); spec=$dir/spec.md
 wf=$(dirname "$0")/wf
 log=~/.claude/afk-logs/$(basename "$(pwd)")-$(date +%Y_%m_%d_%H%M); mkdir -p "$log"
 [ -r "$spec" ] || { echo "no $spec"; exit 2; }
-from=$idx; [ -e "$idx" ] || from=$spec  # no index yet: the first session is /direct, Base comes from the spec
+from=$idx; [ -e "$idx" ] || from=$spec
 base=$(sed -n 's/^Base:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$from" | head -1)  # first word: "origin/main (notes)"
 [ -n "$base" ] || { echo "no Base: line in $from"; exit 2; }
 

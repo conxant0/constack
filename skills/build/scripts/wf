@@ -352,11 +352,11 @@ check_spec() {
   [ -z "$out" ] || { printf '%s\n' "$out"; exit 1; }
 }
 
-fix_round() { # exit 0 when index $1 has "## Parts" and an F row that is todo or doing
+fix_round() {
   grep -q '^## Parts' "$1" && tickets "$1" 2>/dev/null | awk -F'\t' '$1 ~ /^F/ && ($3 == "todo" || $3 == "doing") { y=1 } END { exit !y }'
 }
 
-lane_of() { # direct: index $1 has "## Parts" and no tickets/ folder beside it, or is a fix round; else build
+lane_of() {
   if grep -q '^## Parts' "$1" && { [ ! -e "$(dirname "$1")/tickets" ] || fix_round "$1"; }; then echo direct; else echo build; fi
 }
 

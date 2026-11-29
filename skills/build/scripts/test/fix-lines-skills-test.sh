@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# fix-lines-skills-test.sh [python]: the skill texts tell /final-review, /resolve, /direct and /spec to
-# write and build fix lines in the index. Prints OK or FAIL lines, exit 1 on any FAIL.
 set -u
 root=$(cd "$(dirname "$0")/../../../.." && pwd)
 self=$(basename "$0")
@@ -8,37 +6,35 @@ d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 fail=0
 R=$root
 checks=""
-# The deleted files' names, built from pieces so this file never refers to them.
 t=test-only; old_prompt=$t-fix.md
 t=fix-ticket; old_tpl=$t-template.md
 
-lines() { # lines <file> <first ERE> [<end ERE>]: from the first matching line up to the end match, excluded
+lines() {
   [ -r "$R/$1" ] || return 0
   A=$2 B=${3:-} awk 'on && ENVIRON["B"] != "" && $0 ~ ENVIRON["B"] { exit } !on && $0 ~ ENVIRON["A"] { on = 1 } on' "$R/$1"
 }
-has() { # has <AC> <file> <where> <text>, reading the lines from stdin
+has() {
   grep -qF -- "$4" && return 0
   echo "FAIL $1: $2 ($3) does not say: $4. Fix: add that instruction to $2 ($3), worded as $1 asks."
 }
-lacks() { # lacks <AC> <file> <what> <ERE>
+lacks() {
   local hit
   hit=$(grep -nE -- "$4" "$R/$2" 2>/dev/null | head -n 1)
   [ -z "$hit" ] || echo "FAIL $1: $2:${hit%%:*} still names $3. Fix: reword that line so it no longer names $3; $1 replaces it."
 }
-gone() { # gone <AC> <path>: the file is deleted and nothing under skills, test, README.md or install.sh names it
+gone() {
   local name hits
   name=$(basename "$2")
   [ ! -e "$R/$2" ] || echo "FAIL $1: $2 still exists. Fix: git rm $2; $1 deletes it."
   hits=$(cd "$R" && grep -rlF --exclude="$self" -- "$name" skills test README.md install.sh 2>/dev/null | tr '\n' ' ')
   [ -z "$hits" ] || echo "FAIL $1: $name is still named in ${hits% }. Fix: remove each mention of $name; $1 deletes it."
 }
-short() { # short <AC> <file> <max>: the frontmatter description is at most <max> characters
+short() {
   local n
   n=$(sed -n 's/^description: //p' "$R/$2" 2>/dev/null | head -n 1 | tr -d '\n' | wc -c | tr -d ' ')
   [ "$n" -le "$3" ] || echo "FAIL $1: $2 description is $n characters, over $3. Fix: shorten the description in $2 to at most $3 characters."
 }
 
-# Self-test: every check line ends with its Fix:.
 R=$d/fx; mkdir -p "$R/skills" "$R/test"
 printf -- '---\ndescription: %s\n---\n1. **One.** keep\nsays old words\n2. **Two.** next\n' "$(printf 'x%.0s' 1 2 3 4 5)" > "$R/skills/a.md"
 echo gone > "$R/skills/old.md"; echo "see old.md" > "$R/test/b.md"
@@ -59,7 +55,7 @@ R=$root
 
 FR=skills/final-review/SKILL.md
 fr_fail() { lines $FR '^8\. \*\*On FAIL' '^9\. '; }
-not_build='(^|[^.])/build([^/]|$)' # a route to /build, not the ../build/scripts folder
+not_build='(^|[^.])/build([^/]|$)'
 ticket_file="tickets/|ticket file|${old_tpl%.md}"
 
 us1ac1() {

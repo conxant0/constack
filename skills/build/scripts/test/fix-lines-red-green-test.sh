@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# The red/green check on a fix line: base is the feature's Base, start is the commit saved before the line began.
 set -u
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 fail=0
@@ -7,12 +6,11 @@ bad() { echo "FAIL fix-lines-red-green-test: $*"; fail=1; }
 . "$(dirname "$0")/lib-fixture.sh"; s=$(cd "$(dirname "$0")/.." && pwd)
 printf 'delivers=block\n' > "$d/c.conf"; export CHECKS_CONF=$d/c.conf
 
-index() { # index <path> <F01 line> [<ruling line>]
+index() {
   mkdir -p "$(dirname "$1")"
   printf '# X: build index\n\nBase: origin/main\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | done abc |\n| F01 | fix | none | todo |\n\n## Parts\n\n- P1: US-1.AC1, US-1.AC2; files: app.txt, tests/t.sh\n%s\n\n## Rulings\n%s\n' "$2" "${3:-}" > "$1"
 }
 
-# US-2.AC3: P1's red commit adds tests/t.sh; F01's commit after the start changes it.
 r=$d/r3; fx_repo "$r"; base=$(git -C "$r" rev-parse HEAD)
 fx_commit "$r" 'test(US-1.AC1): red' tests/t.sh 'grep -qx 2 app.txt' >/dev/null
 start=$(fx_commit "$r" 'feat(US-1.AC1): green' app.txt 2)
@@ -32,7 +30,6 @@ grep -qxF "OK   frozen US-1.AC1: ${c:0:8} changed tests/t.sh after its red commi
   || bad "US-2.AC3 no OK frozen line for the ruling: $out"
 ! grep -q '^FAIL frozen' <<<"$out" || bad "US-2.AC3 FAIL frozen despite the ruling: $out"
 
-# US-2.AC4: F01 re-lists US-1.AC2, whose only red commit comes before F01's start.
 r=$d/r4; fx_repo "$r"; base=$(git -C "$r" rev-parse HEAD)
 fx_commit "$r" 'test(US-1.AC2): red' tests/t2.sh 'grep -qx 2 app.txt' >/dev/null
 start=$(fx_commit "$r" 'feat(US-1.AC2): green' app.txt 2)
