@@ -28,6 +28,17 @@ need() {
 need US-2.AC1 1 "the normal path returning the wrong value" \
   "add \"the normal path returning the wrong value\" to item 1's Always consider list."
 
+for t in "what the code left behind" "data saved" "messages sent" "outside calls made" \
+  "For a script or command, the user is whoever runs it" "what it prints" \
+  "whether it crashes or exits non-zero" "the files it writes"; do
+  need US-2.AC2 2 "$t" \
+    "item 2 must say to write what the code left behind (data saved, messages sent, outside calls made), and that for a script or command the user is whoever runs it, so what it prints, whether it crashes or exits non-zero, and the files it writes are its reply."
+done
+need US-2.AC2 3 "leaves wrong, duplicate or missing data behind while the reply looks fine" \
+  "add \"leaves wrong, duplicate or missing data behind while the reply looks fine\" to item 3's bug list."
+need US-2.AC2 3 "calling the code and then reading what it saved" \
+  "in item 3, say that bug is reproduced by calling the code and then reading what it saved."
+
 money_common=$(cat <<'EOF'
 5. Answer two questions for each bug, yes or no:
    - **Money:** following the reply charges the customer again, loses what they paid for, or asks them to pay for something they already have.
