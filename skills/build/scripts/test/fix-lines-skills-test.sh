@@ -105,6 +105,16 @@ us2ac1() {
 }
 checks+=" us2ac1"
 
+us2ac2() {
+  di_all | has US-2.AC2 $DI "fix round" 'check-red-green.sh <worktree> <Base> "<Test command>" <index>:<line id> <start sha>'
+  di_all | has US-2.AC2 $DI "fix round" 'with the feature'"'"'s Base as the base'
+  di_all | has US-2.AC2 $DI "fix round" 'the commit saved right before it began that line'
+  di_all | has US-2.AC2 $DI "fix round" 'the commit the helper was dispatched from'
+  di_all | has US-2.AC2 $DI "fix round" 'fix a `FAIL` about its own commits (at most 2 tries)'
+  di_all | has US-2.AC2 $DI "fix round" 'send a `FAIL` about a commit before the start to the decision agent'
+}
+checks+=" us2ac2"
+
 res=$(for c in $checks; do "$c"; done)
 if [ -n "$res" ]; then printf '%s\n' "$res"; fail=1; fi
 [ $fail = 1 ] || echo "OK fix-lines-skills-test:$checks"
