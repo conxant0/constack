@@ -6,8 +6,8 @@ d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 fail=0
 R=$root
 checks=""
-t=test-only; old_prompt=$t-fix.md
-t=fix-ticket; old_tpl=$t-template.md
+old_prompt=test-only-fix.md
+old_tpl=fix-ticket-template.md
 
 lines() {
   [ -r "$R/$1" ] || return 0
