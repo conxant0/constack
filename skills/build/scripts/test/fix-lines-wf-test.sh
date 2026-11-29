@@ -78,4 +78,21 @@ git -C "$g" checkout -q feature/x; git -C "$g" merge -q --no-ff helper -m 'merge
 sha=$(git -C "$g" rev-parse --short=8 HEAD)
 gate_is "US-3.AC2 merged F01 still doing, tickets folder" "$x/index.md:12: F01 is merged ($sha) but still doing. Fix: finish the no-ticket build (lead check, quality review, full suite), then run wf done $x/index.md F01 $sha."
 
+# wf lane: the one rule afk-loop and gate --final share
+plan ln1 1 '| P1 | a | none | todo |' -- '- P1: US-1.AC1; files: a.sh'
+expect "lane: parts, no tickets folder" 0 direct lane "$d/ln1/index.md"
+plan ln2 1 '| P1 | a | none | done abc12345 |' '| F01 | fix | P1 | todo |' -- '- P1: US-1.AC1; files: a.sh' '- F01: US-1.AC1; files: a.sh'
+mkdir -p "$d/ln2/tickets"
+expect "lane: parts, tickets folder, F row todo" 0 direct lane "$d/ln2/index.md"
+sed -i.bak 's/^| F01 | fix | P1 | todo |$/| F01 | fix | P1 | doing |/' "$d/ln2/index.md"; rm -f "$d/ln2/index.md.bak"
+expect "lane: parts, tickets folder, F row doing" 0 direct lane "$d/ln2/index.md"
+sed -i.bak 's/^| F01 | fix | P1 | doing |$/| F01 | fix | P1 | done abc12345 |/' "$d/ln2/index.md"; rm -f "$d/ln2/index.md.bak"
+expect "lane: parts, tickets folder, F row done" 0 build lane "$d/ln2/index.md"
+plan ln3 1 '| T01 | a | none | todo |' -- '- T01: US-1.AC1; files: a.sh'
+mkdir -p "$d/ln3/tickets"
+expect "lane: parts, tickets folder, only T rows" 0 build lane "$d/ln3/index.md"
+printf '# X\n\nBase: main\n\n| Ticket | Title | Blocked by | Status |\n|---|---|---|---|\n| F01 | a | none | todo |\n' > "$d/ln4.md"
+expect "lane: no Parts" 0 build lane "$d/ln4.md"
+expect "lane: unreadable index" 2 "$d/nope.md: cannot read" lane "$d/nope.md"
+
 [ $fail = 0 ] && echo "OK fix-lines-wf-test"; exit $fail
