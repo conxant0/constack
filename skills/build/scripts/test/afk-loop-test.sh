@@ -66,4 +66,15 @@ mkdir docs/work/x/tickets; echo t > docs/work/x/tickets/T01-a.md; git add -A; gi
 rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
 first=$(head -1 "$CALLS" 2>/dev/null)
 case $first in "-p /build docs/work/x/index.md AFK "*) ;; *) echo "FAIL parts index with a tickets folder, first session: $first"; fail=1 ;; esac
+# US-3.AC1: Parts + tickets folder + an F row todo or doing -> /direct; F row done (none left, T02 still todo) -> /build
+for st in todo doing done; do
+  repo; sed -i.bak "s/^| T01 .*/| T01 | a | none | done abc1234 |/" docs/work/x/index.md && rm docs/work/x/index.md.bak
+  printf '| F01 | fix | none | %s |\n\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files: b.sh\n- F01: US-1.AC3; files: c.sh; fixes: review.md US-1.AC3\n' "$st" > "$d/rows"
+  sed -i.bak "/^| T02 /r $d/rows" docs/work/x/index.md && rm docs/work/x/index.md.bak
+  mkdir docs/work/x/tickets; echo t > docs/work/x/tickets/T01-a.md; git add -A; git commit -qm 'fix round'
+  rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
+  first=$(head -1 "$CALLS" 2>/dev/null)
+  case $st in done) want="-p /build docs/work/x/index.md AFK " ;; *) want="-p /direct docs/work/x/spec.md AFK " ;; esac
+  case $first in "$want"*) ;; *) echo "FAIL US-3.AC1 F01 $st with a tickets folder, first session: $first"; fail=1 ;; esac
+done
 [ $fail = 0 ] && echo "afk-loop: all tests pass"; exit $fail
