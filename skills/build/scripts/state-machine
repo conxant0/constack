@@ -16,26 +16,33 @@ git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-
     for (i = 1; i <= n; i++) { mode[w[i]] = 1; mode["is" w[i]] = 1; mode["has" w[i]] = 1 }
     n = split("bool boolean Bool Boolean true false True False None null nil NULL nullptr undefined Optional Option Maybe", w, " ")
     for (i = 1; i <= n; i++) mark[w[i]] = 1
+    n = split("bool boolean Bool Boolean Optional Option Maybe", w, " ")
+    for (i = 1; i <= n; i++) tmark[w[i]] = 1
   }
   /^diff --git / { flush(); path = ""; hunk = 0; next }
   !hunk && /^[+][+][+] / { path = substr($0, 5); if (path == "/dev/null") path = ""; else path = substr(path, 3); next }
   /^@@/ { hunk = 1; next }
   hunk && path != "" && /^[+]/ { added(substr($0, 2)) }
   END { flush() }
-  function added(s,   t, eq, rest, off, k, has, nf, tok, pos, i) {
+  function blank(s, i, j) { return substr(s, st[i] + length(tk[i]), st[j] - st[i] - length(tk[i])) ~ /^[ \t]+$/ }
+  function added(s,   t, eq, rest, off, n, i, k, has, after) {
     t = s; gsub(/!==|===/, "###", t); gsub(/==|!=|<=|>=|=>/, "##", t); eq = index(t, "=")
-    has = 0; nf = 0; rest = s; off = 0
+    n = 0; rest = s; off = 0; has = 0
     while (match(rest, /[A-Za-z0-9_]+/)) {
-      tok = substr(rest, RSTART, RLENGTH); pos = off + RSTART
-      if (tok in mark) has = 1
-      if ((fold(tok) in mode) && eq && pos < eq) found[++nf] = tok
+      tk[++n] = substr(rest, RSTART, RLENGTH); st[n] = off + RSTART
       off += RSTART + RLENGTH - 1; rest = substr(rest, RSTART + RLENGTH)
+      ty[n] = (tk[n] in tmark) || rest ~ /^[?]([^.:?(]|$)/
+      if (ty[n] || (tk[n] in mark)) has = 1
     }
     if (!has) return
-    for (i = 1; i <= nf; i++) {
-      k = fold(found[i])
+    for (i = 1; i <= n; i++) {
+      if (!(fold(tk[i]) in mode)) continue
+      after = substr(s, st[i] + length(tk[i]))
+      if (!(eq && st[i] < eq) && !(after ~ /^[ \t]*[?]?:/ && after !~ /^[ \t]*[?]?::/) \
+        && !(i < n && ty[i + 1] && blank(s, i, i + 1)) && !(i > 1 && ty[i - 1] && blank(s, i - 1, i))) continue
+      k = fold(tk[i])
       if (k in seen) continue
-      seen[k] = 1; cnt++; names = names (cnt > 1 ? ", " : "") found[i]
+      seen[k] = 1; cnt++; names = names (cnt > 1 ? ", " : "") tk[i]
     }
   }' | while IFS=$'\t' read -r path names; do
   echo "$path: $names. Fix: replace $names with one status (an enum or tagged union) set in one named place; if they are independent, grade this line false alarm."
