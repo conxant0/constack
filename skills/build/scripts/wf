@@ -32,7 +32,8 @@
 #   wf questions <index.md>  /direct's "## Open questions" section exists and says "none" or lists "- Qn: ..." lines,
 #                            each with "Answer: <answer>" on its line. One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf parts <index.md>      /direct's "## Parts": one "- Pn: <AC ids>; files: <paths>" line per table row, every
-#                            AC in <index dir>/spec.md in exactly one part. One file:line: problem. Fix: ... per line, exit 1 on any.
+#                            AC in <index dir>/spec.md in a part, and at most one not-done part per AC (a fix line
+#                            F<nn> may re-list an AC a done part holds). One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf gate <spec|index.md> [--build|--final|--slice|--direct|--task]
 #                            Current branch is the file's Branch: and the tree is clean.
 #                            --slice and --direct (spec): Status: approved and wf check-spec clean. --task: same,
@@ -611,8 +612,10 @@ parts() {
       for (j=1; j<=m; j++) if (w[j] != "") { k=++nf; fid[k]=id; fpath[k]=w[j]; fln[k]=FNR }
       t=$0; sub(/^- [^:]*:/, "", t); sub(/; *files:.*/, "", t)
       while (match(t, AC)) { a=substr(t, RSTART, RLENGTH); t=substr(t, RSTART + RLENGTH)
-        if (a in in_) { printf "%s:%d: %s is listed under %s and %s. Fix: leave it in one of them.\n", f, FNR, a, in_[a], id; bad=1 }
-        else in_[a]=id; n[id]++ }
+        in_[a]=id; n[id]++
+        if (isdone[id]) continue
+        if (a in open_) { printf "%s:%d: %s is listed under %s and %s. Fix: leave it in one of them.\n", f, FNR, a, open_[a], id; bad=1 }
+        else open_[a]=id }
       if (n[id] > 13) { printf "%s:%d: %s lists %d ACs. Fix: split it so no part has more than 13.\n", f, FNR, id, n[id]; bad=1 } }
     END {
       for (i=1; i<=nr; i++) if (!(rid[i] in pln)) { printf "%s:%d: %s has a row but no line under \"## Parts\". Fix: add \"- %s: <AC ids>; files: <paths it owns>\", or delete its row.\n", f, rln[rid[i]], rid[i], rid[i]; bad=1 }
