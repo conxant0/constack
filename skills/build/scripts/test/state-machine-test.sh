@@ -92,6 +92,19 @@ for want in 'src/one.ts: saving, failed' 'src/nomark.py: done, started' 'src/sam
   grep -qxF "$(fix "$want" "${want#*: }")" <<<"$out" || bad "AC3 control want '$want', got: $out"
 done
 
+# US-1.AC3: every docs and config extension is skipped, upper case too
+set --; for f in notes.txt c.yaml c.yml c.toml x.lock d.csv p.html s.css i.svg DOC.MD; do set -- "$@" "$f" "$TS_PAIR"; done
+mk "$d/a3x" "$@"
+out=$(run "$d/a3x" "$base")
+[ -z "$out" ] || bad "AC3 docs and config files printed: $out"
+
+# US-1.AC3: lines the base removed after the branch was cut are not the branch's (three-dot diff)
+fx_repo "$d/a3d"; cut=$(fx_commit "$d/a3d" 'feat: pair' src/app.tsx "$TS_PAIR")
+base=$(fx_commit "$d/a3d" 'fix: base drops pair' src/app.tsx 'const x = 1')
+git -C "$d/a3d" checkout -q "$cut"
+out=$(run "$d/a3d" "$base")
+[ -z "$out" ] || bad "AC3 pair the base removed after the cut printed: $out"
+
 # US-1.AC4
 mk "$d/a4" src/app.tsx "$TS_PAIR"; mkdir -p "$d/feat4"
 out=$(run "$d/a4" "$base" --log "$d/feat4"); rc=$?
