@@ -1,12 +1,13 @@
 diff --git a/skills/build/scripts/state-machine b/skills/build/scripts/state-machine
-index d774ed1..591fdc2 100755
+index 071dc2d..c0a1af8 100755
 --- a/skills/build/scripts/state-machine
 +++ b/skills/build/scripts/state-machine
-@@ -58,6 +58,6 @@ git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-
-     *.md|*.txt|*.json|*.yaml|*.yml|*.toml|*.lock|*.csv|*.html|*.css|*.svg) continue ;;
-   esac
-   echo "$path: $names. Fix: replace $names with one status (an enum or tagged union) set in one named place; if they are independent, grade this line false alarm."
--  [ -z "$log" ] || "$here/wf" warn-log "$log" state-machine final-review "$path: $names"
-+  [ -z "$log" ] || [ -n "${logged:-}" ] || { "$here/wf" warn-log "$log" state-machine final-review "$path: $names"; logged=1; }
- done
- exit 0
+@@ -17,7 +17,7 @@ git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-
+   function fold(t) { t = tolower(t); gsub(/_/, "", t); return t }
+   function flush(   i, j, x, sorted) {
+     if (cnt >= 2) {
+-      for (i = 2; i <= cnt; i++) { x = nm[i]; for (j = i - 1; j >= 1 && fold(nm[j]) > fold(x); j--) nm[j + 1] = nm[j]; nm[j + 1] = x }
++      if (fold(nm[1]) > fold(nm[2])) { x = nm[1]; nm[1] = nm[2]; nm[2] = x }
+       sorted = nm[1]; for (i = 2; i <= cnt; i++) sorted = sorted ", " nm[i]
+       print path "\t" names "\t" sorted
+     }
