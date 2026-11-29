@@ -29,3 +29,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-11-29, Q2 (fable): read/compare lines count?; reproduced: prototype awk matcher; decided: only declare/assign/type lines count, AC3 wording extended; why: smaller change
 - 2026-11-29, Q3 (fable): loading vs isLoading; reproduced: spec folds only case and underscores; decided: two names; why: smaller change
 - 2026-11-29, quality review (direct): 5 test-strength findings on P1 (underscore fold, has prefix, skip list, three-dot diff, marker and mode words); fixed with test-only commits, re-review pass
+- 2026-11-29, F01 amends Q1 for the check-warnings log line only: state-machine logs the flagged names sorted by their folded form (lowercase, underscores dropped), so a fix round that reorders the same names keeps one log line. Stdout keeps first-seen order and spelling (US-1.AC1 unchanged).
