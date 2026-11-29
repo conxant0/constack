@@ -35,3 +35,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-11-29, Q3 (fable): none kinds; decided: F lines only, bare none accepted; why: existing behaviour stays (pref 3)
 - 2026-11-29, Q4 (fable): AC on several lines; decided: allowed when at most one holding line is not done, any order; why: smaller change satisfying every AC4 case (pref 2)
 - 2026-11-29, Q5 (fable): stale /build wording; decided: reword final-review SKILL.md only, CLAUDE.md and README stay with TODOS entry; why: smaller change (pref 2)
+- 2026-11-29, quality review (lead): lane rule duplicated in afk-loop and wf gate --final; fixed with one wf lane subcommand (P1 b0f0bd1, P3 d9d66fb); re-review pass
