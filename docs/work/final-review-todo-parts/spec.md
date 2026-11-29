@@ -35,7 +35,7 @@ As the owner, after a failed review, I want `/direct <spec>` to build only the n
 
 As the owner running unattended, I want fix rounds sent to /direct even when an old tickets folder exists, so that the loop never sends work to /build.
 
-- US-3.AC1: Given an index with a `## Parts` section, a tickets folder beside it, and a todo F row, when afk-loop picks the build step, then it runs `/direct <spec> AFK`.
+- US-3.AC1: Given an index with a `## Parts` section, a tickets folder beside it, and an F row that is todo or doing, when afk-loop picks the build step, then it runs `/direct <spec> AFK`; and given the same index with no F row left to do, it runs `/build <index> AFK` as today.
 - US-3.AC2: Given an index with a `## Parts` section and a todo F row, with or without a tickets folder, when `wf gate <spec> --final` runs, then the `## Parts` section decides the lane: it exits 1 and prints that not every part is done with a `Fix:` naming `/direct <spec path>`, and the word `/build` does not appear; and a part merged but still doing is named as today, with or without a tickets folder.
 
 ### US-4 /resolve writes big review items as fix lines
@@ -57,7 +57,7 @@ As the owner, right after approving a spec, I want to start the unattended loop 
 - Fix round: the index has a todo row whose id starts with F. The start of a fix line is not stored in the index; /direct saves it when it begins the line. An interrupted first build has no F row, so it keeps today's resume path.
 - A fix with no AC (removal, clean-checkout test isolation, structure refactor) is a line with `none (<kind>)` in place of AC ids; /direct builds it with no red commit and the existing tests stay green.
 - Re-fixing an AC: the AC is reworded in place in the spec and listed again on the fix line; no lettered copy is added.
-- `wf parts` allows an AC on two lines only when every earlier line holding it is done.
+- `wf parts` allows an AC on more than one line only when at most one of those lines is not done, whatever their order.
 - Two fix lines touching the same file are ordered by the final review applying `wf parts`' own `Fix:`; there is no separate ordering rule.
 - The `fixes:` note goes last on the line; every reader of a part line stops at `; fixes:`.
 - The review's `## Fix tickets` heading and the review checker's wording stay as they are; `(fixed in F<nn>)` grades keep working from the index table.
@@ -72,6 +72,8 @@ As the owner, right after approving a spec, I want to start the unattended loop 
 - Renaming the review's `## Fix tickets` section or the checker's wording.
 - Changing /direct's 6-AC limit for building solo.
 - Moving the shared scripts out of the build skill's folder.
+- Adding a `Fix:` to `wf scope`'s line for an index with no Parts lines (it goes with the ticket-only checks, GitHub issue 17).
+- Rewording CLAUDE.md step 5 and README.md's step 5 row, which still say failures go back through /build (follow-up with GitHub issue 17).
 
 ## Manual check
 
