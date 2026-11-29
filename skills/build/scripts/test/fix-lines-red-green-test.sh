@@ -32,4 +32,15 @@ grep -qxF "OK   frozen US-1.AC1: ${c:0:8} changed tests/t.sh after its red commi
   || bad "US-2.AC3 no OK frozen line for the ruling: $out"
 ! grep -q '^FAIL frozen' <<<"$out" || bad "US-2.AC3 FAIL frozen despite the ruling: $out"
 
+# US-2.AC4: F01 re-lists US-1.AC2, whose only red commit comes before F01's start.
+r=$d/r4; fx_repo "$r"; base=$(git -C "$r" rev-parse HEAD)
+fx_commit "$r" 'test(US-1.AC2): red' tests/t2.sh 'grep -qx 2 app.txt' >/dev/null
+start=$(fx_commit "$r" 'feat(US-1.AC2): green' app.txt 2)
+head=$(fx_commit "$r" 'fix(F01): reword' other.txt b)
+index "$d/f4/index.md" '- F01: US-1.AC2; files: other.txt; fixes: review.md US-1.AC2'
+out=$("$s/check-red-green.sh" "$r" "$base" "$FX_VERIFY" "$d/f4/index.md:F01" "$start"); rc=$?
+[ $rc = 1 ] || bad "US-2.AC4 exit $rc, want 1: $out"
+grep -qxF "FAIL delivers US-1.AC2: no \"test(US-1.AC2): red\" or guard commit in ${start:0:8}..${head:0:8}. Fix: add the red commit for US-1.AC2 (or a guard with a Mutation patch if the code already does it); a prefactor's Delivers says none." <<<"$out" \
+  || bad "US-2.AC4 no FAIL delivers line for US-1.AC2 since the start: $out"
+
 [ $fail = 0 ] && echo "OK fix-lines-red-green-test"; exit $fail
