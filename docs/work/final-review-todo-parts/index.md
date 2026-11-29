@@ -32,3 +32,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 ## Rulings
 - 2026-11-29, Q1 (fable): afk-loop and gate lane for Parts + tickets folder; decided: /direct when no tickets folder or an F row todo/doing, else /build as today; why: existing behaviour stays (pref 3)
 - 2026-11-29, Q2 (fable): wf scope Fix:; decided: only for an index with Parts lines; why: existing behaviour stays (pref 3)
+- 2026-11-29, Q3 (fable): none kinds; decided: F lines only, bare none accepted; why: existing behaviour stays (pref 3)
