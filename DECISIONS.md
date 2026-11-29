@@ -56,7 +56,7 @@ Each stage after spec starts in a fresh session (`/clear`).
 - 3. Judgment: does each AC's test actually test what the AC says?
 - 4. Out of Scope check against the diff.
 - 5. Security pass on origin/<base>...HEAD (base from index.md) with Anthropic's claude-code-security-review prompt copied into references/security.md. Verify the prompt against a known vulnerable diff in phase 3.
-- No /code-review inside it (per-ticket Opus reviewers cover correctness; user may type /code-review on large branches).
+- No /code-review inside it (per-ticket Opus reviewers cover correctness). Not needed after it either: see the 2026-11-29 entry.
 - Writes review.md. On failure: each finding becomes a fix ticket F01-... appended to index.md as todo; untestable findings go to review.md as OPEN for the user. Then /build, then /final-review again. Done only when review.md passes.
 - disable-model-invocation: true; SKILL.md <= ~60 lines; references/security.md.
 - Built (2026-10-17): security.md adapts anthropics/claude-code-security-review .claude/commands/security-review.md (commit c19afa74097b, MIT, license copied as references/security-LICENSE): finder subagent, parallel false-positive filter subagents, keep confidence >= 8, base = index Base. Security fix = new AC added to the spec (with approval) + F-ticket, so /build needs no change. Probes: finder caught a planted f-string SQL injection (0.95) and returned NO FINDINGS on the parameterized version; step 2 grep loop flagged exactly the missing AC. Filter step not probed separately.
@@ -188,3 +188,9 @@ Leave on. Its SubagentStart hook injects into every subagent (~3 KB each). Skill
 - Also changed, not a Linux failure: the afk-loop fake claude wrote its fix row with `\n` in a sed replacement, which GNU reads as a newline; it is now a backslash-newline, the POSIX form. Not yet run on macOS.
 - A python with no pytest now fails with one line and a `Fix:` instead of printing SKIP and passing.
 - Held by: `test/lint-portable.sh` (fails on in-place sed with no backup suffix, with its test) and `test/run-all.sh <python with pytest>`, which runs the lint and every test script and fails on any FAIL or SKIP line.
+
+## /code-review is not needed after /final-review (2026-11-29)
+- `/code-review` is not needed after `/final-review`, and no stage tells the owner to run it. Why: the owner still ran it because it caught breaks of "no implicit state machines", wrong values on the normal path, bugs whose damage is only in what the code saved or sent, and bugs that need two calls or timing to show (issue 13).
+- The state-machine check (`skills/build/scripts/state-machine`) runs at the final review's structure step and flags a file that adds two or more mode fields with a yes/no or empty marker; each flag is logged and graded `real` or `false alarm`.
+- The behaviour pass gains three additions: the normal path returning the wrong value; what the code leaves behind (data saved, messages sent, outside calls made, and for a script what it prints, its exit and the files it writes); and harder reproduction (two calls at the same time, a change between two calls, a controlled clock) before a bug is dropped. These bugs use the existing money/common sorting.
+- Dropped on purpose: cleanups and style fixes (use `/simplify` by hand; issue #16), `/code-review`'s low-confidence findings, and bugs no script reproduces, even timing bugs.
