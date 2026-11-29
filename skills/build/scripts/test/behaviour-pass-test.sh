@@ -39,6 +39,17 @@ need US-2.AC2 3 "leaves wrong, duplicate or missing data behind while the reply 
 need US-2.AC2 3 "calling the code and then reading what it saved" \
   "in item 3, say that bug is reproduced by calling the code and then reading what it saved."
 
+for t in "two calls at the same time" "a change between two calls" "a controlled clock" \
+  "Drop a bug only if none of these reproduces it"; do
+  need US-2.AC3 4 "$t" \
+    "item 4 must say: if one call does not reproduce a bug, try two calls at the same time, a change between two calls, and a controlled clock; drop a bug only if none of these reproduces it."
+done
+if item 4 | grep -qF "Drop any you cannot reproduce"; then
+  echo "FAIL US-2.AC3: Find item 4 of skills/final-review/references/behaviour.md still drops a bug after one failed call"
+  echo "Fix: replace \"Drop any you cannot reproduce\" with the two-calls, change-between-calls and controlled-clock tries."
+  fail=1
+fi
+
 money_common=$(cat <<'EOF'
 5. Answer two questions for each bug, yes or no:
    - **Money:** following the reply charges the customer again, loses what they paid for, or asks them to pay for something they already have.
