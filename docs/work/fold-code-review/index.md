@@ -11,6 +11,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | state-machine check in the final review | none | done cdb173a2 |
 | P2 | behaviour pass additions and decision log | none | done 3be06ab7 |
+| F01 | state-machine logs one line per flagged file, stable under reorder | none | todo |
 
 ## Open questions
 
