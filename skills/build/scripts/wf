@@ -59,7 +59,9 @@
 #                            the AC, no Verify row says fail or not run, no Verify line starts "not run:" but "not run: no verify skill" (optionally followed by " ", "(" or "."), Fix tickets and OPEN are none or absent (an "overruled by hand" PASS may keep
 #                            OPEN). Full suite is not judged: a PASS may record baseline failures. FAIL: Fix tickets
 #                            or OPEN is not none. Either verdict: no row says partly, a no row's Note starts "Mutation:", the Range end is a sha, an ancestor of head (default
-#                            HEAD), and nothing but docs, *.md or tests changed since; each such line names "Range end". One file:line: problem. Fix: ... per line, exit 1 on any.
+#                            HEAD), and nothing but docs, *.md or tests changed since; each such line names "Range end". Every "- " line under ## Behaviour
+#                            says "Common: yes|no (measured: ... <n> of <m>", and one saying "carried from <sha>" names a <file>:<line>
+#                            unchanged between that sha and the Range end. One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf verify-skill          The verify skill /final-review step 6b follows, run inside the repo under review: the repo's own
 #                            .claude/skills/verify/SKILL.md (absolute path), else the file git config constack.verify names if it
 #                            exists, else "none" (exit 0). Exit 1 with one "not run: verify skill missing: ... Fix: ..." line when
@@ -498,6 +500,7 @@ check_review() {
     /^### / { if (sec == "Verify" && $0 ~ "^### US-") {} else next }
     sec != "" && /[^ ]/ && !(sec in body) { body[sec]=$0; bln[sec]=FNR }
     sec == "Check warnings" && /^- / { cw[++ncw]=substr($0, 3); cwln[ncw]=FNR }
+    sec == "Behaviour" && /^- / && $0 !~ /Common: (yes|no) \(measured: [^)]*[0-9]+ of [0-9]+/ { p(FNR, "Behaviour line has no measured count. Fix: count the real rows, folders or callers it affects and write \"Common: yes|no (measured: <n> of <m> <what>)\" on this bullet line.") }
     sec == "Acceptance criteria" && /^\| *US-/ {
       split($0, cell, "|"); gsub(/-AC/, " to AC", cell[2]); n=split(cell[2], tk, /[ ,]+/); story=""; last=""
       for (i=1; i<=n; i++) {
@@ -549,6 +552,22 @@ check_review() {
     else
       changed=$(git -C "$root" diff --name-only "$end" "$head" | grep -vE "\.md\$|(^|/)docs/|$test_re" | head -n 5 | paste -sd, - | sed 's/,/, /g')
       [ -z "$changed" ] || out="$out${out:+$'\n'}$f:$ln: $changed changed since the Range end ${end:0:9}. Fix: re-run /final-review $spec (a delta run covers only these)."
+    fi
+    if git -C "$root" rev-parse -q --verify "${end:-none}^{commit}" >/dev/null && [ "$end" != HEAD ]; then
+      while IFS=$'\t' read -r n sha path; do
+        if [ "$path" != - ] && git -C "$root" rev-parse -q --verify "$sha^{commit}" >/dev/null && git -C "$root" cat-file -e "$sha:$path" 2>/dev/null; then
+          git -C "$root" diff --quiet "$sha" "$end" -- "$path" || out="$out${out:+$'\n'}$f:$n: note carried from $sha cites $path, which changed between $sha and the reviewed commit ${end:0:9}. Fix: re-run the note's probe and paste its output, or drop the note. After a re-run, drop \"carried from $sha\" from the line."
+        else out="$out${out:+$'\n'}$f:$n: note says \"carried from\" but names no <file>:<line> or no commit sha that exists. Fix: write it as \"<file>:<line> ... carried from <sha>\" with a commit sha from this repo, or re-run its probe and drop \"carried from\"."
+        fi
+      done < <(awk '
+        /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); next }
+        sec == "Behaviour" && /^- / && tolower($0) ~ /carried from/ {
+          l=tolower($0); sha="-"; path="-"
+          if (match(l, /carried from [0-9a-f][0-9a-f][0-9a-f][0-9a-f]+/)) sha=substr(l, RSTART + 13, RLENGTH - 13)
+          t=$0; gsub(/`/, "", t)
+          if (match(t, /[^ ():,]+:[0-9]+/)) { path=substr(t, RSTART, RLENGTH); sub(/:[0-9]+$/, "", path) }
+          printf "%d\t%s\t%s\n", FNR, sha, path
+        }' "$f")
     fi
   fi
   [ -z "$out" ] || { printf '%s\n' "$out"; exit 1; }
