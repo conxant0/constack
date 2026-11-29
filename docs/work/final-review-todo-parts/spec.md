@@ -44,6 +44,13 @@ As the owner working through PR comments, I want big items added as fix lines li
 
 - US-4.AC1: Given the /resolve instructions, when a big item has a spec and index, then they tell it to edit or add the AC, append a row and a Parts line `- F<nn>: <AC ids>; files: <paths>; fixes: <comment url> R# (decided by: reviewer|you)`, log `F<nn> (resolve): <test file> may change: <what>` in the index's Rulings when the fix may edit a test that already exists, run `wf parts` before and after (a line that appears only after is its to fix), and hand off with `/clear`, then `/direct <spec path>`, then `/final-review <spec path>`; and they name no ticket file, no fix ticket template and no /build route.
 
+### US-5 The unattended loop can start straight after the spec
+
+As the owner, right after approving a spec, I want to start the unattended loop instead of running /direct by hand, so that the whole build and review can run while I am away.
+
+- US-5.AC1: Given a feature folder holding an approved spec and no index yet, when afk-loop runs with that folder's index path, then its first session is `/direct <spec> AFK`, it reads `Base:` from the spec, and it goes on to its build and review rounds once that session leaves an index; and when that session leaves no index, it stops with a message saying /direct wrote no index.
+- US-5.AC2: Given the /spec instructions, when they hand off after approval, then they offer both `/clear`, then `/direct <spec path>`, and the unattended command `cd <worktree> && ~/.claude/skills/build/scripts/afk-loop <index path beside the spec>`.
+
 ## Decisions
 
 - Testing seams: `wf parts`, `wf scope` and `wf gate --final` exit codes and printed lines; the red/green check's printed lines; afk-loop's chosen command; each skill's instruction text, checked by tests that read it.
