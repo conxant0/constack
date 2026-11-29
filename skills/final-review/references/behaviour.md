@@ -6,7 +6,7 @@ Why: the blocking findings on heads that had passed this review were states no A
 
 Spawn one subagent on the security finder's model. Give it the spec path, `<BASE>` and the branch diff (delta: `PREV..HEAD`, plus every caller of a changed function). Do not give it `review.md` or the tickets. Its prompt:
 
-1. List each state the changed code branches on. Always consider: a step ran and found nothing, finished but not marked done, still running, failed, replaced by a newer run, empty input, the same call retried or a chat reopened, a paid step that charged and then errored.
+1. List each state the changed code branches on. Always consider: the normal path returning the wrong value, a step ran and found nothing, finished but not marked done, still running, failed, replaced by a newer run, empty input, the same call retried or a chat reopened, a paid step that charged and then errored.
 2. For each state, write what the user or client receives and what they can do next.
 3. A bug is one of: a state with no way forward; two parts of one reply that disagree; a reply that is false in that state; a charge with no result returned; an ask repeated after it was answered.
 4. Reproduce each bug with a script in the scratchpad that calls the real code. Drop any you cannot reproduce. No style, speed or naming bugs.
