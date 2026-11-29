@@ -42,7 +42,8 @@
 #                            plus at most 3 ACs (lettered ones count). Each new line ends with a Fix:.
 #                            --build: settings allow git, check-red-green.sh and wf (skip in auto or
 #                            bypass mode), and every ignored venv / node_modules / .env is listed in
-#                            .worktreeinclude. --final: every ticket in the index next to it is done.
+#                            .worktreeinclude. --final: every ticket in the index next to it is done; an index
+#                            with "## Parts" and an F row todo or doing (a fix round) names /direct, never /build.
 #                            One problem per line, exit 1 on any.
 #   wf scope <index.md> [head]
 #                            Files changed in Base...head (default HEAD) that no ticket's Files
@@ -373,13 +374,18 @@ gate() {
     fi
     if [ "$mode" = --final ]; then
       if [ "$(frontier "$dir/index.md" 2>&1)" != "all done" ]; then
-        have=
-        if grep -q '^## Parts' "$dir/index.md" && [ ! -e "$dir/tickets" ]; then
+        have= fixround=
+        tickets "$dir/index.md" 2>/dev/null | awk -F'\t' '$1 ~ /^F/ && ($3 == "todo" || $3 == "doing") { y=1 } END { exit !y }' && grep -q '^## Parts' "$dir/index.md" && fixround=1
+        if grep -q '^## Parts' "$dir/index.md" && { [ ! -e "$dir/tickets" ] || [ -n "$fixround" ]; }; then
           have=$(git -C "$root" log --format='%H %s' "$(base_ref "$dir/index.md")..HEAD" 2>/dev/null | awk -v f="$dir/index.md" '
             NR == FNR { if ($3 == "doing") { id[++n]=$1; ln[n]=$4 }; next }
             { for (i=1; i<=n; i++) if (index($0, " merge " id[i] ":") == 41 && !(id[i] in got)) got[id[i]]=substr($1, 1, 8) }
             END { for (i=1; i<=n; i++) if (id[i] in got) printf "%s:%d: %s is merged (%s) but still doing. Fix: finish the no-ticket build (lead check, quality review, full suite), then run wf done %s %s %s.\n", f, ln[i], id[i], got[id[i]], f, id[i], got[id[i]] }
           ' FS='\t' <(tickets "$dir/index.md") FS=' ' -)
+        fi
+        if [ -z "$have" ] && [ -n "$fixround" ]; then
+          p=$(awk '/^Spec:/ { gsub(/`/, ""); print $2; exit }' "$dir/index.md"); p=${p:-$dir/spec.md}
+          have="$dir/index.md:1: not every part is done. Fix: run /direct $p to build the parts still to do, then /final-review $p."
         fi
         [ -n "$have" ] && printf '%s\n' "$have" || echo "$dir/index.md:1: not every ticket is done (run /build)"
       fi
