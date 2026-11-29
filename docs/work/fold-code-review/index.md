@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | state-machine check in the final review | none | doing |
+| P1 | state-machine check in the final review | none | done cdb173a2 |
 | P2 | behaviour pass additions and decision log | none | done 3be06ab7 |
 
 ## Open questions
