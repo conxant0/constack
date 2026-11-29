@@ -133,6 +133,14 @@ us4ac1() {
 }
 checks+=" us4ac1"
 
+SP=skills/spec/SKILL.md
+sp_off() { lines $SP '^8\. \*\*Hand off' '^9\. '; }
+us5ac2() {
+  sp_off | has US-5.AC2 $SP "step 8" '`/clear`, then `/direct docs/work/<feature>/spec.md`'
+  sp_off | has US-5.AC2 $SP "step 8" '`cd <worktree> && ~/.claude/skills/build/scripts/afk-loop <index path beside the spec>`'
+}
+checks+=" us5ac2"
+
 res=$(for c in $checks; do "$c"; done)
 if [ -n "$res" ]; then printf '%s\n' "$res"; fail=1; fi
 [ $fail = 1 ] || echo "OK fix-lines-skills-test:$checks"
