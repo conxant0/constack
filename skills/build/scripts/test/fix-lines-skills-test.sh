@@ -115,6 +115,24 @@ us2ac2() {
 }
 checks+=" us2ac2"
 
+RE=skills/resolve/SKILL.md
+re_big() { lines $RE '^9\. \*\*Big items' '^10\. '; }
+re_off() { lines $RE '^11\. \*\*Hand off' '^12\. '; }
+us4ac1() {
+  re_big | has US-4.AC1 $RE "step 9" 'edit or add the AC'
+  re_big | has US-4.AC1 $RE "step 9" '`| F<nn> | <title> | <blockers> | todo |`'
+  re_big | has US-4.AC1 $RE "step 9" '- F<nn>: <AC ids>; files: <paths>; fixes: <comment url> R# (decided by: reviewer|you)'
+  re_big | has US-4.AC1 $RE "step 9" '"F<nn> (resolve): <test file> may change: <what>"'
+  re_big | has US-4.AC1 $RE "step 9" 'when the fix may edit a test that already exists'
+  re_big | has US-4.AC1 $RE "step 9" 'wf parts <index>` before and after'
+  re_big | has US-4.AC1 $RE "step 9" 'a line that appears only after is yours to fix'
+  re_off | has US-4.AC1 $RE "step 11" '`/clear`, then `/direct <spec path>`, then `/final-review <spec path>`'
+  lacks US-4.AC1 $RE "a ticket file or the fix ticket template" "$ticket_file"
+  lacks US-4.AC1 $RE "a route to /build" "$not_build"
+  gone US-4.AC1 "skills/final-review/assets/$old_tpl"
+}
+checks+=" us4ac1"
+
 res=$(for c in $checks; do "$c"; done)
 if [ -n "$res" ]; then printf '%s\n' "$res"; fail=1; fi
 [ $fail = 1 ] || echo "OK fix-lines-skills-test:$checks"
