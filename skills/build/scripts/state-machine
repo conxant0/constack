@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# state-machine <BASE>: flags each file whose lines added in `git diff <BASE>...HEAD` declare two or more
+# distinct mode fields (loading, error, ...) beside a yes/no or empty marker: a likely implicit state machine.
+# One "<path>: <names>. Fix: ..." line per flagged file, exit 0. Exit 2 with one ERROR line when it cannot run.
+set -u
+die() { echo "ERROR state-machine: $1. Fix: $2"; exit 2; }
+[ $# -eq 1 ] || die 'wrong arguments' 'run state-machine <BASE> [--log <feature-dir>] from the repo root.'
+git rev-parse --show-toplevel >/dev/null 2>&1 || die 'not in a git repo' 'run it from the root of the branch under review.'
+git rev-parse -q --verify "$1^{commit}" >/dev/null || die "$1 is not a commit" "pass the index's Base (e.g. origin/main), and run git fetch if it is a remote branch."
+
+git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ -U0 "$1...HEAD" | awk '
+  function fold(t) { t = tolower(t); gsub(/_/, "", t); return t }
+  function flush() { if (cnt >= 2) print path "\t" names; cnt = 0; names = ""; split("", seen) }
+  BEGIN {
+    n = split("loading pending running done failed error ready finished complete completed started success succeeded busy saving fetching submitting", w, " ")
+    for (i = 1; i <= n; i++) { mode[w[i]] = 1; mode["is" w[i]] = 1; mode["has" w[i]] = 1 }
+    n = split("bool boolean Bool Boolean true false True False None null nil NULL nullptr undefined Optional Option Maybe", w, " ")
+    for (i = 1; i <= n; i++) mark[w[i]] = 1
+  }
+  /^diff --git / { flush(); path = ""; hunk = 0; next }
+  !hunk && /^[+][+][+] / { path = substr($0, 5); if (path == "/dev/null") path = ""; else path = substr(path, 3); next }
+  /^@@/ { hunk = 1; next }
+  hunk && path != "" && /^[+]/ { added(substr($0, 2)) }
+  END { flush() }
+  function added(s,   t, eq, rest, off, k, has, nf, tok, pos, i) {
+    t = s; gsub(/!==|===/, "###", t); gsub(/==|!=|<=|>=|=>/, "##", t); eq = index(t, "=")
+    has = 0; nf = 0; rest = s; off = 0
+    while (match(rest, /[A-Za-z0-9_]+/)) {
+      tok = substr(rest, RSTART, RLENGTH); pos = off + RSTART
+      if (tok in mark) has = 1
+      if ((fold(tok) in mode) && eq && pos < eq) found[++nf] = tok
+      off += RSTART + RLENGTH - 1; rest = substr(rest, RSTART + RLENGTH)
+    }
+    if (!has) return
+    for (i = 1; i <= nf; i++) {
+      k = fold(found[i])
+      if (k in seen) continue
+      seen[k] = 1; cnt++; names = names (cnt > 1 ? ", " : "") found[i]
+    }
+  }' | while IFS=$'\t' read -r path names; do
+  echo "$path: $names. Fix: replace $names with one status (an enum or tagged union) set in one named place; if they are independent, grade this line false alarm."
+done
+exit 0
