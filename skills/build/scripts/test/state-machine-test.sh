@@ -45,6 +45,30 @@ for want in 'src/r.rs: loading, error' 'src/g.go: loading, failed' 'src/c.c: loa
 done
 [ "$(grep -c . <<<"$out")" = 7 ] && [ $rc = 0 ] || bad "AC2 want 7 lines and exit 0, got exit $rc: $out"
 
+# US-1.AC2: names fold case and underscores, the has prefix counts, and every listed marker and mode word flags
+set -- src/fold1.py $'self.is_done = False\nself.isDone = None' src/fold2.py $'self.is_loading = False\nself.is_done = None' \
+  src/has.ts $'hasFailed: boolean\nhasStarted: boolean'
+i=0
+for m in true false True False None null nil NULL nullptr undefined; do i=$((i + 1)); set -- "$@" "src/m$i.x" $'loading = '"$m"$'\nfailed = '"$m"; done
+for m in bool boolean Bool Boolean Optional Option Maybe; do i=$((i + 1)); set -- "$@" "src/m$i.x" "$m loading"$'\n'"$m failed"; done
+i=$((i + 1)); set -- "$@" "src/m$i.x" $'loading: Error?\nfailed: Error?'; nm=$i
+for w in loading pending running done error ready finished complete completed started success succeeded busy saving fetching submitting; do
+  set -- "$@" "src/w-$w.x" "$w = false"$'\nfailed = false'
+done
+set -- "$@" src/w-failed.x $'failed = false\nerror = null'
+mk "$d/a2b" "$@"
+out=$(run "$d/a2b" "$base")
+grep -q '^src/fold1.py:' <<<"$out" && bad "AC2 is_done and isDone are one name, got: $(grep '^src/fold1.py:' <<<"$out")"
+grep -qxF "$(fix 'src/fold2.py: is_loading, is_done' 'is_loading, is_done')" <<<"$out" || bad "AC2 want src/fold2.py: is_loading, is_done, got: $out"
+grep -qxF "$(fix 'src/has.ts: hasFailed, hasStarted' 'hasFailed, hasStarted')" <<<"$out" || bad "AC2 want src/has.ts: hasFailed, hasStarted, got: $out"
+i=0; while [ $i -lt $nm ]; do i=$((i + 1))
+  grep -qxF "$(fix "src/m$i.x: loading, failed" 'loading, failed')" <<<"$out" || bad "AC2 marker case src/m$i.x not flagged: $(sed -n 2p "$d/a2b/src/m$i.x")"
+done
+for w in loading pending running done error ready finished complete completed started success succeeded busy saving fetching submitting; do
+  grep -qxF "$(fix "src/w-$w.x: $w, failed" "$w, failed")" <<<"$out" || bad "AC2 mode word $w not flagged"
+done
+grep -qxF "$(fix 'src/w-failed.x: failed, error' 'failed, error')" <<<"$out" || bad "AC2 mode word failed not flagged"
+
 # US-1.AC3: each quiet case in a3n, and beside it in a3p the same lines with the one thing that makes it quiet removed
 pre() { printf '%s\n' "$TS_PAIR" | sed "s|^|$1|"; }
 mk "$d/a3n" src/one.ts 'saving: boolean' src/nomark.py $'done = run(job)\nstarted = time.monotonic()' \
