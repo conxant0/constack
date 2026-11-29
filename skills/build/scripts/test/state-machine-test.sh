@@ -119,6 +119,12 @@ out=$(run "$d/a4" nosuchref --log "$d/feat4e"); rc=$?
 [ "$out" = "ERROR state-machine: nosuchref is not a commit. Fix: pass the index's Base (e.g. origin/main), and run git fetch if it is a remote branch." ] && [ $rc = 2 ] \
   || bad "AC4 bad base with --log: exit $rc, out '$out'"
 [ -z "$(ls -A "$d/feat4e")" ] || bad "AC4 bad base with --log wrote to the log dir: $(ls -A "$d/feat4e")"
+mk "$d/a4m" src/a.ts $'loading: boolean\nfailed: boolean' src/b.ts $'loading: boolean\nfailed: boolean'; mkdir -p "$d/feat4m"
+run "$d/a4m" "$base" --log "$d/feat4m" >/dev/null
+[ "$(grep -c '^state-machine final-review src/[ab].ts: ' "$d/feat4m/check-warnings.log")" = 2 ] \
+  && grep -q '^state-machine final-review src/a.ts: ' "$d/feat4m/check-warnings.log" \
+  && grep -q '^state-machine final-review src/b.ts: ' "$d/feat4m/check-warnings.log" \
+  || bad "AC4 two flagged files: $(cat "$d/feat4m/check-warnings.log")"
 skill=$s/../../final-review/SKILL.md
 s5b=$(grep '^5b\. ' "$skill"); s7=$(grep '^7\. ' "$skill")
 grep -qF 'scripts/state-machine "$BASE" --log docs/work/<feature>`' <<<"$s5b" || bad "AC4 SKILL.md step 5b does not run the check with --log"
