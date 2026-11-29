@@ -114,6 +114,11 @@ out=$(run "$d/a4" "$base" --log "$d/nodir"); rc=$?
 out=$(run "$d/a4" "$base" --log); rc=$?
 [ "$out" = 'ERROR state-machine: wrong arguments. Fix: run state-machine <BASE> [--log <feature-dir>] from the repo root.' ] && [ $rc = 2 ] \
   || bad "AC4 --log with no dir: exit $rc, out '$out'"
+mkdir -p "$d/feat4e"
+out=$(run "$d/a4" nosuchref --log "$d/feat4e"); rc=$?
+[ "$out" = "ERROR state-machine: nosuchref is not a commit. Fix: pass the index's Base (e.g. origin/main), and run git fetch if it is a remote branch." ] && [ $rc = 2 ] \
+  || bad "AC4 bad base with --log: exit $rc, out '$out'"
+[ -z "$(ls -A "$d/feat4e")" ] || bad "AC4 bad base with --log wrote to the log dir: $(ls -A "$d/feat4e")"
 skill=$s/../../final-review/SKILL.md
 s5b=$(grep '^5b\. ' "$skill"); s7=$(grep '^7\. ' "$skill")
 grep -qF 'scripts/state-machine "$BASE" --log docs/work/<feature>`' <<<"$s5b" || bad "AC4 SKILL.md step 5b does not run the check with --log"
