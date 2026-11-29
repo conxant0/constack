@@ -46,8 +46,9 @@
 #                            One problem per line, exit 1 on any.
 #   wf scope <index.md> [head]
 #                            Files changed in Base...head (default HEAD) that no ticket's Files
-#                            section lists (a listed path ending in / covers everything under it).
-#                            The plan's own folder is exempt. One path per line, exit 1 on any.
+#                            section and no part line's files: (before any "; fixes:") lists (a listed
+#                            path ending in / covers everything under it). The plan's own folder is
+#                            exempt. One path per line (with a Fix: when the index has part lines), exit 1 on any.
 #   wf red <spec.md> [head]   Every spec AC (lettered ones like AC7b too) has a commit whose subject is
 #                            exactly "test(<id>): red" or "test(<id>): guard" in Base..head (Base from the spec, head
 #                            default HEAD). One file:line: problem per AC without one, exit 1 on any.
@@ -416,7 +417,7 @@ base_ref() { # first word of the Base: line, so "Base: origin/main (a86a89d5)" g
 }
 
 scope() {
-  local f=$1 head=${2:-HEAD} dir root base plan changed listed
+  local f=$1 head=${2:-HEAD} dir root base plan changed listed partfiles
   [ -r "$f" ] || { echo "$f: cannot read"; exit 2; }
   dir=$(dirname "$f")
   root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || { echo "$f: not in a git repo"; exit 2; }
@@ -426,12 +427,16 @@ scope() {
   plan=$(cd "$dir" && git rev-parse --show-prefix)
   listed=$(awk '/^## / { sec=substr($0, 4); next }
     sec == "Files" && /^- [a-z]+: / { p=$0; sub(/^- [a-z]+: */, "", p); gsub(/`/, "", p); sub(/ .*/, "", p); if (p != "") print p }' "$dir"/tickets/*.md 2>/dev/null)
-  printf '%s\n' "$changed" | awk -v plan="$plan" '
+  partfiles=$(awk '/^## / { sec=substr($0, 4); sub(/ +$/, "", sec); next }
+    sec == "Parts" && /^- [A-Z][0-9]+:.*; *files:/ { t=$0; sub(/; *fixes:.*/, "", t); sub(/^.*; *files: */, "", t); gsub(/`/, "", t)
+      m=split(t, w, / *, */); for (j=1; j<=m; j++) if (w[j] != "") print w[j] }' "$f")
+  printf '%s\n' "$changed" | awk -v plan="$plan" -v f="$f" -v parts="$([ -n "$partfiles" ] && echo 1)" '
     NR == FNR { if ($0 != "") listed[++n]=$0; next }
     $0 == "" || index($0, plan) == 1 { next }
     { for (i=1; i<=n; i++) if ($0 == listed[i] || (listed[i] ~ /\/$/ && index($0, listed[i]) == 1)) next
-      print $0 ": changed, but no ticket lists it under Files"; bad=1 }
-    END { exit bad }' <(printf '%s\n' "$listed") -
+      if (parts) print $0 ": changed, but no part lists it after files: in " f ". Fix: add it after files: on the line of the part that changes it, or revert the change."
+      else print $0 ": changed, but no ticket lists it under Files"; bad=1 }
+    END { exit bad }' <(printf '%s\n%s\n' "$listed" "$partfiles") -
 }
 
 size() {
