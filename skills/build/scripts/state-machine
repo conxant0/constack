@@ -3,6 +3,7 @@
 # distinct mode fields (loading, error, ...) beside a yes/no or empty marker: a likely implicit state machine.
 # One "<path>: <names>. Fix: ..." line per flagged file, exit 0. Exit 2 with one ERROR line when it cannot run.
 set -u
+. "$(cd "$(dirname "$0")" && pwd)/test-re.sh"
 die() { echo "ERROR state-machine: $1. Fix: $2"; exit 2; }
 [ $# -eq 1 ] || die 'wrong arguments' 'run state-machine <BASE> [--log <feature-dir>] from the repo root.'
 git rev-parse --show-toplevel >/dev/null 2>&1 || die 'not in a git repo' 'run it from the root of the branch under review.'
@@ -25,8 +26,11 @@ git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-
   hunk && path != "" && /^[+]/ { added(substr($0, 2)) }
   END { flush() }
   function blank(s, i, j) { return substr(s, st[i] + length(tk[i]), st[j] - st[i] - length(tk[i])) ~ /^[ \t]+$/ }
-  function added(s,   t, eq, rest, off, n, i, k, has, after) {
-    t = s; gsub(/!==|===/, "###", t); gsub(/==|!=|<=|>=|=>/, "##", t); eq = index(t, "=")
+  function added(s,   t, eq, p, rest, off, n, i, k, has, after) {
+    if (s ~ /^[ \t]*(#|\/\/|\/[*]|[*]|--)/) return
+    gsub(/"[^"]*"/, "\"\"", s); gsub(/\047[^\047]*\047/, "\047\047", s); gsub(/`[^`]*`/, "``", s)
+    t = s; gsub(/!==|===/, "###", t); gsub(/==|!=|<=|>=|=>/, "##", t)
+    eq = 0; while ((p = index(t, "=")) > 0) { eq += p; t = substr(t, p + 1) }
     n = 0; rest = s; off = 0; has = 0
     while (match(rest, /[A-Za-z0-9_]+/)) {
       tk[++n] = substr(rest, RSTART, RLENGTH); st[n] = off + RSTART
@@ -45,6 +49,10 @@ git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-
       seen[k] = 1; cnt++; names = names (cnt > 1 ? ", " : "") tk[i]
     }
   }' | while IFS=$'\t' read -r path names; do
+  [[ $path =~ $test_re ]] && continue
+  case $(printf '%s' "$path" | tr '[:upper:]' '[:lower:]') in
+    *.md|*.txt|*.json|*.yaml|*.yml|*.toml|*.lock|*.csv|*.html|*.css|*.svg) continue ;;
+  esac
   echo "$path: $names. Fix: replace $names with one status (an enum or tagged union) set in one named place; if they are independent, grade this line false alarm."
 done
 exit 0
