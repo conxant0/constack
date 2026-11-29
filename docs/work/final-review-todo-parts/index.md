@@ -30,3 +30,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - P4: US-1.AC1, US-1.AC2, US-1.AC3, US-2.AC1, US-2.AC2, US-4.AC1, US-5.AC2; files: skills/final-review/SKILL.md, skills/final-review/references/test-only-fix.md, skills/final-review/assets/fix-ticket-template.md, skills/resolve/SKILL.md, skills/direct/SKILL.md, skills/spec/SKILL.md, skills/build/scripts/test/fix-lines-skills-test.sh
 
 ## Rulings
+- 2026-11-29, Q1 (fable): afk-loop and gate lane for Parts + tickets folder; decided: /direct when no tickets folder or an F row todo/doing, else /build as today; why: existing behaviour stays (pref 3)
