@@ -68,4 +68,28 @@ for want in 'src/one.ts: saving, failed' 'src/nomark.py: done, started' 'src/sam
   grep -qxF "$(fix "$want" "${want#*: }")" <<<"$out" || bad "AC3 control want '$want', got: $out"
 done
 
+# US-1.AC4
+mk "$d/a4" src/app.tsx "$TS_PAIR"; mkdir -p "$d/feat4"
+out=$(run "$d/a4" "$base" --log "$d/feat4"); rc=$?
+[ "$out" = "$(fix 'src/app.tsx: busy, error' 'busy, error')" ] && [ $rc = 0 ] || bad "AC4 --log run: exit $rc, out '$out'"
+[ "$(cat "$d/feat4/check-warnings.log" 2>&1)" = 'state-machine final-review src/app.tsx: busy, error' ] \
+  || bad "AC4 log: $(cat "$d/feat4/check-warnings.log" 2>&1)"
+fx_commit "$d/a4" 'fix: moved' src/app.tsx $'import x from "x"\n\n'"$TS_PAIR" >/dev/null
+run "$d/a4" "$base" --log "$d/feat4" >/dev/null
+[ "$(cat "$d/feat4/check-warnings.log" 2>&1)" = 'state-machine final-review src/app.tsx: busy, error' ] \
+  || bad "AC4 moved lines re-run: $(cat "$d/feat4/check-warnings.log" 2>&1)"
+out=$(run "$d/a4" "$base" --log "$d/nodir"); rc=$?
+[ "$out" = "ERROR state-machine: --log directory $d/nodir does not exist. Fix: pass docs/work/<feature>, the folder holding the spec." ] && [ $rc = 2 ] \
+  || bad "AC4 missing --log dir: exit $rc, out '$out'"
+[ ! -e "$d/nodir" ] || bad "AC4 missing --log dir was created"
+out=$(run "$d/a4" "$base" --log); rc=$?
+[ "$out" = 'ERROR state-machine: wrong arguments. Fix: run state-machine <BASE> [--log <feature-dir>] from the repo root.' ] && [ $rc = 2 ] \
+  || bad "AC4 --log with no dir: exit $rc, out '$out'"
+skill=$s/../../final-review/SKILL.md
+s5b=$(grep '^5b\. ' "$skill"); s7=$(grep '^7\. ' "$skill")
+grep -qF 'scripts/state-machine "$BASE" --log docs/work/<feature>`' <<<"$s5b" || bad "AC4 SKILL.md step 5b does not run the check with --log"
+grep -qF "the index's Base, also on a delta run" <<<"$s5b" || bad "AC4 SKILL.md step 5b does not say the check takes the index's Base on a delta run"
+grep -qF 'a `state-machine` line is `real` when the named fields together mean one mode (they are set together or tested together to decide what to show or do), and `false alarm` otherwise' <<<"$s7" \
+  || bad "AC4 SKILL.md step 7 does not tell the grader how to grade a state-machine line"
+
 [ $fail = 0 ] && echo "OK state-machine-test"; exit $fail
