@@ -86,6 +86,13 @@ us1ac2() {
 }
 checks+=" us1ac2"
 
+us1ac3() {
+  fr_fail | has US-1.AC3 $FR "step 8" '`/clear`, then `/direct <spec path>`, then `/final-review <spec path>`'
+  lacks US-1.AC3 $FR "the test-only route" '[Tt]est-only'
+  gone US-1.AC3 "skills/final-review/references/$old_prompt"
+}
+checks+=" us1ac3"
+
 res=$(for c in $checks; do "$c"; done)
 if [ -n "$res" ]; then printf '%s\n' "$res"; fail=1; fi
 [ $fail = 1 ] || echo "OK fix-lines-skills-test:$checks"
