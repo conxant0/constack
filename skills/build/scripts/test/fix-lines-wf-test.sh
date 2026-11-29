@@ -56,4 +56,26 @@ $(fixln src/note.py)" scope "$x/index.md"
 mkdir -p "$x/tickets"; printf '# T01 a\n\n## Files\n\n- modify: src/extra.py\n' > "$x/tickets/T01-a.md"; git -C "$r" add -A; git -C "$r" commit -qm 'docs(slice): T01'
 expect "US-1.AC6 parts index with a tickets folder" 1 "$(fixln src/note.py)" scope "$x/index.md"
 
+# US-3.AC2: with a todo F row, gate --final sends the owner to /direct, with or without a tickets folder
+g=$d/gate; mkdir -p "$g"; git -C "$g" init -q -b main; git -C "$g" config user.email t@t; git -C "$g" config user.name t
+echo a > "$g/app.txt"; git -C "$g" add -A; git -C "$g" commit -qm base
+git -C "$g" checkout -qb feature/x; x=$g/docs/work/x; mkdir -p "$x"
+printf '# X\n\nStatus: approved\nBranch: feature/x\nBase: main\n' > "$x/spec.md"
+printf '# X: build index\n\nSpec: docs/work/x/spec.md\nBranch: feature/x\nBase: main\nTest command: `true`\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | done abc12345 |\n| P2 | b | P1 | done abc12345 |\n| F01 | fix | P2 | todo |\n\n## Open questions\n\nnone\n\n## Parts\n\n- P1: US-1.AC1; files: a.sh\n- P2: US-1.AC2; files: b.sh\n- F01: US-1.AC2; files: b.sh; fixes: review.md US-1.AC2\n' > "$x/index.md"
+git -C "$g" add -A; git -C "$g" commit -qm 'docs(final-review): F01'
+todo="$x/index.md:1: not every part is done. Fix: run /direct docs/work/x/spec.md to build the parts still to do, then /final-review docs/work/x/spec.md."
+gate_is() { # gate_is <name> <want>: gate --final exits 1 with exactly <want> and never names /build
+  local out rc; out=$("$wf" gate "$x/spec.md" --final 2>&1); rc=$?
+  [ "$rc" = 1 ] && [ "$out" = "$2" ] || { printf 'FAIL %s: exit %s, got:\n%s\nwant (exit 1):\n%s\n' "$1" "$rc" "$out" "$2"; fail=1; }
+  case $out in *"/build"*) echo "FAIL $1: the reply names /build: $out"; fail=1 ;; esac
+}
+gate_is "US-3.AC2 todo F row, no tickets folder" "$todo"
+mkdir -p "$x/tickets"; echo t > "$x/tickets/T01-a.md"; git -C "$g" add -A; git -C "$g" commit -qm 'docs(slice): T01'
+gate_is "US-3.AC2 todo F row, tickets folder" "$todo"
+sed -i.bak 's/^| F01 | fix | P2 | todo |$/| F01 | fix | P2 | doing |/' "$x/index.md"; rm -f "$x/index.md.bak"; git -C "$g" commit -qam 'docs(build): F01 doing'
+git -C "$g" checkout -qb helper; echo b > "$g/b.sh"; git -C "$g" add -A; git -C "$g" commit -qm 'feat(US-1.AC2): green'
+git -C "$g" checkout -q feature/x; git -C "$g" merge -q --no-ff helper -m 'merge F01: fix'
+sha=$(git -C "$g" rev-parse --short=8 HEAD)
+gate_is "US-3.AC2 merged F01 still doing, tickets folder" "$x/index.md:12: F01 is merged ($sha) but still doing. Fix: finish the no-ticket build (lead check, quality review, full suite), then run wf done $x/index.md F01 $sha."
+
 [ $fail = 0 ] && echo "OK fix-lines-wf-test"; exit $fail
