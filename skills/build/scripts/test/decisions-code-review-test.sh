@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Checks the decision log says /code-review is not needed after /final-review.
 set -u
 root=$(cd "$(dirname "$0")/../../../.." && pwd)
 file="$root/DECISIONS.md"

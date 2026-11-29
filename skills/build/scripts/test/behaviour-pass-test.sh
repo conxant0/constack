@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
-# Checks the behaviour pass's Find prompt items and that its money/common sorting stays as it is.
 set -u
 root=$(cd "$(dirname "$0")/../../../.." && pwd)
 file="$root/skills/final-review/references/behaviour.md"
 fail=0
 
-# item N: the text of numbered item N in the Find section, up to the next item or heading.
 item() {
   awk -v n="$1" '
     /^## Find/ { infind = 1; next }
@@ -16,7 +14,6 @@ item() {
   ' "$file"
 }
 
-# need NAME ITEM TEXT FIX: fail unless item ITEM holds TEXT.
 need() {
   if ! item "$2" | grep -qF -- "$3"; then
     echo "FAIL $1: Find item $2 of skills/final-review/references/behaviour.md lacks \"$3\""

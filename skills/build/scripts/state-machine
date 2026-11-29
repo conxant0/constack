@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# state-machine <BASE> [--log <feature-dir>]: flags each file whose lines added in `git diff <BASE>...HEAD` declare
-# two or more distinct mode fields (loading, error, ...) beside a yes/no or empty marker: a likely implicit state machine.
-# One "<path>: <names>. Fix: ..." line per flagged file, exit 0; --log also records "<path>: <names>" with wf warn-log.
-# Exit 2 with one ERROR line, logging nothing, when it cannot run.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/test-re.sh"

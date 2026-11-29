@@ -7,14 +7,12 @@ bad() { echo "FAIL state-machine-test: $*"; fail=1; }
 . "$(dirname "$0")/lib-fixture.sh"; s=$(cd "$(dirname "$0")/.." && pwd)
 sm=$s/state-machine
 fix() { printf '%s. Fix: replace %s with one status (an enum or tagged union) set in one named place; if they are independent, grade this line false alarm.' "$1" "$2"; }
-# mk <dir> <path> <content> [<path> <content>]...: a repo whose base is $base and whose HEAD adds the files
 mk() { local r=$1; shift; fx_repo "$r"; base=$(git -C "$r" rev-parse HEAD); fx_commit "$r" 'feat: x' "$@" >/dev/null; }
 run() { local r=$1; shift; (cd "$r" && "$sm" "$@") 2>&1; }
 
 TS_PAIR='const [busy, setBusy] = useState(false)
 const [error, setError] = useState<string | null>(null)'
 
-# US-1.AC1
 mk "$d/a1" src/app.tsx "$TS_PAIR"
 out=$(run "$d/a1" "$base"); rc=$?
 [ "$out" = "$(fix 'src/app.tsx: busy, error' 'busy, error')" ] || bad "AC1 TS pair: got '$out'"
@@ -33,7 +31,6 @@ out=$(GIT_CEILING_DIRECTORIES=$d run "$d/norepo" HEAD); rc=$?
 [ "$out" = 'ERROR state-machine: not in a git repo. Fix: run it from the root of the branch under review.' ] && [ $rc = 2 ] \
   || bad "AC1 no repo: exit $rc, out '$out'"
 
-# US-1.AC2
 mk "$d/a2" src/r.rs $'loading: bool,\nerror: Option<String>,' src/g.go $'loading bool\nfailed  bool' \
   src/c.c $'bool loading = false;\nchar *error = NULL;' src/s.swift $'var isLoading = false\nvar error: Error?' \
   src/J.java $'private boolean loading;\nprivate String error = null;' src/p.py $'self.loading = False\nself.error = None' \
@@ -45,7 +42,6 @@ for want in 'src/r.rs: loading, error' 'src/g.go: loading, failed' 'src/c.c: loa
 done
 [ "$(grep -c . <<<"$out")" = 7 ] && [ $rc = 0 ] || bad "AC2 want 7 lines and exit 0, got exit $rc: $out"
 
-# US-1.AC2: names fold case and underscores, the has prefix counts, and every listed marker and mode word flags
 set -- src/fold1.py $'self.is_done = False\nself.isDone = None' src/fold2.py $'self.is_loading = False\nself.is_done = None' \
   src/has.ts $'hasFailed: boolean\nhasStarted: boolean'
 i=0
@@ -69,7 +65,6 @@ for w in loading pending running done error ready finished complete completed st
 done
 grep -qxF "$(fix 'src/w-failed.x: failed, error' 'failed, error')" <<<"$out" || bad "AC2 mode word failed not flagged"
 
-# US-1.AC3: each quiet case in a3n, and beside it in a3p the same lines with the one thing that makes it quiet removed
 pre() { printf '%s\n' "$TS_PAIR" | sed "s|^|$1|"; }
 mk "$d/a3n" src/one.ts 'saving: boolean' src/nomark.py $'done = run(job)\nstarted = time.monotonic()' \
   src/same.py $'finished = False\nfinished = True' src/app.test.tsx "$TS_PAIR" tests/app.tsx "$TS_PAIR" \
@@ -92,20 +87,17 @@ for want in 'src/one.ts: saving, failed' 'src/nomark.py: done, started' 'src/sam
   grep -qxF "$(fix "$want" "${want#*: }")" <<<"$out" || bad "AC3 control want '$want', got: $out"
 done
 
-# US-1.AC3: every docs and config extension is skipped, upper case too
 set --; for f in notes.txt c.yaml c.yml c.toml x.lock d.csv p.html s.css i.svg DOC.MD; do set -- "$@" "$f" "$TS_PAIR"; done
 mk "$d/a3x" "$@"
 out=$(run "$d/a3x" "$base")
 [ -z "$out" ] || bad "AC3 docs and config files printed: $out"
 
-# US-1.AC3: lines the base removed after the branch was cut are not the branch's (three-dot diff)
 fx_repo "$d/a3d"; cut=$(fx_commit "$d/a3d" 'feat: pair' src/app.tsx "$TS_PAIR")
 base=$(fx_commit "$d/a3d" 'fix: base drops pair' src/app.tsx 'const x = 1')
 git -C "$d/a3d" checkout -q "$cut"
 out=$(run "$d/a3d" "$base")
 [ -z "$out" ] || bad "AC3 pair the base removed after the cut printed: $out"
 
-# US-1.AC4
 mk "$d/a4" src/app.tsx "$TS_PAIR"; mkdir -p "$d/feat4"
 out=$(run "$d/a4" "$base" --log "$d/feat4"); rc=$?
 [ "$out" = "$(fix 'src/app.tsx: busy, error' 'busy, error')" ] && [ $rc = 0 ] || bad "AC4 --log run: exit $rc, out '$out'"
