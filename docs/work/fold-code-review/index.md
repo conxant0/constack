@@ -27,3 +27,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-11-29, Q1 (fable): state-machine command line; reproduced: three-dot diff avoids lines base dropped, warn-log dedups exact lines; decided: state-machine <BASE> [--log <feature-dir>], ERROR...Fix exit 2; why: repo rule (Fix on every check), smaller change
 - 2026-11-29, Q2 (fable): read/compare lines count?; reproduced: prototype awk matcher; decided: only declare/assign/type lines count, AC3 wording extended; why: smaller change
 - 2026-11-29, Q3 (fable): loading vs isLoading; reproduced: spec folds only case and underscores; decided: two names; why: smaller change
+- 2026-11-29, quality review (direct): 5 test-strength findings on P1 (underscore fold, has prefix, skip list, three-dot diff, marker and mode words); fixed with test-only commits, re-review pass
