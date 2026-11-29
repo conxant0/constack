@@ -45,4 +45,27 @@ for want in 'src/r.rs: loading, error' 'src/g.go: loading, failed' 'src/c.c: loa
 done
 [ "$(grep -c . <<<"$out")" = 7 ] && [ $rc = 0 ] || bad "AC2 want 7 lines and exit 0, got exit $rc: $out"
 
+# US-1.AC3: each quiet case in a3n, and beside it in a3p the same lines with the one thing that makes it quiet removed
+pre() { printf '%s\n' "$TS_PAIR" | sed "s|^|$1|"; }
+mk "$d/a3n" src/one.ts 'saving: boolean' src/nomark.py $'done = run(job)\nstarted = time.monotonic()' \
+  src/same.py $'finished = False\nfinished = True' src/app.test.tsx "$TS_PAIR" tests/app.tsx "$TS_PAIR" \
+  README.md "$TS_PAIR" data.json "$TS_PAIR" \
+  src/c1.ts "$(pre '// ')" src/c2.ts "$(pre '# ')" src/c3.ts "$(pre '/* ')" src/c4.ts "$(pre '   * ')" src/c5.sql "$(pre '-- ')" \
+  src/q1.ts 'log("loading: true, error: null")' src/q2.ts "log('loading: true, error: null')" \
+  src/word.py $'loading: trueish\nerror: Nonesuch' src/cmp.ts 'if (loading === false && error === null)'
+out=$(run "$d/a3n" "$base"); rc=$?
+[ -z "$out" ] && [ $rc = 0 ] || bad "AC3 quiet cases printed (exit $rc): $out"
+fx_repo "$d/a3u"; fx_commit "$d/a3u" 'feat: one' src/half.tsx 'const [busy, setBusy] = useState(false)' >/dev/null
+base=$(git -C "$d/a3u" rev-parse HEAD); fx_commit "$d/a3u" 'feat: two' src/half.tsx "$TS_PAIR" >/dev/null
+out=$(run "$d/a3u" "$base"); rc=$?
+[ -z "$out" ] && [ $rc = 0 ] || bad "AC3 pair half on an unchanged line printed (exit $rc): $out"
+mk "$d/a3p" src/one.ts $'saving: boolean\nfailed: boolean' src/nomark.py $'done = False\nstarted = None' \
+  src/same.py $'finished = False\ncompleted = True' src/app.tsx "$TS_PAIR" src/c.ts "$(pre '   ')" \
+  src/q.ts 'log(loading: true, error: null)' src/word.py $'loading: true\nerror: None' src/cmp.ts 'if (loading = false && error = null)'
+out=$(run "$d/a3p" "$base")
+for want in 'src/one.ts: saving, failed' 'src/nomark.py: done, started' 'src/same.py: finished, completed' 'src/app.tsx: busy, error' \
+  'src/c.ts: busy, error' 'src/q.ts: loading, error' 'src/word.py: loading, error' 'src/cmp.ts: loading, error'; do
+  grep -qxF "$(fix "$want" "${want#*: }")" <<<"$out" || bad "AC3 control want '$want', got: $out"
+done
+
 [ $fail = 0 ] && echo "OK state-machine-test"; exit $fail
