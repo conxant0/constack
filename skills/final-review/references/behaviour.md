@@ -7,8 +7,8 @@ Why: the blocking findings on heads that had passed this review were states no A
 Spawn one subagent on the security finder's model. Give it the spec path, `<BASE>` and the branch diff (delta: `PREV..HEAD`, plus every caller of a changed function). Do not give it `review.md` or the tickets. Its prompt:
 
 1. List each state the changed code branches on. Always consider: the normal path returning the wrong value, a step ran and found nothing, finished but not marked done, still running, failed, replaced by a newer run, empty input, the same call retried or a chat reopened, a paid step that charged and then errored.
-2. For each state, write what the user or client receives and what they can do next.
-3. A bug is one of: a state with no way forward; two parts of one reply that disagree; a reply that is false in that state; a charge with no result returned; an ask repeated after it was answered.
+2. For each state, write what the user or client receives and what they can do next, and what the code left behind: data saved, messages sent, outside calls made. For a script or command, the user is whoever runs it: what it prints, whether it crashes or exits non-zero, and the files it writes are its reply.
+3. A bug is one of: a state with no way forward; two parts of one reply that disagree; a reply that is false in that state; a charge with no result returned; an ask repeated after it was answered; it leaves wrong, duplicate or missing data behind while the reply looks fine (reproduce this by calling the code and then reading what it saved).
 4. Reproduce each bug with a script in the scratchpad that calls the real code. Drop any you cannot reproduce. No style, speed or naming bugs.
 5. Answer two questions for each bug, yes or no:
    - **Money:** following the reply charges the customer again, loses what they paid for, or asks them to pay for something they already have.
