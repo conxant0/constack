@@ -75,6 +75,17 @@ us1ac1() {
 }
 checks+=" us1ac1"
 
+us1ac2() {
+  fr_fail | has US-1.AC2 $FR "step 8" 'reword that AC in place in the spec'
+  fr_fail | has US-1.AC2 $FR "step 8" 'its Given holds the exact values that fail'
+  fr_fail | has US-1.AC2 $FR "step 8" '"Given a note written `Carried from abc123`"'
+  fr_fail | has US-1.AC2 $FR "step 8" 'with no test code'
+  fr_fail | has US-1.AC2 $FR "step 8" 'when a fix may edit a test that already exists'
+  fr_fail | has US-1.AC2 $FR "step 8" '"F<nn> (final-review): <test file> may change: <what>"'
+  fr_fail | has US-1.AC2 $FR "step 8" "in the index's Rulings"
+}
+checks+=" us1ac2"
+
 res=$(for c in $checks; do "$c"; done)
 if [ -n "$res" ]; then printf '%s\n' "$res"; fail=1; fi
 [ $fail = 1 ] || echo "OK fix-lines-skills-test:$checks"
