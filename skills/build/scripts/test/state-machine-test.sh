@@ -33,4 +33,16 @@ out=$(GIT_CEILING_DIRECTORIES=$d run "$d/norepo" HEAD); rc=$?
 [ "$out" = 'ERROR state-machine: not in a git repo. Fix: run it from the root of the branch under review.' ] && [ $rc = 2 ] \
   || bad "AC1 no repo: exit $rc, out '$out'"
 
+# US-1.AC2
+mk "$d/a2" src/r.rs $'loading: bool,\nerror: Option<String>,' src/g.go $'loading bool\nfailed  bool' \
+  src/c.c $'bool loading = false;\nchar *error = NULL;' src/s.swift $'var isLoading = false\nvar error: Error?' \
+  src/J.java $'private boolean loading;\nprivate String error = null;' src/p.py $'self.loading = False\nself.error = None' \
+  src/four.ts $'loading: boolean\nerror: string | null\nsaving: boolean\nfailed: boolean'
+out=$(run "$d/a2" "$base"); rc=$?
+for want in 'src/r.rs: loading, error' 'src/g.go: loading, failed' 'src/c.c: loading, error' 'src/s.swift: isLoading, error' \
+  'src/J.java: loading, error' 'src/p.py: loading, error' 'src/four.ts: loading, error, saving, failed'; do
+  grep -qxF "$(fix "$want" "${want#*: }")" <<<"$out" || bad "AC2 want '$want', got: $out"
+done
+[ "$(grep -c . <<<"$out")" = 7 ] && [ $rc = 0 ] || bad "AC2 want 7 lines and exit 0, got exit $rc: $out"
+
 [ $fail = 0 ] && echo "OK state-machine-test"; exit $fail
