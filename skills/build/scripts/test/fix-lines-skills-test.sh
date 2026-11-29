@@ -93,6 +93,18 @@ us1ac3() {
 }
 checks+=" us1ac3"
 
+DI=skills/direct/SKILL.md
+di_all() { lines $DI '^# /direct'; }
+us2ac1() {
+  di_all | has US-2.AC1 $DI "fix round" 'a todo row whose id starts with F'
+  di_all | has US-2.AC1 $DI "fix round" 'skip the Open questions'
+  di_all | has US-2.AC1 $DI "fix round" 'leave every done part alone'
+  di_all | has US-2.AC1 $DI "fix round" 'count only the AC ids on todo lines'
+  di_all | has US-2.AC1 $DI "fix round" 'build each todo line in index order'
+  di_all | has US-2.AC1 $DI "fix round" 'mark it done with `WF done` before the next'
+}
+checks+=" us2ac1"
+
 res=$(for c in $checks; do "$c"; done)
 if [ -n "$res" ]; then printf '%s\n' "$res"; fail=1; fi
 [ $fail = 1 ] || echo "OK fix-lines-skills-test:$checks"
