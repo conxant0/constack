@@ -1,0 +1,13 @@
+diff --git a/skills/build/scripts/state-machine b/skills/build/scripts/state-machine
+index 071dc2d..c0a1af8 100755
+--- a/skills/build/scripts/state-machine
++++ b/skills/build/scripts/state-machine
+@@ -17,7 +17,7 @@ git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-
+   function fold(t) { t = tolower(t); gsub(/_/, "", t); return t }
+   function flush(   i, j, x, sorted) {
+     if (cnt >= 2) {
+-      for (i = 2; i <= cnt; i++) { x = nm[i]; for (j = i - 1; j >= 1 && fold(nm[j]) > fold(x); j--) nm[j + 1] = nm[j]; nm[j + 1] = x }
++      if (fold(nm[1]) > fold(nm[2])) { x = nm[1]; nm[1] = nm[2]; nm[2] = x }
+       sorted = nm[1]; for (i = 2; i <= cnt; i++) sorted = sorted ", " nm[i]
+       print path "\t" names "\t" sorted
+     }

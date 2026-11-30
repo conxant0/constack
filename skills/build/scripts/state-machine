@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/test-re.sh"
+die() { echo "ERROR state-machine: $1. Fix: $2"; exit 2; }
+log=
+case $# in
+  1) ;;
+  3) [ "$2" = --log ] && [ -n "$3" ] || die 'wrong arguments' 'run state-machine <BASE> [--log <feature-dir>] from the repo root.'; log=$3 ;;
+  *) die 'wrong arguments' 'run state-machine <BASE> [--log <feature-dir>] from the repo root.' ;;
+esac
+git rev-parse --show-toplevel >/dev/null 2>&1 || die 'not in a git repo' 'run it from the root of the branch under review.'
+git rev-parse -q --verify "$1^{commit}" >/dev/null || die "$1 is not a commit" "pass the index's Base (e.g. origin/main), and run git fetch if it is a remote branch."
+[ -z "$log" ] || [ -d "$log" ] || die "--log directory $log does not exist" 'pass docs/work/<feature>, the folder holding the spec.'
+
+diff=$(git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ -U0 "$1...HEAD" 2>/dev/null) \
+  || die "cannot diff $1...HEAD" 'run git fetch --unshallow, or pass a Base that shares history with HEAD.'
+printf '%s\n' "$diff" | awk '
+  function fold(t) { t = tolower(t); gsub(/_/, "", t); return t }
+  function flush(   i, j, x, sorted) {
+    if (cnt >= 2) {
+      for (i = 2; i <= cnt; i++) { x = nm[i]; for (j = i - 1; j >= 1 && fold(nm[j]) > fold(x); j--) nm[j + 1] = nm[j]; nm[j + 1] = x }
+      sorted = nm[1]; for (i = 2; i <= cnt; i++) sorted = sorted ", " nm[i]
+      print path "\t" names "\t" sorted
+    }
+    cnt = 0; names = ""; split("", seen); split("", nm)
+  }
+  BEGIN {
+    n = split("loading pending running done failed error ready finished complete completed started success succeeded busy saving fetching submitting", w, " ")
+    for (i = 1; i <= n; i++) { mode[w[i]] = 1; mode["is" w[i]] = 1; mode["has" w[i]] = 1 }
+    n = split("bool boolean Bool Boolean true false True False None null nil NULL nullptr undefined Optional Option Maybe", w, " ")
+    for (i = 1; i <= n; i++) mark[w[i]] = 1
+    n = split("bool boolean Bool Boolean Optional Option Maybe", w, " ")
+    for (i = 1; i <= n; i++) tmark[w[i]] = 1
+  }
+  /^diff --git / { flush(); path = ""; hunk = 0; next }
+  !hunk && /^[+][+][+] / { path = substr($0, 5); if (path == "/dev/null") path = ""; else path = substr(path, 3); next }
+  /^@@/ { hunk = 1; next }
+  hunk && path != "" && /^[+]/ { added(substr($0, 2)) }
+  END { flush() }
+  function blank(s, i, j) { return substr(s, st[i] + length(tk[i]), st[j] - st[i] - length(tk[i])) ~ /^[ \t]+$/ }
+  function added(s,   t, eq, p, rest, off, n, i, k, has, after) {
+    if (s ~ /^[ \t]*(#|\/\/|\/[*]|[*]|--)/) return
+    gsub(/"[^"]*"/, "\"\"", s); gsub(/\047[^\047]*\047/, "\047\047", s); gsub(/`[^`]*`/, "``", s)
+    t = s; gsub(/!==|===/, "###", t); gsub(/==|!=|<=|>=|=>/, "##", t)
+    eq = 0; while ((p = index(t, "=")) > 0) { eq += p; t = substr(t, p + 1) }
+    n = 0; rest = s; off = 0; has = 0
+    while (match(rest, /[A-Za-z0-9_]+/)) {
+      tk[++n] = substr(rest, RSTART, RLENGTH); st[n] = off + RSTART
+      off += RSTART + RLENGTH - 1; rest = substr(rest, RSTART + RLENGTH)
+      ty[n] = (tk[n] in tmark) || rest ~ /^[?]([^.:?(]|$)/
+      if (ty[n] || (tk[n] in mark)) has = 1
+    }
+    if (!has) return
+    for (i = 1; i <= n; i++) {
+      if (!(fold(tk[i]) in mode)) continue
+      after = substr(s, st[i] + length(tk[i]))
+      if (!(eq && st[i] < eq) && !(after ~ /^[ \t]*[?]?:/ && after !~ /^[ \t]*[?]?::/) \
+        && !(i < n && ty[i + 1] && blank(s, i, i + 1)) && !(i > 1 && ty[i - 1] && blank(s, i - 1, i))) continue
+      k = fold(tk[i])
+      if (k in seen) continue
+      seen[k] = 1; cnt++; nm[cnt] = tk[i]; names = names (cnt > 1 ? ", " : "") tk[i]
+    }
+  }' | while IFS=$'\t' read -r path names sorted; do
+  [[ $path =~ $test_re ]] && continue
+  case $(printf '%s' "$path" | tr '[:upper:]' '[:lower:]') in
+    *.md|*.txt|*.json|*.yaml|*.yml|*.toml|*.lock|*.csv|*.html|*.css|*.svg) continue ;;
+  esac
+  echo "$path: $names. Fix: replace $names with one status (an enum or tagged union) set in one named place; if they are independent, grade this line false alarm."
+  [ -z "$log" ] || "$here/wf" warn-log "$log" state-machine final-review "$path: $sorted"
+done
+exit 0
