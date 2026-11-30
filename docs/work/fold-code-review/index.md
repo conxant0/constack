@@ -9,10 +9,10 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | state-machine check in the final review | none | done cdb173a2 |
-| P2 | behaviour pass additions and decision log | none | done 3be06ab7 |
-| F01 | state-machine logs one line per flagged file, stable under reorder | none | done 65087138 |
-| F02 | state-machine reorder test covers three names | none | done faf813dc |
+| P1 | state-machine check in the final review | none | done 5cd59c91 |
+| P2 | behaviour pass additions and decision log | none | done 698c5519 |
+| F01 | state-machine logs one line per flagged file, stable under reorder | none | done acdf2f59 |
+| F02 | state-machine reorder test covers three names | none | done 3d574761 |
 
 ## Open questions
 
