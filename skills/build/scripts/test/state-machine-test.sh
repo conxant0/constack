@@ -144,4 +144,13 @@ grep -qF "the index's Base, also on a delta run" <<<"$s5b" || bad "AC4 SKILL.md 
 grep -qF 'a `state-machine` line is `real` when the named fields together mean one mode (they are set together or tested together to decide what to show or do), and `false alarm` otherwise' <<<"$s7" \
   || bad "AC4 SKILL.md step 7 does not tell the grader how to grade a state-machine line"
 
+mk "$d/r1" src/app.tsx "$TS_PAIR"
+orphan=$(git -C "$d/r1" commit-tree -m orphan "$(git -C "$d/r1" hash-object -t tree /dev/null)")
+out=$(run "$d/r1" "$orphan"); rc=$?
+[ "$out" = "ERROR state-machine: cannot diff $orphan...HEAD. Fix: run git fetch --unshallow, or pass a Base that shares history with HEAD." ] && [ $rc = 2 ] \
+  || bad "review: Base with no shared history must fail, not pass clean: exit $rc, out '$out'"
+out=$(run "$d/r1" "$base" --log ''); rc=$?
+[ "$out" = 'ERROR state-machine: wrong arguments. Fix: run state-machine <BASE> [--log <feature-dir>] from the repo root.' ] && [ $rc = 2 ] \
+  || bad "review: --log with an empty dir must fail: exit $rc, out '$out'"
+
 [ $fail = 0 ] && echo "OK state-machine-test"; exit $fail

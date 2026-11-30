@@ -6,14 +6,16 @@ die() { echo "ERROR state-machine: $1. Fix: $2"; exit 2; }
 log=
 case $# in
   1) ;;
-  3) [ "$2" = --log ] || die 'wrong arguments' 'run state-machine <BASE> [--log <feature-dir>] from the repo root.'; log=$3 ;;
+  3) [ "$2" = --log ] && [ -n "$3" ] || die 'wrong arguments' 'run state-machine <BASE> [--log <feature-dir>] from the repo root.'; log=$3 ;;
   *) die 'wrong arguments' 'run state-machine <BASE> [--log <feature-dir>] from the repo root.' ;;
 esac
 git rev-parse --show-toplevel >/dev/null 2>&1 || die 'not in a git repo' 'run it from the root of the branch under review.'
 git rev-parse -q --verify "$1^{commit}" >/dev/null || die "$1 is not a commit" "pass the index's Base (e.g. origin/main), and run git fetch if it is a remote branch."
 [ -z "$log" ] || [ -d "$log" ] || die "--log directory $log does not exist" 'pass docs/work/<feature>, the folder holding the spec.'
 
-git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ -U0 "$1...HEAD" | awk '
+diff=$(git -c core.quotePath=false diff --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ -U0 "$1...HEAD" 2>/dev/null) \
+  || die "cannot diff $1...HEAD" 'run git fetch --unshallow, or pass a Base that shares history with HEAD.'
+printf '%s\n' "$diff" | awk '
   function fold(t) { t = tolower(t); gsub(/_/, "", t); return t }
   function flush(   i, j, x, sorted) {
     if (cnt >= 2) {
