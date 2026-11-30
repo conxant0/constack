@@ -13,6 +13,10 @@ cat > "$d/bin/claude" <<'C'
 idx=docs/work/x/index.md; wf=$WF
 printf '%s\n' "$*" >> "$CALLS"
 case "$2" in
+  "/direct"*)
+    [ "$MODE" = newidx ] && [ ! -e $idx ] && {
+      printf '# X\n\nBranch: b\nTest command: `true`\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | done abc1234 |\n\n## Parts\n\n- P1: US-1.AC1; files: a.sh\n\n## Rulings\n' > $idx
+      git add -A; git commit -qm index; } ;;
   "/build"*)
     t=$("$wf" frontier $idx | head -1)
     case "$MODE" in stuck) ;; block) "$wf" set $idx "$t" "blocked: ask-user: q" >/dev/null ;;
@@ -66,4 +70,25 @@ mkdir docs/work/x/tickets; echo t > docs/work/x/tickets/T01-a.md; git add -A; gi
 rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
 first=$(head -1 "$CALLS" 2>/dev/null)
 case $first in "-p /build docs/work/x/index.md AFK "*) ;; *) echo "FAIL parts index with a tickets folder, first session: $first"; fail=1 ;; esac
+for st in todo doing done; do
+  repo; sed -i.bak "s/^| T01 .*/| T01 | a | none | done abc1234 |/" docs/work/x/index.md && rm docs/work/x/index.md.bak
+  printf '| F01 | fix | none | %s |\n\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files: b.sh\n- F01: US-1.AC3; files: c.sh; fixes: review.md US-1.AC3\n' "$st" > "$d/rows"
+  sed -i.bak "/^| T02 /r $d/rows" docs/work/x/index.md && rm docs/work/x/index.md.bak
+  mkdir docs/work/x/tickets; echo t > docs/work/x/tickets/T01-a.md; git add -A; git commit -qm 'fix round'
+  rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
+  first=$(head -1 "$CALLS" 2>/dev/null)
+  case $st in done) want="-p /build docs/work/x/index.md AFK " ;; *) want="-p /direct docs/work/x/spec.md AFK " ;; esac
+  case $first in "$want"*) ;; *) echo "FAIL US-3.AC1 F01 $st with a tickets folder, first session: $first"; fail=1 ;; esac
+done
+newfeat() {
+  rm -rf "$d/r"; mkdir -p "$d/r/docs/work/x"; cd "$d/r"; git init -q; git config user.email t@t; git config user.name t
+  printf '# X\n\nStatus: approved\nBase: origin/specbase\n' > docs/work/x/spec.md; git add -A; git commit -qm spec
+}
+newfeat; rm -f "$CALLS"; out=$(MODE=newidx WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md 2>&1)
+first=$(head -1 "$CALLS" 2>/dev/null)
+case $first in "-p /direct docs/work/x/spec.md AFK "*) ;; *) echo "FAIL US-5.AC1 no index, first session: $first"; printf '%s\n' "$out"; fail=1 ;; esac
+grep -q -- '-p /encode-comments origin/specbase AFK' "$CALLS" 2>/dev/null || { echo "FAIL US-5.AC1 encode-comments not given the spec's Base"; printf '%s\n' "$out"; fail=1; }
+grep -q -- '-p /final-review docs/work/x/spec.md AFK' "$CALLS" 2>/dev/null || { echo "FAIL US-5.AC1 no review round after /direct wrote the index"; fail=1; }
+newfeat; out=$(MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md 2>&1); rc=$?
+[ $rc = 1 ] && grep -qF '/direct wrote no index' <<<"$out" || { printf 'FAIL US-5.AC1 no index left: exit %s\n%s\n' $rc "$out"; fail=1; }
 [ $fail = 0 ] && echo "afk-loop: all tests pass"; exit $fail
