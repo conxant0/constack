@@ -15,7 +15,12 @@ from=$idx; [ -e "$idx" ] || from=$spec
 base=$(sed -n 's/^Base:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$from" | head -1)  # first word: "origin/main (notes)"
 [ -n "$base" ] || { echo "no Base: line in $from"; exit 2; }
 
+title() { # herdr shows the pane title in its sidebar: running, PASS, BLOCKED or FAILED at a glance
+  printf '\033]0;AFK %s\007' "$1" > /dev/tty 2>/dev/null
+}
+
 notify() {
+  case "$1" in PASS*) title PASS ;; blocked*) title BLOCKED ;; *) title FAILED ;; esac
   osascript -e "display notification \"$1\" with title \"afk-loop $(basename "$(pwd)")\"" 2>/dev/null
   # phone: ntfy app subscribed to the topic in ~/.claude/afk-ntfy-topic (public server, keep it unguessable)
   [ -s ~/.claude/afk-ntfy-topic ] && curl -s -m 10 -H "Title: afk-loop $(basename "$(pwd)")" -d "$1" \
@@ -45,7 +50,7 @@ EOF
 
 n=0
 run() { # one fresh headless session
-  n=$((n + 1)); echo "[$n] $1"
+  n=$((n + 1)); echo "[$n] $1"; title "running [$n] ${1%% *}"
   # no AskUserQuestion: nobody is there to answer (afk.md). ~/.claude/checks/afk-disallowed-tools adds more,
   # one tool or MCP server per line, e.g. paid tools that only run by hand (blocks subagents too, probed 2026-10-27)
   local t extra=()
