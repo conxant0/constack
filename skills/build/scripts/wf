@@ -32,19 +32,27 @@
 #   wf questions <index.md>  /direct's "## Open questions" section exists and says "none" or lists "- Qn: ..." lines,
 #                            each with "Answer: <answer>" on its line. One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf parts <index.md>      /direct's "## Parts": one "- Pn: <AC ids>; files: <paths>" line per table row, every
-#                            AC in <index dir>/spec.md in exactly one part. One file:line: problem. Fix: ... per line, exit 1 on any.
+#                            AC in <index dir>/spec.md in a part, and at most one not-done part per AC (a fix line
+#                            F<nn> may re-list an AC a done part holds). A trailing "; fixes: <note>" is neither files nor ACs;
+#                            an F line's "none (<kind>)" needs kind removal, test isolation or refactor.
+#                            One file:line: problem. Fix: ... per line, exit 1 on any.
+#   wf lane <index.md>       Which build lane the index takes, the rule afk-loop and gate --final share: "direct" when it
+#                            has "## Parts" and either no tickets/ folder beside it or an F row todo or doing (a fix
+#                            round), else "build". Exit 0; unreadable or malformed index: exit 2.
 #   wf gate <spec|index.md> [--build|--final|--slice|--direct|--task]
 #                            Current branch is the file's Branch: and the tree is clean.
 #                            --slice and --direct (spec): Status: approved and wf check-spec clean. --task: same,
 #                            plus at most 3 ACs (lettered ones count). Each new line ends with a Fix:.
 #                            --build: settings allow git, check-red-green.sh and wf (skip in auto or
 #                            bypass mode), and every ignored venv / node_modules / .env is listed in
-#                            .worktreeinclude. --final: every ticket in the index next to it is done.
+#                            .worktreeinclude. --final: every ticket in the index next to it is done; an index
+#                            with "## Parts" and an F row todo or doing (a fix round) names /direct, never /build.
 #                            One problem per line, exit 1 on any.
 #   wf scope <index.md> [head]
 #                            Files changed in Base...head (default HEAD) that no ticket's Files
-#                            section lists (a listed path ending in / covers everything under it).
-#                            The plan's own folder is exempt. One path per line, exit 1 on any.
+#                            section and no part line's files: (before any "; fixes:") lists (a listed
+#                            path ending in / covers everything under it). The plan's own folder is
+#                            exempt. One path per line (with a Fix: when the index has part lines), exit 1 on any.
 #   wf red <spec.md> [head]   Every spec AC (lettered ones like AC7b too) has a commit whose subject is
 #                            exactly "test(<id>): red" or "test(<id>): guard" in Base..head (Base from the spec, head
 #                            default HEAD). One file:line: problem per AC without one, exit 1 on any.
@@ -344,6 +352,14 @@ check_spec() {
   [ -z "$out" ] || { printf '%s\n' "$out"; exit 1; }
 }
 
+fix_round() {
+  grep -q '^## Parts' "$1" && tickets "$1" 2>/dev/null | awk -F'\t' '$1 ~ /^F/ && ($3 == "todo" || $3 == "doing") { y=1 } END { exit !y }'
+}
+
+lane_of() {
+  if grep -q '^## Parts' "$1" && { [ ! -e "$(dirname "$1")/tickets" ] || fix_round "$1"; }; then echo direct; else echo build; fi
+}
+
 gate() {
   local f=$1 mode=${2:-} dir root want ln cur rule need have p
   [ -r "$f" ] || { echo "$f: cannot read"; exit 2; }
@@ -369,13 +385,18 @@ gate() {
     fi
     if [ "$mode" = --final ]; then
       if [ "$(frontier "$dir/index.md" 2>&1)" != "all done" ]; then
-        have=
-        if grep -q '^## Parts' "$dir/index.md" && [ ! -e "$dir/tickets" ]; then
+        have= fixround=
+        fix_round "$dir/index.md" && fixround=1
+        if [ "$(lane_of "$dir/index.md")" = direct ]; then
           have=$(git -C "$root" log --format='%H %s' "$(base_ref "$dir/index.md")..HEAD" 2>/dev/null | awk -v f="$dir/index.md" '
             NR == FNR { if ($3 == "doing") { id[++n]=$1; ln[n]=$4 }; next }
             { for (i=1; i<=n; i++) if (index($0, " merge " id[i] ":") == 41 && !(id[i] in got)) got[id[i]]=substr($1, 1, 8) }
             END { for (i=1; i<=n; i++) if (id[i] in got) printf "%s:%d: %s is merged (%s) but still doing. Fix: finish the no-ticket build (lead check, quality review, full suite), then run wf done %s %s %s.\n", f, ln[i], id[i], got[id[i]], f, id[i], got[id[i]] }
           ' FS='\t' <(tickets "$dir/index.md") FS=' ' -)
+        fi
+        if [ -z "$have" ] && [ -n "$fixround" ]; then
+          p=$(awk '/^Spec:/ { gsub(/`/, ""); print $2; exit }' "$dir/index.md"); p=${p:-$dir/spec.md}
+          have="$dir/index.md:1: not every part is done. Fix: run /direct $p to build the parts still to do, then /final-review $p."
         fi
         [ -n "$have" ] && printf '%s\n' "$have" || echo "$dir/index.md:1: not every ticket is done (run /build)"
       fi
@@ -413,7 +434,7 @@ base_ref() { # first word of the Base: line, so "Base: origin/main (a86a89d5)" g
 }
 
 scope() {
-  local f=$1 head=${2:-HEAD} dir root base plan changed listed
+  local f=$1 head=${2:-HEAD} dir root base plan changed listed partfiles
   [ -r "$f" ] || { echo "$f: cannot read"; exit 2; }
   dir=$(dirname "$f")
   root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || { echo "$f: not in a git repo"; exit 2; }
@@ -423,12 +444,16 @@ scope() {
   plan=$(cd "$dir" && git rev-parse --show-prefix)
   listed=$(awk '/^## / { sec=substr($0, 4); next }
     sec == "Files" && /^- [a-z]+: / { p=$0; sub(/^- [a-z]+: */, "", p); gsub(/`/, "", p); sub(/ .*/, "", p); if (p != "") print p }' "$dir"/tickets/*.md 2>/dev/null)
-  printf '%s\n' "$changed" | awk -v plan="$plan" '
+  partfiles=$(awk '/^## / { sec=substr($0, 4); sub(/ +$/, "", sec); next }
+    sec == "Parts" && /^- [A-Z][0-9]+:.*; *files:/ { t=$0; sub(/; *fixes:.*/, "", t); sub(/^.*; *files: */, "", t); gsub(/`/, "", t)
+      m=split(t, w, / *, */); for (j=1; j<=m; j++) if (w[j] != "") print w[j] }' "$f")
+  printf '%s\n' "$changed" | awk -v plan="$plan" -v f="$f" -v parts="$([ -n "$partfiles" ] && echo 1)" '
     NR == FNR { if ($0 != "") listed[++n]=$0; next }
     $0 == "" || index($0, plan) == 1 { next }
     { for (i=1; i<=n; i++) if ($0 == listed[i] || (listed[i] ~ /\/$/ && index($0, listed[i]) == 1)) next
-      print $0 ": changed, but no ticket lists it under Files"; bad=1 }
-    END { exit bad }' <(printf '%s\n' "$listed") -
+      if (parts) print $0 ": changed, but no part lists it after files: in " f ". Fix: add it after files: on the line of the part that changes it, or revert the change."
+      else print $0 ": changed, but no ticket lists it under Files"; bad=1 }
+    END { exit bad }' <(printf '%s\n%s\n' "$listed" "$partfiles") -
 }
 
 size() {
@@ -607,12 +632,16 @@ parts() {
     fi == 2 { if (match($0, "^- " AC ":")) { a=substr($0, 3, RLENGTH - 3); sa[++ns]=a; sln[a]=FNR }; next }
     /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); next }
     sec == "Parts" && /^- [A-Z][0-9]+:/ { id=$0; sub(/^- /, "", id); sub(/:.*/, "", id); pln[id]=FNR; pid[++np]=id
-      t=$0; sub(/^.*; *files: */, "", t); gsub(/`/, "", t); m=split(t, w, / *, */)
+      t=$0; sub(/; *fixes:.*/, "", t); sub(/^.*; *files: */, "", t); gsub(/`/, "", t); m=split(t, w, / *, */)
       for (j=1; j<=m; j++) if (w[j] != "") { k=++nf; fid[k]=id; fpath[k]=w[j]; fln[k]=FNR }
       t=$0; sub(/^- [^:]*:/, "", t); sub(/; *files:.*/, "", t)
+      if (id ~ /^F/ && match(t, /^ *none *\(/)) { kd=substr(t, RLENGTH + 1); sub(/\).*/, "", kd)
+        if (kd != "removal" && kd != "test isolation" && kd != "refactor") { printf "%s:%d: %s says none (%s), but a fix line with no AC ids needs one of the kinds removal, test isolation or refactor. Fix: write none (removal), none (test isolation) or none (refactor), or list the AC ids it re-delivers.\n", f, FNR, id, kd; bad=1 } }
       while (match(t, AC)) { a=substr(t, RSTART, RLENGTH); t=substr(t, RSTART + RLENGTH)
-        if (a in in_) { printf "%s:%d: %s is listed under %s and %s. Fix: leave it in one of them.\n", f, FNR, a, in_[a], id; bad=1 }
-        else in_[a]=id; n[id]++ }
+        in_[a]=id; n[id]++
+        if (isdone[id]) continue
+        if (a in open_) { printf "%s:%d: %s is listed under %s and %s. Fix: leave it in one of them.\n", f, FNR, a, open_[a], id; bad=1 }
+        else open_[a]=id }
       if (n[id] > 13) { printf "%s:%d: %s lists %d ACs. Fix: split it so no part has more than 13.\n", f, FNR, id, n[id]; bad=1 } }
     END {
       for (i=1; i<=nr; i++) if (!(rid[i] in pln)) { printf "%s:%d: %s has a row but no line under \"## Parts\". Fix: add \"- %s: <AC ids>; files: <paths it owns>\", or delete its row.\n", f, rln[rid[i]], rid[i], rid[i]; bad=1 }
@@ -696,6 +725,7 @@ case $cmd in
   check-plan) [ $# -eq 1 ] || { echo "usage: wf check-plan <index.md>"; exit 2; }; check_plan "$1" ;;
   check-spec) [ $# -eq 1 ] || { echo "usage: wf check-spec <spec.md>"; exit 2; }; check_spec "$1" ;;
   parts) [ $# -eq 1 ] || { echo "usage: wf parts <index.md>"; exit 2; }; parts "$1" ;;
+  lane) [ $# -eq 1 ] || { echo "usage: wf lane <index.md>"; exit 2; }; [ -r "$1" ] || { echo "$1: cannot read"; exit 2; }; tickets "$1" >/dev/null || exit 2; lane_of "$1" ;;
   questions) [ $# -eq 1 ] || { echo "usage: wf questions <index.md>"; exit 2; }; questions "$1" ;;
   entry) [ $# -le 1 ] || { echo "usage: wf entry '<raw argument>'"; exit 2; }; entry "${1:-}" ;;
   gate)
@@ -728,5 +758,5 @@ case $cmd in
       grep -qxF check-warnings.log "$gd/info/exclude" 2>/dev/null || echo check-warnings.log >> "$gd/info/exclude"
     fi
     grep -Fxq -- "$line" "$1/check-warnings.log" 2>/dev/null || printf '%s\n' "$line" >> "$1/check-warnings.log" ;;
-  *) echo "usage: wf base|frontier|chains|waves|check-plan|check-spec|questions|parts|entry|check-review|verify-skill|gate|scope|red|lead|size|set|done|ruling|mode|warn-log <index.md> ..."; exit 2 ;;
+  *) echo "usage: wf base|frontier|chains|waves|check-plan|check-spec|questions|parts|lane|entry|check-review|verify-skill|gate|scope|red|lead|size|set|done|ruling|mode|warn-log <index.md> ..."; exit 2 ;;
 esac
