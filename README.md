@@ -10,7 +10,7 @@ git clone <this repo> && cd constack && ./install.sh
 
 It links each skill, the hooks and the status line into `~/.claude`, so `git pull` here updates them. Your `~/.claude/CLAUDE.md` gets one import line (`@<this repo>/CLAUDE.md`), so your own rules stay. `settings.json` is copied only when you have none; otherwise merge `settings.example.json` by hand. Anything already there is left alone and listed; `./install.sh --replace` moves those to `~/.claude/backups/` first. Tests: `test/run-all.sh <python with pytest>` runs every test script (`test/*-test.sh` and `skills/*/scripts/test/*-test.sh`) and `test/lint-portable.sh`, one line each, and exits 1 on any failure. A venv's `bin/python3` works as the argument.
 
-Needs: Claude Code, `git`, `gh` (for `/pr` and `/resolve`), `node` (status line), `python3` (`afk-loop`). Optional: [rtk](https://github.com/rtk-ai/rtk) (the hook and `RTK.md` do nothing without it).
+Needs: Claude Code, `git`, `gh` (for `/pr` and `/resolve`), `node` (status line), `python3` (`afk-loop`). Optional: [rtk](https://github.com/rtk-ai/rtk) (the hook and `RTK.md` do nothing without it). Optional: herdr (`HERDR.md` does nothing outside a herdr terminal).
 
 ## The flow
 
