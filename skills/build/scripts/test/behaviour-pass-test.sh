@@ -100,5 +100,17 @@ done
 sort_need US-1.AC3 'a `Base:` whose code and instructions cannot produce the input counts as giving a different reply' \
   "on the Sort section's Finding line, after \"gives a different reply\", say a \`Base:\` whose code and instructions cannot produce the input counts as giving a different reply, so a money or common bug only this branch can reach is a finding."
 
+for t in '`wf check-review` fails a line with no measured count' \
+  'a `carried from` line with no `file:line`, no real sha or a changed file' \
+  'it does not check whether the counted rows can hold the changed behaviour, so check that yourself'; do
+  sort_need US-1.AC4 "$t" \
+    "end the Sort section's Common paragraph with: \`wf check-review\` fails a line with no measured count and a \`carried from\` line with no \`file:line\`, no real sha or a changed file; it does not check whether the counted rows can hold the changed behaviour, so check that yourself."
+done
+if awk '/^## Sort/ { on = 1 } on' "$file" | grep -qF "fails any line that breaks this"; then
+  echo "FAIL US-1.AC4: the Sort section of skills/final-review/references/behaviour.md still says \`wf check-review\` \"fails any line that breaks this\""
+  echo "Fix: replace \"fails any line that breaks this\" with what \`wf check-review\` checks (a measured count, and a \`carried from\` line's \`file:line\`, real sha and unchanged file), and say it does not check whether the counted rows can hold the changed behaviour."
+  fail=1
+fi
+
 [ $fail = 0 ] && echo "OK behaviour-pass-test"
 exit $fail
