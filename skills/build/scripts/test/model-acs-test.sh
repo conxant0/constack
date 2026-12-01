@@ -118,11 +118,13 @@ expect "changes US-1.AC3 empty section prints nothing" 0 "" check-spec "$d/c3.md
 spec "$d/o1.md" \
   "- US-1.AC1: Given x, when the agent answers, then the old rule stays deleted." \
   "- US-1.AC2: Given the rules, when the agent reads them, then the old line stays deleted." \
-  "- US-1.AC3: Given x, when b, then the flag stays removed."
+  "- US-1.AC3: Given x, when b, then the flag stays removed." \
+  "- US-1.AC4: Given any answer, when the agent reads it, then it says hi."
 first=$(grep -n -m1 '^- US-1.AC' "$d/o1.md" | cut -d: -f1)
 expect "US-1.AC4 one line per AC: model, then wording, then removal" 1 "$d/o1.md:$first: US-1.AC1 $fix
 $d/o1.md:$((first + 1)): US-1.AC2 $wordfix
-$d/o1.md:$((first + 2)): US-1.AC3 $removefix" check-spec "$d/o1.md"
+$d/o1.md:$((first + 2)): US-1.AC3 $removefix
+$d/o1.md:$((first + 3)): US-1.AC4 $fix" check-spec "$d/o1.md"
 
 [ $fail = 0 ] && echo "OK model-acs-test"
 exit $fail
