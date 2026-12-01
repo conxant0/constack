@@ -32,12 +32,12 @@ expect "US-1.AC4 two todo fix lines" 1 "$d/twofix/index.md:22: US-1.AC2 is liste
 
 plan rm 9 '| P1 | a | none | done abc12345 |' '| F02 | fix | P1 | todo |' '| P2 | b | none | todo |' -- "- P1: US-1.AC1, US-1.AC2, US-1.AC3, US-1.AC4, US-1.AC5, US-1.AC6, US-1.AC7, US-1.AC8; files: x.sh" '- F02: none (removal); files: a.sh, b.sh; fixes: review.md Out of Scope line 3, US-1.AC9' '- P2: US-1.AC9; files: review.md'
 expect "US-1.AC5 fixes note is not files or ACs" 0 "" parts "$d/rm/index.md"
-plan rmclash 2 '| P1 | a | none | done abc12345 |' '| F02 | fix | P1 | todo |' '| P3 | c | P1 | todo |' -- '- P1: US-1.AC1, US-1.AC2; files: x.sh' '- F02: none (removal); files: a.sh, b.sh; fixes: review.md Out of Scope line 3, US-1.AC9' '- P3: none; files: b.sh'
+plan rmclash 2 '| P1 | a | none | done abc12345 |' '| F02 | fix | P1 | todo |' '| P3 | c | P1 | todo |' -- '- P1: US-1.AC1, US-1.AC2; files: x.sh' '- F02: none (removal); files: a.sh, b.sh; fixes: review.md Out of Scope line 3, US-1.AC9' '- P3: none (refactor); files: b.sh'
 expect "US-1.AC5 b.sh is F02's file" 1 "$d/rmclash/index.md:22: F02 and P3 both list b.sh, and neither is blocked by the other. Fix: give the file to one part, or order the two (one blocked by the other)." parts "$d/rmclash/index.md"
-plan kinds 1 '| P1 | a | none | done abc12345 |' '| F04 | fix | P1 | todo |' '| F05 | fix | F04 | todo |' '| F06 | fix | F05 | todo |' -- '- P1: US-1.AC1; files: x.sh' '- F04: none (test isolation); files: c.sh' '- F05: none (refactor); files: c.sh' '- F06: none; files: c.sh'
+plan kinds 1 '| P1 | a | none | done abc12345 |' '| F04 | fix | P1 | todo |' '| F05 | fix | F04 | todo |' '| F06 | fix | F05 | todo |' -- '- P1: US-1.AC1; files: x.sh' '- F04: none (test isolation); files: c.sh' '- F05: none (refactor); files: c.sh' '- F06: none (wording); files: c.sh'
 expect "US-1.AC5 the three kinds and bare none" 0 "" parts "$d/kinds/index.md"
 plan docs 1 '| P1 | a | none | done abc12345 |' '| F03 | fix | P1 | todo |' -- '- P1: US-1.AC1; files: x.sh' '- F03: none (docs); files: c.sh'
-expect "US-1.AC5 unknown kind" 1 "$d/docs/index.md:20: F03 says none (docs), but a fix line with no AC ids needs one of the kinds removal, test isolation or refactor. Fix: write none (removal), none (test isolation) or none (refactor), or list the AC ids it re-delivers." parts "$d/docs/index.md"
+expect "US-1.AC5 unknown kind" 1 "$d/docs/index.md:20: F03 says none (docs), but a line with no AC ids needs one of the kinds removal, wording, test isolation or refactor. Fix: write none (removal), none (wording), none (test isolation) or none (refactor), or list the AC ids it delivers." parts "$d/docs/index.md"
 case $("$wf" parts "$d/docs/index.md" 2>&1) in *"Fix: "*removal*"test isolation"*refactor*) ;; *) echo "FAIL US-1.AC5 the Fix: does not name removal, test isolation and refactor"; fail=1 ;; esac
 
 r=$d/scope; mkdir -p "$r"; git -C "$r" init -q -b main; git -C "$r" config user.email t@t; git -C "$r" config user.name t
