@@ -20,4 +20,5 @@ none
 - P1: US-1.AC1, US-1.AC2; files: skills/final-review/references/behaviour.md, skills/build/scripts/test/behaviour-pass-test.sh
 
 ## Rulings
+- 2026-12-01, P1 (direct): skills/build/scripts/test/behaviour-pass-test.sh may change: the pinned Sort Note line, to the new older rule (US-1.AC2)
 
