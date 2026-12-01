@@ -65,7 +65,7 @@ sort_text=$(cat <<'EOF'
 Re-run each probe yourself and answer money and common again from its output; where your answer differs from the finder's, yours stands. Drop a bug the spec's Decisions or Out of Scope chose on purpose. Then each bug is one of:
 
 - **Finding:** money or common is yes, and the index's `Base:` (also on a delta run, where `<BASE>` is `PREV`) gives a different reply. It fails the verdict and goes to the user in step 8.
-- **Note:** everything else. One line under `### Notes` in `## Behaviour`: `file:line`, the state, and `older` (same reply at `Base:`) or `neither`. No ticket, no AC.
+- **Note:** everything else. One line under `### Notes` in `## Behaviour`: `file:line`, the state, and `older` or `neither`: a note is `older` only if the code and instructions at `Base:` can produce its input and give the same reply to it, otherwise it is `neither`. No ticket, no AC.
 EOF
 )
 got_sort=$(awk '/^## Sort/ { on = 1 } on && /^Every finding/ { exit } on { print }' "$file")
@@ -89,6 +89,12 @@ for t in "a count over rows that cannot hold the changed behaviour is no evidenc
   'Common: yes|no (measured: 0 of 0 <what>; normal path: <reason>)'; do
   sort_need US-1.AC1 "$t" \
     "in the Sort section's Common paragraph, say a count over rows that cannot hold the changed behaviour is no evidence; count only rows that can hold it, this review's own included; when no row can hold it, answer Common from the normal path and write \"Common: yes|no (measured: 0 of 0 <what>; normal path: <reason>)\"."
+done
+
+for t in 'a note is `older` only if the code and instructions at `Base:` can produce its input and give the same reply to it' \
+  'otherwise it is `neither`'; do
+  sort_need US-1.AC2 "$t" \
+    "on the Sort section's Note line, say a note is \`older\` only if the code and instructions at \`Base:\` can produce its input and give the same reply to it, otherwise it is \`neither\`."
 done
 
 [ $fail = 0 ] && echo "OK behaviour-pass-test"
