@@ -33,4 +33,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-01, Q3 (fable): When and Then bounds; reproduced: both anchors give the same 8 lines over every old spec; decided: first whole word when up to the first ', then' (else the next then), Then is the rest after that then; why: the literal reading, smallest change
 - 2026-12-01, Q4 (fable): bare none fixtures; reproduced: four expectations in parts-test and fix-lines-wf-test fail under the new rule; decided: change the bare none fixtures to valid kinds and the docs message, in the US-2.AC1 red commit; why: US-2.AC1 changes that contract, no assertion is dropped
 - 2026-12-01, P2 (direct): skills/build/scripts/test/parts-test.sh may change: rows fixture P3 bare none to none (refactor)
+- 2026-12-01, P2 (direct): skills/build/scripts/test/fix-lines-wf-test.sh may change: rmclash P3 and kinds F06 bare none to a valid kind, docs expected message to the US-2.AC1 text
 
