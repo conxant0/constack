@@ -4,13 +4,13 @@ root=$(cd "$(dirname "$0")/../../../.." && pwd)
 fail=0
 bad() { echo "FAIL $1"; echo "Fix: $2"; fail=1; }
 
-for f in skills/direct/references/helper.md skills/build/references/implementer.md; do
+for f in skills/direct/references/helper.md; do
   rule=$(grep -F -- 'no `cd`' "$root/$f" | grep -F -- 'no `git -C`' | grep -F -- 'no `$( )`' | grep -F -- 'no `{ }`' | grep -i 'split' | grep -i 'refused' | grep -i 'instead of sending it again')
   [ -n "$rule" ] || bad "AC1 $f: no line forbids \`cd\`, \`git -C\`, \`\$( )\` and \`{ }\` and says to split a refused command" \
     "add one rule line to $f that says no \`cd\`, no \`git -C\`, no \`\$( )\` and no \`{ }\`, and tells the agent to split a refused command into separate plain calls instead of sending it again."
 done
 
-for spec in 'skills/direct/SKILL.md:- **Guard**' 'skills/build/references/implementer.md:**Guard AC**'; do
+for spec in 'skills/direct/SKILL.md:- **Guard**'; do
   f=${spec%%:*}; start=${spec#*:}
   step=$(grep -F -- "$start" "$root/$f")
   [ -n "$step" ] || { bad "AC2 $f: no guard step starting $start" "keep the guard step's opening words $start in $f."; continue; }
@@ -59,6 +59,32 @@ both=$(grep -cF -- "$tmp/prompt.md:12:" <<<"$out")
 grep -nF -- '\b' "$lint" && bad "portability: lint-helper-git uses \\b, which BSD grep lacks" "match git as a word with (^|[^[:alnum:]_-])git([^[:alnum:]_-]|\$) instead of \\b."
 out=$(bash "$lint" 2>&1); rc=$?
 [ $rc = 0 ] && [ -z "$out" ] || bad "AC3 repo: exit $rc: $out" "rewrite each flagged helper-prompt command as separate plain calls."
+
+fx=$tmp/root; mkdir -p "$fx/skills/build/scripts" "$fx/skills/direct/references"
+cp "$lint" "$fx/skills/build/scripts/lint-helper-git"
+printf 'Run `git -C wt log -1` here.\n' >"$fx/skills/direct/references/helper.md"
+cat >"$fx/skills/direct/SKILL.md" <<'EOF'
+# /direct
+
+## Hard rules
+
+1. Rule: `git -C wt status` here.
+
+## Steps
+
+4. **Per AC, in spec order:**
+   - Write one test: `cd wt && git log -1` first.
+   - **Guard** (passes on arrival): save it with `git -C wt diff` then.
+   - After guard: `git -C wt show` now.
+5. **Copy check.** Run `git -C wt log` too.
+EOF
+out=$(bash "$fx/skills/build/scripts/lint-helper-git" 2>&1); rc=$?
+[ $rc = 1 ] || bad "AC7 scope: exit $rc, want 1: $out" "exit 1 when the helper prompt or the guard step holds a refused form."
+grep -qF -- "skills/direct/references/helper.md:1: git -C" <<<"$out" || bad "AC7 scope: helper prompt line not flagged: $out" "scan skills/direct/references/helper.md."
+grep -qF -- "skills/direct/SKILL.md:11: git -C in \`git -C wt diff\`" <<<"$out" || bad "AC7 scope: guard step not flagged: $out" "scan the \`- **Guard**\` step of skills/direct/SKILL.md."
+n=$(grep -c . <<<"$out")
+[ "$n" = 2 ] || bad "AC7 scope: got $n lines, want only the helper prompt and guard step lines: $out" \
+  "scan only skills/direct/references/helper.md and the \`- **Guard**\` step of skills/direct/SKILL.md, nothing else (no implementer prompt, no other step)."
 
 [ $fail = 0 ] && echo "OK lint-helper-git-test"
 exit $fail

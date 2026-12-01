@@ -33,4 +33,4 @@ Synthesize the grill that just happened into a spec. The file is the handoff: ev
 7. **Approve.** Show the path and ask for approval. Apply requested edits and ask again. On explicit approval, with no `OPEN` left:
    - set `Status: approved`, run `wf check-spec` and the spec checks again, and fix every line they print
    - `git add docs/work/<feature>/spec.md && git commit -m "docs(spec): <feature>"`
-8. **Hand off.** Offer the user both: `/clear`, then `/direct docs/work/<feature>/spec.md` (any size, no tickets); or, to run the build and review unattended, `cd <worktree> && ~/.claude/skills/build/scripts/afk-loop <index path beside the spec>` (`docs/work/<feature>/index.md`; /direct writes it in the loop's first session). `/slice` then `/build` stay as the fallback.
+8. **Hand off.** Offer the user both: `/clear`, then `/direct docs/work/<feature>/spec.md` (any size, no tickets); or, to run the build and review unattended, `cd <worktree> && ~/.claude/skills/build/scripts/afk-loop <index path beside the spec>` (`docs/work/<feature>/index.md`; /direct writes it in the loop's first session).

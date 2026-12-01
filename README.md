@@ -17,23 +17,22 @@ Needs: Claude Code, `git`, `gh` (for `/pr` and `/resolve`), `node` (status line)
 | Step | Command | Writes |
 |---|---|---|
 | 0 | `git worktree add ../<feature> -b feature/<feature> <base>`, then `cd ../<feature> && claude` | |
-| 1 | `/grill-me` (or `/direct "<task>"` for at most 3 ACs: writes the spec, one approval, builds it in the same session, then go to 5) | conversation only |
+| 1 | `/grill-me` (or `/direct "<task>"` for at most 3 ACs: writes the spec, one approval, builds it in the same session, then go to 4) | conversation only |
 | 2 | `/spec` (same session) | `docs/work/<feature>/spec.md` |
 | 3 | `/clear`, `/direct <spec>`: any size, no tickets; up to 6 ACs in one session, above that helpers build the index's parts in parallel worktrees | `index.md` (Open questions, parts) + merged, reviewed code |
-| 4 | Fallback: `/clear`, `/slice <spec>`, then `/clear`, `/build <index>` | `tickets/T01-*.md` + merged, reviewed tickets |
-| 5 | `/clear`, `/encode-comments <Base>`, then `/clear`, `/final-review <spec>` | comment rules as tests; `review.md`; fix tickets on FAIL, then `/build <index>` |
-| 6 | `/pr` | draft PR |
+| 4 | `/clear`, `/encode-comments <Base>`, then `/clear`, `/final-review <spec>` | comment rules as tests; `review.md`; fix lines on FAIL, then `/direct <spec>` |
+| 5 | `/pr` | draft PR |
 
 Every stage after `/spec` starts fresh and reads only the files. Each acceptance criterion needs a `test(US-n.ACm): red` commit that fails before the code exists; `scripts/check-red-green.sh` and `/final-review` enforce it.
 
-Extras: `/resolve` turns PR review comments into fixes and replies. `/retro` reviews a finished feature's workflow. `/handoff` writes a resume note before `/clear`. `/bro` restates the last answer in plain words. `skills/build/scripts/afk-loop <index>` runs build (`/direct` for an index with parts) and final-review headless until PASS or a blocker; on a blocker it prints a command that opens `/unblock <index>`, which re-checks each AFK pick against the code, asks you one ticket at a time and writes the ruling into the ticket file. For phone pushes, put an unguessable topic name in `~/.claude/afk-ntfy-topic` and subscribe to it in the ntfy app.
+Extras: `/resolve` turns PR review comments into fixes and replies. `/retro` reviews a finished feature's workflow. `/handoff` writes a resume note before `/clear`. `/bro` restates the last answer in plain words. `skills/build/scripts/afk-loop <index>` runs `/direct` and `/final-review` headless until PASS or a blocker; on a blocker it prints a command that opens `/unblock <index>`, which re-checks each AFK pick against the code, asks you one blocked part at a time and writes the ruling into the index. For phone pushes, put an unguessable topic name in `~/.claude/afk-ntfy-topic` and subscribe to it in the ntfy app.
 
 ## Things to adjust
 
 - **Base branch.** Features merge into what `skills/build/scripts/wf base` prints: `git config constack.base <branch>` in that repo, else `origin/HEAD` (usually `main`). Set it once per repo if you merge into something else, e.g. `git config constack.base staging`.
 - **Private rules (optional).** Skills read extra checks from `~/.claude/checks/` when present, so a team can keep its own rules out of this repo: `spec-*` (executables `/spec` runs on each spec; exit 1 flags, 2 cannot run), `pr.md` (extra `/pr` rules), `afk-disallowed-tools` (tools `afk-loop` sessions may not use, one per line), `clean-suite-env` (env var names `/final-review` unsets for its clean-checkout run).
 - **macOS and Linux.** The scripts and tests run on both (BSD and GNU `sed`, bash 3.2 and later). `test/lint-portable.sh` fails on an in-place `sed` with no backup suffix, the form that runs on only one of them.
-- **Models.** Implementers and per-ticket reviewers run on Sonnet. `/final-review` and its security pass run on Opus.
+- **Models.** `/direct` helpers and its quality reviewer run on Opus, as do `/final-review` and its security pass.
 - **Plugins.** `/encode-comments` needs [pstack](https://github.com/cursor/plugins) (`pstack@cursor-plugins`). The settings also enable [humanizer](https://github.com/blader/humanizer) and two built-in plugins; the other skills work without them.
 
 `DECISIONS.md` explains why each stage works the way it does.

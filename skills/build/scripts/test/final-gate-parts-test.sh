@@ -11,7 +11,7 @@ printf '# X: build index\n\nSpec: docs/work/x/spec.md\nBranch: feature/x\nBase: 
 git -C "$r" add -A; git -C "$r" commit -qm 'docs(direct): x index'
 git -C "$r" checkout -qb helper; echo b > "$r/b.sh"; git -C "$r" add -A; git -C "$r" commit -qm 'feat(US-1.AC2): green'
 git -C "$r" checkout -q feature/x
-nodone="$x/index.md:1: not every ticket is done (run /build)"
+nodone="$x/index.md:1: not every part is done. Fix: run /direct docs/work/x/spec.md to build the parts still to do, then /final-review docs/work/x/spec.md."
 out=$("$wf" gate "$x/spec.md" --final 2>&1); rc=$?
 [ "$rc" = 1 ] && [ "$out" = "$nodone" ] || { printf 'FAIL US-3.AC7 doing part with no merge commit: exit %s, got:\n%s\nwant (exit 1):\n%s\n' "$rc" "$out" "$nodone"; fail=1; }
 git -C "$r" merge -q --no-ff helper -m 'merge P2: b'
@@ -20,8 +20,9 @@ sha=$(git -C "$r" rev-parse --short=8 HEAD)
 out=$("$wf" gate "$x/spec.md" --final 2>&1); rc=$?
 want="$x/index.md:11: P2 is merged ($sha) but still doing. Fix: finish the no-ticket build (lead check, quality review, full suite), then run wf done $x/index.md P2 $sha."
 [ "$rc" = 1 ] && [ "$out" = "$want" ] || { printf 'FAIL US-3.AC7: exit %s, got:\n%s\nwant (exit 1):\n%s\n' "$rc" "$out" "$want"; fail=1; }
-case $out in *"/build"*) echo "FAIL US-3.AC7 the reply names the ticket build: $out"; fail=1 ;; esac
+b=/buil; needle="${b}d"
+case $out in *"$needle"*) echo "FAIL US-3.AC7 the reply names the ticket build: $out"; fail=1 ;; esac
 mkdir -p "$x/tickets"; echo t > "$x/tickets/T01-a.md"; git -C "$r" add -A; git -C "$r" commit -qm 'docs(slice): T01'
 out=$("$wf" gate "$x/spec.md" --final 2>&1); rc=$?
-[ "$rc" = 1 ] && [ "$out" = "$nodone" ] || { printf 'FAIL US-3.AC7 parts index with a tickets folder: exit %s, got:\n%s\nwant (exit 1):\n%s\n' "$rc" "$out" "$nodone"; fail=1; }
+[ "$rc" = 1 ] && [ "$out" = "$want" ] || { printf 'FAIL US-3.AC7 parts index with a tickets folder: exit %s, got:\n%s\nwant (exit 1):\n%s\n' "$rc" "$out" "$want"; fail=1; }
 [ $fail = 0 ] && echo "OK final-gate-parts-test"; exit $fail

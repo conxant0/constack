@@ -1,6 +1,6 @@
 ---
 name: encode-comments
-description: Strip comments and turn every rule a comment states into a test or lint rule. Runs pstack's no-comments with my overrides: on a feature's diff after /build or /direct and before /final-review, or on given paths for a one-off cleanup.
+description: Strip comments and turn every rule a comment states into a test or lint rule. Runs pstack's no-comments with my overrides: on a feature's diff after /direct and before /final-review, or on given paths for a one-off cleanup.
 disable-model-invocation: true
 argument-hint: "<base ref, e.g. origin/main | paths...> [AFK]"
 ---

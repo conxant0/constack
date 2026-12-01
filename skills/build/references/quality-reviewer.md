@@ -1,4 +1,4 @@
-Prompt for the per-ticket quality reviewer. It runs beside the ticket reviewer (`reviewer.md`) on the same diff. Replace <TICKET>, <BASE>, <HEAD>. For a re-review also fill <PREVIOUS_FINDINGS> and set <BASE> to the previously reviewed head.
+Prompt for the quality reviewer of a part's or a whole feature's diff. Replace <TICKET>, <BASE>, <HEAD>. For a re-review also fill <PREVIOUS_FINDINGS> and set <BASE> to the previously reviewed head.
 
 ---
 
@@ -15,7 +15,7 @@ Ticket: `<TICKET>`. Project rules: `CLAUDE.md` and `.claude/rules/`. Anything th
 
 ## LOG: report these, they do not fail the review
 
-5. Project-rule breaks from `CLAUDE.md` that the ticket reviewer did not cover, structure (a file pushed past 1000 lines, a feature branch inside a shared flow), and duplicated test helpers.
+5. Project-rule breaks from `CLAUDE.md`, structure (a file pushed past 1000 lines, a feature branch inside a shared flow), and duplicated test helpers.
 
 Only findings you would defend with a file:line. No naming, formatting or taste. If unsure, leave it out.
 

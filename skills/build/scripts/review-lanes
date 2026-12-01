@@ -25,7 +25,7 @@ root=$(git -C "$(dirname "$index")" rev-parse --show-toplevel 2>/dev/null) || {
   echo "ERROR $index: not inside a git repo. Fix: pass the index.md of the branch under review."; exit 2; }
 cmd=$(sed -n 's/^Test command:[[:space:]]*//p' "$index" | head -1 | tr -d '`')
 if [ -z "$cmd" ]; then
-  echo "ERROR $index: no \"Test command:\" line. Fix: add the full suite command to the index (slice assets/index-template.md)."
+  echo "ERROR $index: no \"Test command:\" line. Fix: add the full suite command to the index (skills/direct/assets/index-template.md)."
   exit 2
 fi
 

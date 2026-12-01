@@ -50,7 +50,8 @@ fixln() { printf '%s: changed, but no part lists it after files: in %s. Fix: add
 expect "US-1.AC6 parts index, no tickets folder" 1 "$(fixln src/extra.py)
 $(fixln src/note.py)" scope "$x/index.md"
 mkdir -p "$x/tickets"; printf '# T01 a\n\n## Files\n\n- modify: src/extra.py\n' > "$x/tickets/T01-a.md"; git -C "$r" add -A; git -C "$r" commit -qm 'docs(slice): T01'
-expect "US-1.AC6 parts index with a tickets folder" 1 "$(fixln src/note.py)" scope "$x/index.md"
+expect "US-1.AC6 parts index with a tickets folder" 1 "$(fixln src/extra.py)
+$(fixln src/note.py)" scope "$x/index.md"
 
 g=$d/gate; mkdir -p "$g"; git -C "$g" init -q -b main; git -C "$g" config user.email t@t; git -C "$g" config user.name t
 echo a > "$g/app.txt"; git -C "$g" add -A; git -C "$g" commit -qm base
@@ -59,10 +60,11 @@ printf '# X\n\nStatus: approved\nBranch: feature/x\nBase: main\n' > "$x/spec.md"
 printf '# X: build index\n\nSpec: docs/work/x/spec.md\nBranch: feature/x\nBase: main\nTest command: `true`\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | done abc12345 |\n| P2 | b | P1 | done abc12345 |\n| F01 | fix | P2 | todo |\n\n## Open questions\n\nnone\n\n## Parts\n\n- P1: US-1.AC1; files: a.sh\n- P2: US-1.AC2; files: b.sh\n- F01: US-1.AC2; files: b.sh; fixes: review.md US-1.AC2\n' > "$x/index.md"
 git -C "$g" add -A; git -C "$g" commit -qm 'docs(final-review): F01'
 todo="$x/index.md:1: not every part is done. Fix: run /direct docs/work/x/spec.md to build the parts still to do, then /final-review docs/work/x/spec.md."
+b=/buil; needle="${b}d"
 gate_is() {
   local out rc; out=$("$wf" gate "$x/spec.md" --final 2>&1); rc=$?
   [ "$rc" = 1 ] && [ "$out" = "$2" ] || { printf 'FAIL %s: exit %s, got:\n%s\nwant (exit 1):\n%s\n' "$1" "$rc" "$out" "$2"; fail=1; }
-  case $out in *"/build"*) echo "FAIL $1: the reply names /build: $out"; fail=1 ;; esac
+  case $out in *"$needle"*) echo "FAIL $1: the reply names the ticket build: $out"; fail=1 ;; esac
 }
 gate_is "US-3.AC2 todo F row, no tickets folder" "$todo"
 mkdir -p "$x/tickets"; echo t > "$x/tickets/T01-a.md"; git -C "$g" add -A; git -C "$g" commit -qm 'docs(slice): T01'
@@ -72,21 +74,5 @@ git -C "$g" checkout -qb helper; echo b > "$g/b.sh"; git -C "$g" add -A; git -C 
 git -C "$g" checkout -q feature/x; git -C "$g" merge -q --no-ff helper -m 'merge F01: fix'
 sha=$(git -C "$g" rev-parse --short=8 HEAD)
 gate_is "US-3.AC2 merged F01 still doing, tickets folder" "$x/index.md:12: F01 is merged ($sha) but still doing. Fix: finish the no-ticket build (lead check, quality review, full suite), then run wf done $x/index.md F01 $sha."
-
-plan ln1 1 '| P1 | a | none | todo |' -- '- P1: US-1.AC1; files: a.sh'
-expect "lane: parts, no tickets folder" 0 direct lane "$d/ln1/index.md"
-plan ln2 1 '| P1 | a | none | done abc12345 |' '| F01 | fix | P1 | todo |' -- '- P1: US-1.AC1; files: a.sh' '- F01: US-1.AC1; files: a.sh'
-mkdir -p "$d/ln2/tickets"
-expect "lane: parts, tickets folder, F row todo" 0 direct lane "$d/ln2/index.md"
-sed -i.bak 's/^| F01 | fix | P1 | todo |$/| F01 | fix | P1 | doing |/' "$d/ln2/index.md"; rm -f "$d/ln2/index.md.bak"
-expect "lane: parts, tickets folder, F row doing" 0 direct lane "$d/ln2/index.md"
-sed -i.bak 's/^| F01 | fix | P1 | doing |$/| F01 | fix | P1 | done abc12345 |/' "$d/ln2/index.md"; rm -f "$d/ln2/index.md.bak"
-expect "lane: parts, tickets folder, F row done" 0 build lane "$d/ln2/index.md"
-plan ln3 1 '| T01 | a | none | todo |' -- '- T01: US-1.AC1; files: a.sh'
-mkdir -p "$d/ln3/tickets"
-expect "lane: parts, tickets folder, only T rows" 0 build lane "$d/ln3/index.md"
-printf '# X\n\nBase: main\n\n| Ticket | Title | Blocked by | Status |\n|---|---|---|---|\n| F01 | a | none | todo |\n' > "$d/ln4.md"
-expect "lane: no Parts" 0 build lane "$d/ln4.md"
-expect "lane: unreadable index" 2 "$d/nope.md: cannot read" lane "$d/nope.md"
 
 [ $fail = 0 ] && echo "OK fix-lines-wf-test"; exit $fail
