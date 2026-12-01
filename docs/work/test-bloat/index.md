@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | remove the wording check and banned tests | none | done 6b1798c7 |
-| P2 | spec and parts checks | P1 | doing |
+| P2 | spec and parts checks | P1 | done 0c044d2c |
 | P3 | rules and docs | P2 | todo |
 
 ## Open questions
