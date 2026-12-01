@@ -35,7 +35,7 @@ out=$("$PY" "$TOOL" --base HEAD copy.py -- "$PY" check.py); rc=$?
 [ $rc -eq 0 ] && echo "$out" | grep -q '^0 sentences to check' || fail "--base HEAD should check nothing: $rc: $out"
 
 out=$("$PY" "$TOOL" copy.py -- "$PY" -c 'raise SystemExit(1)'); rc=$?
-[ $rc -eq 2 ] || fail "failing baseline should exit 2, got $rc: $out"
+[ $rc -eq 2 ] && echo "$out" | grep -q 'fails before any edit' || fail "failing baseline should exit 2 with 'fails before any edit', got $rc: $out"
 
 cat > exact.py <<'EOF2'
 import copy, hashlib, sys
