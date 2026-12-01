@@ -64,7 +64,7 @@ sort_text=$(cat <<'EOF'
 
 Re-run each probe yourself and answer money and common again from its output; where your answer differs from the finder's, yours stands. Drop a bug the spec's Decisions or Out of Scope chose on purpose. Then each bug is one of:
 
-- **Finding:** money or common is yes, and the index's `Base:` (also on a delta run, where `<BASE>` is `PREV`) gives a different reply. It fails the verdict and goes to the user in step 8.
+- **Finding:** money or common is yes, and the index's `Base:` (also on a delta run, where `<BASE>` is `PREV`) gives a different reply; a `Base:` whose code and instructions cannot produce the input counts as giving a different reply. It fails the verdict and goes to the user in step 8.
 - **Note:** everything else. One line under `### Notes` in `## Behaviour`: `file:line`, the state, and `older` or `neither`: a note is `older` only if the code and instructions at `Base:` can produce its input and give the same reply to it, otherwise it is `neither`. No ticket, no AC.
 EOF
 )
@@ -96,6 +96,9 @@ for t in 'a note is `older` only if the code and instructions at `Base:` can pro
   sort_need US-1.AC2 "$t" \
     "on the Sort section's Note line, say a note is \`older\` only if the code and instructions at \`Base:\` can produce its input and give the same reply to it, otherwise it is \`neither\`."
 done
+
+sort_need US-1.AC3 'a `Base:` whose code and instructions cannot produce the input counts as giving a different reply' \
+  "on the Sort section's Finding line, after \"gives a different reply\", say a \`Base:\` whose code and instructions cannot produce the input counts as giving a different reply, so a money or common bug only this branch can reach is a finding."
 
 [ $fail = 0 ] && echo "OK behaviour-pass-test"
 exit $fail
