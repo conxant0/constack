@@ -54,5 +54,5 @@ As the owner, I want /direct's rules to say to reuse existing test helpers and t
 
 ## Manual check
 
-1. In the ai-agent-pr1 worktree at its last commit, run the new check against `origin/staging`: it prints a line for each of FakeModel, FakeTools, reply, text, use, org, search_result and `_credits_for`.
+1. In the ai-agent-pr1 worktree at commit cdfc61805, run the new check against `origin/staging`: it prints a line for each of ask, org and reply (the 8 Python helpers were moved into one shared file on that branch after this spec was measured).
 2. Read /direct's per-AC test step and its test-edit rule: both reuse sentences are there.

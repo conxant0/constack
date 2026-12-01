@@ -4,22 +4,6 @@ root=$(cd "$(dirname "$0")/../../../.." && pwd)
 fail=0
 bad() { echo "FAIL $1"; echo "Fix: $2"; fail=1; }
 
-for f in skills/direct/references/helper.md; do
-  rule=$(grep -F -- 'no `cd`' "$root/$f" | grep -F -- 'no `git -C`' | grep -F -- 'no `$( )`' | grep -F -- 'no `{ }`' | grep -i 'split' | grep -i 'refused' | grep -i 'instead of sending it again')
-  [ -n "$rule" ] || bad "AC1 $f: no line forbids \`cd\`, \`git -C\`, \`\$( )\` and \`{ }\` and says to split a refused command" \
-    "add one rule line to $f that says no \`cd\`, no \`git -C\`, no \`\$( )\` and no \`{ }\`, and tells the agent to split a refused command into separate plain calls instead of sending it again."
-done
-
-for spec in 'skills/direct/SKILL.md:- **Guard**'; do
-  f=${spec%%:*}; start=${spec#*:}
-  step=$(grep -F -- "$start" "$root/$f")
-  [ -n "$step" ] || { bad "AC2 $f: no guard step starting $start" "keep the guard step's opening words $start in $f."; continue; }
-  for want in 'git diff --output=<file>' 'Write tool' 'cat <head> <diff> <tail> > <message file>'; do
-    case $step in *"$want"*) ;; *) bad "AC2 $f: guard step lacks $want" "make the guard step save the diff with \`git diff --output=<file>\`, write the message head and tail with the Write tool and join them with \`cat <head> <diff> <tail> > <message file>\`." ;; esac
-  done
-  case $step in *'{ '*) bad "AC2 $f: guard step holds a { } group" "drop the brace group; join the message parts with cat instead." ;; esac
-done
-
 lint="$root/skills/build/scripts/lint-helper-git"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 cat >"$tmp/prompt.md" <<'EOF'

@@ -22,6 +22,11 @@ As a <role>, I want <capability>, so that <outcome>.
 
 ...
 
+## Changes without a test
+
+- removal: <a thing that goes, with no behaviour a user or caller would notice>
+- wording: <what a prompt, skill or doc now says>
+
 ## Decisions
 
 - Data: <shapes and fields, where they are stored. No file paths.>
