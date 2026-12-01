@@ -32,12 +32,12 @@ expect "US-1.AC4 two todo fix lines" 1 "$d/twofix/index.md:22: US-1.AC2 is liste
 
 plan rm 9 '| P1 | a | none | done abc12345 |' '| F02 | fix | P1 | todo |' '| P2 | b | none | todo |' -- "- P1: US-1.AC1, US-1.AC2, US-1.AC3, US-1.AC4, US-1.AC5, US-1.AC6, US-1.AC7, US-1.AC8; files: x.sh" '- F02: none (removal); files: a.sh, b.sh; fixes: review.md Out of Scope line 3, US-1.AC9' '- P2: US-1.AC9; files: review.md'
 expect "US-1.AC5 fixes note is not files or ACs" 0 "" parts "$d/rm/index.md"
-plan rmclash 2 '| P1 | a | none | done abc12345 |' '| F02 | fix | P1 | todo |' '| P3 | c | P1 | todo |' -- '- P1: US-1.AC1, US-1.AC2; files: x.sh' '- F02: none (removal); files: a.sh, b.sh; fixes: review.md Out of Scope line 3, US-1.AC9' '- P3: none; files: b.sh'
+plan rmclash 2 '| P1 | a | none | done abc12345 |' '| F02 | fix | P1 | todo |' '| P3 | c | P1 | todo |' -- '- P1: US-1.AC1, US-1.AC2; files: x.sh' '- F02: none (removal); files: a.sh, b.sh; fixes: review.md Out of Scope line 3, US-1.AC9' '- P3: none (refactor); files: b.sh'
 expect "US-1.AC5 b.sh is F02's file" 1 "$d/rmclash/index.md:22: F02 and P3 both list b.sh, and neither is blocked by the other. Fix: give the file to one part, or order the two (one blocked by the other)." parts "$d/rmclash/index.md"
-plan kinds 1 '| P1 | a | none | done abc12345 |' '| F04 | fix | P1 | todo |' '| F05 | fix | F04 | todo |' '| F06 | fix | F05 | todo |' -- '- P1: US-1.AC1; files: x.sh' '- F04: none (test isolation); files: c.sh' '- F05: none (refactor); files: c.sh' '- F06: none; files: c.sh'
+plan kinds 1 '| P1 | a | none | done abc12345 |' '| F04 | fix | P1 | todo |' '| F05 | fix | F04 | todo |' '| F06 | fix | F05 | todo |' -- '- P1: US-1.AC1; files: x.sh' '- F04: none (test isolation); files: c.sh' '- F05: none (refactor); files: c.sh' '- F06: none (wording); files: c.sh'
 expect "US-1.AC5 the three kinds and bare none" 0 "" parts "$d/kinds/index.md"
 plan docs 1 '| P1 | a | none | done abc12345 |' '| F03 | fix | P1 | todo |' -- '- P1: US-1.AC1; files: x.sh' '- F03: none (docs); files: c.sh'
-expect "US-1.AC5 unknown kind" 1 "$d/docs/index.md:20: F03 says none (docs), but a fix line with no AC ids needs one of the kinds removal, test isolation or refactor. Fix: write none (removal), none (test isolation) or none (refactor), or list the AC ids it re-delivers." parts "$d/docs/index.md"
+expect "US-1.AC5 unknown kind" 1 "$d/docs/index.md:20: F03 says none (docs), but a line with no AC ids needs one of the kinds removal, wording, test isolation or refactor. Fix: write none (removal), none (wording), none (test isolation) or none (refactor), or list the AC ids it delivers." parts "$d/docs/index.md"
 case $("$wf" parts "$d/docs/index.md" 2>&1) in *"Fix: "*removal*"test isolation"*refactor*) ;; *) echo "FAIL US-1.AC5 the Fix: does not name removal, test isolation and refactor"; fail=1 ;; esac
 
 r=$d/scope; mkdir -p "$r"; git -C "$r" init -q -b main; git -C "$r" config user.email t@t; git -C "$r" config user.name t
@@ -47,10 +47,7 @@ printf '# X: build index\n\nSpec: docs/work/x/spec.md\nBranch: feature/x\nBase: 
 for p in src/a.py lib/deep/m.py src/b.py src/note.py src/extra.py; do echo x > "$r/$p"; done
 git -C "$r" add -A; git -C "$r" commit -qm work
 fixln() { printf '%s: changed, but no part lists it after files: in %s. Fix: add it after files: on the line of the part that changes it, or revert the change.' "$1" "$x/index.md"; }
-expect "US-1.AC6 parts index, no tickets folder" 1 "$(fixln src/extra.py)
-$(fixln src/note.py)" scope "$x/index.md"
-mkdir -p "$x/tickets"; printf '# T01 a\n\n## Files\n\n- modify: src/extra.py\n' > "$x/tickets/T01-a.md"; git -C "$r" add -A; git -C "$r" commit -qm 'docs(slice): T01'
-expect "US-1.AC6 parts index with a tickets folder" 1 "$(fixln src/extra.py)
+expect "US-1.AC6 parts index" 1 "$(fixln src/extra.py)
 $(fixln src/note.py)" scope "$x/index.md"
 
 g=$d/gate; mkdir -p "$g"; git -C "$g" init -q -b main; git -C "$g" config user.email t@t; git -C "$g" config user.name t
@@ -60,19 +57,15 @@ printf '# X\n\nStatus: approved\nBranch: feature/x\nBase: main\n' > "$x/spec.md"
 printf '# X: build index\n\nSpec: docs/work/x/spec.md\nBranch: feature/x\nBase: main\nTest command: `true`\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | done abc12345 |\n| P2 | b | P1 | done abc12345 |\n| F01 | fix | P2 | todo |\n\n## Open questions\n\nnone\n\n## Parts\n\n- P1: US-1.AC1; files: a.sh\n- P2: US-1.AC2; files: b.sh\n- F01: US-1.AC2; files: b.sh; fixes: review.md US-1.AC2\n' > "$x/index.md"
 git -C "$g" add -A; git -C "$g" commit -qm 'docs(final-review): F01'
 todo="$x/index.md:1: not every part is done. Fix: run /direct docs/work/x/spec.md to build the parts still to do, then /final-review docs/work/x/spec.md."
-b=/buil; needle="${b}d"
 gate_is() {
   local out rc; out=$("$wf" gate "$x/spec.md" --final 2>&1); rc=$?
   [ "$rc" = 1 ] && [ "$out" = "$2" ] || { printf 'FAIL %s: exit %s, got:\n%s\nwant (exit 1):\n%s\n' "$1" "$rc" "$out" "$2"; fail=1; }
-  case $out in *"$needle"*) echo "FAIL $1: the reply names the ticket build: $out"; fail=1 ;; esac
 }
-gate_is "US-3.AC2 todo F row, no tickets folder" "$todo"
-mkdir -p "$x/tickets"; echo t > "$x/tickets/T01-a.md"; git -C "$g" add -A; git -C "$g" commit -qm 'docs(slice): T01'
-gate_is "US-3.AC2 todo F row, tickets folder" "$todo"
+gate_is "US-3.AC2 todo F row" "$todo"
 sed -i.bak 's/^| F01 | fix | P2 | todo |$/| F01 | fix | P2 | doing |/' "$x/index.md"; rm -f "$x/index.md.bak"; git -C "$g" commit -qam 'docs(build): F01 doing'
 git -C "$g" checkout -qb helper; echo b > "$g/b.sh"; git -C "$g" add -A; git -C "$g" commit -qm 'feat(US-1.AC2): green'
 git -C "$g" checkout -q feature/x; git -C "$g" merge -q --no-ff helper -m 'merge F01: fix'
 sha=$(git -C "$g" rev-parse --short=8 HEAD)
-gate_is "US-3.AC2 merged F01 still doing, tickets folder" "$x/index.md:12: F01 is merged ($sha) but still doing. Fix: finish the no-ticket build (lead check, quality review, full suite), then run wf done $x/index.md F01 $sha."
+gate_is "US-3.AC2 merged F01 still doing" "$x/index.md:12: F01 is merged ($sha) but still doing. Fix: finish the no-ticket build (lead check, quality review, full suite), then run wf done $x/index.md F01 $sha."
 
 [ $fail = 0 ] && echo "OK fix-lines-wf-test"; exit $fail

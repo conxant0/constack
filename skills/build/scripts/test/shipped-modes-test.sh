@@ -18,9 +18,5 @@ fx_repo "$d/r2"; base=$(git -C "$d/r2" rev-parse HEAD)
 echo 'Mutation: app.txt: 1 -> 3 -> fails' > "$d/b2"; fx_guard "$d/r2" US-1.AC1 tests/g1.sh 'grep -qx 1 app.txt' "$d/b2" >/dev/null
 out=$("$s/check-red-green.sh" "$d/r2" "$base" "$FX_VERIFY"); rc=$?
 [ $rc = 0 ] && grep -q '^WARN guard-patch US-1.AC1 .*: Mutation has no patch\. Fix: ' <<<"$out" || bad "guard-patch does not warn (exit $rc): $out"
-pyrepo "$d/r3" pkg/tests/test_msg.py $'def test_x():\n    assert msg.X == 2\n' $'X = 2\nMSG = "Keep it short."\n'
-fx_ticket "$d/f3/tickets/T01-w.md" '- US-1.AC1: Given a, when b, then c'
-out=$("$s/check-red-green.sh" "$d/r3" "$base" "cd pkg && $py -m pytest -q -p no:cacheprovider" "$d/f3/tickets/T01-w.md"); rc=$?
-[ $rc = 0 ] && grep -q '^WARN wording pkg/msg.py:MSG: SURVIVED ' <<<"$out" || bad "wording does not warn (exit $rc): $out"
 
 [ $fail = 0 ] && echo "OK shipped-modes-test"; exit $fail

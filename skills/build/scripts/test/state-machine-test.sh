@@ -137,12 +137,6 @@ fx_commit "$d/a4t" 'fix: reordered' src/a.ts $'loading: boolean\nerror: string |
 run "$d/a4t" "$base" --log "$d/feat4t" >/dev/null
 [ "$(grep -c '^state-machine final-review src/a.ts: ' "$d/feat4t/check-warnings.log")" = 1 ] \
   || bad "AC4 three names reordered re-run: $(cat "$d/feat4t/check-warnings.log")"
-skill=$s/../../final-review/SKILL.md
-s5b=$(grep '^5b\. ' "$skill"); s7=$(grep '^7\. ' "$skill")
-grep -qF 'scripts/state-machine "$BASE" --log docs/work/<feature>`' <<<"$s5b" || bad "AC4 SKILL.md step 5b does not run the check with --log"
-grep -qF "the index's Base, also on a delta run" <<<"$s5b" || bad "AC4 SKILL.md step 5b does not say the check takes the index's Base on a delta run"
-grep -qF 'a `state-machine` line is `real` when the named fields together mean one mode (they are set together or tested together to decide what to show or do), and `false alarm` otherwise' <<<"$s7" \
-  || bad "AC4 SKILL.md step 7 does not tell the grader how to grade a state-machine line"
 
 mk "$d/r1" src/app.tsx "$TS_PAIR"
 orphan=$(git -C "$d/r1" commit-tree -m orphan "$(git -C "$d/r1" hash-object -t tree /dev/null)")

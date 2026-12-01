@@ -12,11 +12,11 @@ git -C "$L" add -A; git -C "$L" commit -qm init
 
 f=$L/docs/work/f
 "$wf" warn-log "$f" delivers T01 "US-1.AC2: one"
-"$wf" warn-log "$f" wording T02 "a.py:X: SURVIVED two"
+"$wf" warn-log "$f" guard-patch T02 "US-2.AC1 1a2b3c4d: Mutation has no patch"
 git -C "$L" checkout -q -b t1; echo 2 > "$L/app.txt"; git -C "$L" commit -qam change
 git -C "$L" checkout -q feature/x; git -C "$L" merge -q --no-ff t1 -m "merge T01"
 git -C "$L" reset -q --hard HEAD^1
-[ "$(cat "$f/check-warnings.log")" = $'delivers T01 US-1.AC2: one\nwording T02 a.py:X: SURVIVED two' ] || bad "AC8 log after reset: $(cat "$f/check-warnings.log" 2>&1)"
+[ "$(cat "$f/check-warnings.log")" = $'delivers T01 US-1.AC2: one\nguard-patch T02 US-2.AC1 1a2b3c4d: Mutation has no patch' ] || bad "AC8 log after reset: $(cat "$f/check-warnings.log" 2>&1)"
 [ -z "$(git -C "$L" ls-files "$f/check-warnings.log")" ] || bad "AC8 the log is tracked"
 
 out=$("$wf" gate "$L/docs/work/f/index.md"); rc=$?
