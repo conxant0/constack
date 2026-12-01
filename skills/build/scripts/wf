@@ -8,8 +8,8 @@
 #   wf check-spec <spec.md>   /spec rules: Status draft|approved, Branch, Base, Date; stories US-1, US-2...
 #                            in order; their ACs US-n.AC1, AC2... in order (a letter suffix like AC7b
 #                            may follow AC7); each AC has Given, when, then; no OPEN: once approved;
-#                            Out of Scope and Manual check have content; no file paths (dir/file.ext).
-#                            One file:line: problem per line, exit 1 on any.
+#                            Out of Scope and Manual check have content; no file paths (dir/file.ext); an AC
+#                            judged by what the model says gets one line. One file:line: problem per line, exit 1 on any.
 #   wf questions <index.md>  /direct's "## Open questions" section exists and says "none" or lists "- Qn: ..." lines,
 #                            each with "Answer: <answer>" on its line. One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf parts <index.md>      /direct's "## Parts": one "- Pn: <AC ids>; files: <paths>" line per table row, every
@@ -17,6 +17,8 @@
 #                            F<nn> may re-list an AC a done part holds). A trailing "; fixes: <note>" is neither files nor ACs;
 #                            an F line's "none (<kind>)" needs kind removal, test isolation or refactor.
 #                            One file:line: problem. Fix: ... per line, exit 1 on any.
+#   wf entry '<raw argument>' /direct's argument: prints spec for an existing file, task for a one-line task.
+#                            No argument, a missing .md path, or a one-line task with AFK: one line with a Fix:, exit 1.
 #   wf gate <spec|index.md> [--final|--direct|--task]
 #                            Current branch is the file's Branch: and the tree is clean.
 #                            --direct (spec): Status: approved and wf check-spec clean. --task: same,
