@@ -114,7 +114,7 @@ frontier() {
 check_spec() {
   [ -r "$1" ] || { echo "$1: cannot read"; exit 2; }
   local out
-  out=$(awk -v f="$1" -v model="is judged by what the model says, which no test can run. Fix: split it into an AC on the agent's rules (Given the agent's rules, when read, then they say <the rule>) and an AC on the eval (Given the eval questions, when read, then one asks <this AC's example> and its grading fails an answer that <breaks the rule>); if the Then is only about what the code shows, name the code in the When (when the page shows the reply)." '
+  out=$(awk -v f="$1" -v q="'" -v model="is judged by what the model says, which no test can run. Fix: split it into an AC on the agent's rules (Given the agent's rules, when read, then they say <the rule>) and an AC on the eval (Given the eval questions, when read, then one asks <this AC's example> and its grading fails an answer that <breaks the rule>); if the Then is only about what the code shows, name the code in the When (when the page shows the reply)." '
     function p(n, msg) { printf "%s:%d: %s\n", f, n, msg }
     /^Status: (draft|approved) *$/ { status=$2 }
     /^(Branch|Base|Date): *[^ <]/ { k=$0; sub(/:.*/, "", k); has[k]=1 }
@@ -135,7 +135,7 @@ check_spec() {
       if (suf == "") ac=m
       if (tolower($0) !~ /given/ || tolower($0) !~ /when/ || tolower($0) !~ /then/) p(NR, id " is not Given / when / then")
       t=tolower($0)
-      if (t ~ /when (the )?(agent|model|assistant) (answers|replies|responds)/) p(NR, id " " model)
+      if (t ~ /when (the )?(agent|model|assistant) (answers|replies|responds)|when the answer is (shown|read)|given any answer/ || t ~ ("the agent(" q "|’)s search")) p(NR, id " " model)
     }
     /[A-Za-z0-9_.-]+\/[A-Za-z0-9_.\/-]+[.][a-z][a-z0-9]?[a-z0-9]?[a-z0-9]?([^a-z0-9]|$)/ && !/:\/\// && !/^(Branch|Base):/ { p(NR, "file path (rule 4: no file paths)") }
     END {
