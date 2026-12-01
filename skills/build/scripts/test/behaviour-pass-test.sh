@@ -75,5 +75,21 @@ if [ "$got_sort" != "$sort_text" ]; then
   fail=1
 fi
 
+sort_need() {
+  if ! awk '/^## Sort/ { on = 1 } on' "$file" | tr '\n' ' ' | grep -qF -- "$2"; then
+    echo "FAIL $1: the Sort section of skills/final-review/references/behaviour.md lacks \"$2\""
+    echo "Fix: $3"
+    fail=1
+  fi
+}
+
+for t in "a count over rows that cannot hold the changed behaviour is no evidence" \
+  "count only rows that can hold it, this review's own included" \
+  "when no row can hold it, answer Common from the normal path" \
+  'Common: yes|no (measured: 0 of 0 <what>; normal path: <reason>)'; do
+  sort_need US-1.AC1 "$t" \
+    "in the Sort section's Common paragraph, say a count over rows that cannot hold the changed behaviour is no evidence; count only rows that can hold it, this review's own included; when no row can hold it, answer Common from the normal path and write \"Common: yes|no (measured: 0 of 0 <what>; normal path: <reason>)\"."
+done
+
 [ $fail = 0 ] && echo "OK behaviour-pass-test"
 exit $fail
