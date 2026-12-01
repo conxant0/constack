@@ -32,4 +32,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-01, Q2 (fable): US-1.AC2 trigger phrases; reproduced: no longer exist flags final-review-todo-parts US-1.AC3 only and stays silent on merge-quick and this spec; decided: no longer exist, stays deleted, stays removed, stays gone, a test fails if; why: the narrowest set that makes the AC's example and Manual check 3 true
 - 2026-12-01, Q3 (fable): When and Then bounds; reproduced: both anchors give the same 8 lines over every old spec; decided: first whole word when up to the first ', then' (else the next then), Then is the rest after that then; why: the literal reading, smallest change
 - 2026-12-01, Q4 (fable): bare none fixtures; reproduced: four expectations in parts-test and fix-lines-wf-test fail under the new rule; decided: change the bare none fixtures to valid kinds and the docs message, in the US-2.AC1 red commit; why: US-2.AC1 changes that contract, no assertion is dropped
+- 2026-12-01, P2 (direct): skills/build/scripts/test/parts-test.sh may change: rows fixture P3 bare none to none (refactor)
 
