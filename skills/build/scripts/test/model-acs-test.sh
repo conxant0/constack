@@ -22,6 +22,8 @@ spec() {
 
 fix="is judged by what the model says, which no test can run. Fix: split it into an AC on the agent's rules (Given the agent's rules, when read, then they say <the rule>) and an AC on the eval (Given the eval questions, when read, then one asks <this AC's example> and its grading fails an answer that <breaks the rule>); if the Then is only about what the code shows, name the code in the When (when the page shows the reply)."
 
+wordfix='only says what a text says, which a test can only pin. Fix: move it under "## Changes without a test" as "- wording: <what the text now says>"; if code builds the text, name the code in the When (when the tool replies).'
+
 spec "$d/ac1.md" "- US-1.AC1: Given a CRM push request, when the agent answers, then it says it can't do that from this chat."
 first=$(grep -n -m1 '^- US-1.AC' "$d/ac1.md" | cut -d: -f1)
 expect "US-1.AC1 agent answers" 1 "$d/ac1.md:$first: US-1.AC1 $fix" check-spec "$d/ac1.md"
@@ -47,7 +49,32 @@ spec "$d/ac3.md" \
   "- US-1.AC4: Given x, when b, then it quotes \`when the model replies\`, \`When the assistant responds\`, \`when the answer is shown\`, \`when the answer is read\`." \
   "- US-1.AC5: Given x, when b, then it quotes \`the agent's search\`, \`the agent’s search\` and \`Given any answer\`."
 perl -i -pe 's/^- d$/- when the agent answers, d/; s/^- y$/- when the agent answers, y/' "$d/ac3.md"
-expect "US-1.AC3 rule text, page, Decisions, Out of Scope and backticks print nothing" 0 "" check-spec "$d/ac3.md"
+first=$(grep -n -m1 '^- US-1.AC' "$d/ac3.md" | cut -d: -f1)
+expect "US-1.AC3 page, Decisions, Out of Scope and backticks print nothing; rule text read is wording" 1 "$d/ac3.md:$first: US-1.AC1 $wordfix" check-spec "$d/ac3.md"
+
+spec "$d/w1.md" "- US-1.AC1: Given the build instructions, when a builder reads the test step, then it says to import a helper."
+first=$(grep -n -m1 '^- US-1.AC' "$d/w1.md" | cut -d: -f1)
+expect "wording US-1.AC1 builder reads" 1 "$d/w1.md:$first: US-1.AC1 $wordfix" check-spec "$d/w1.md"
+
+spec "$d/w2.md" \
+  "- US-1.AC1: Given x, when READ, then y." \
+  "- US-1.AC2: Given x, When it is read, then y." \
+  "- US-1.AC3: Given x, when They Are Read, then y." \
+  "- US-1.AC4: Given x, when the Agent reads the rules, then y." \
+  "- US-1.AC5: Given x, when a reviewer reads it, then y." \
+  "- US-1.AC6: Given x, when the grader reads it, then y." \
+  "- US-1.AC7: Given x, when a helper reads it, then y." \
+  "- US-1.AC8: Given x, when the OWNER READS it, then y." \
+  "- US-1.AC9: Given x, when the model reads it, then y."
+want=
+first=$(grep -n -m1 '^- US-1.AC' "$d/w2.md" | cut -d: -f1)
+for n in 1 2 3 4 5 6 7 8 9; do want="$want$d/w2.md:$((first - 1 + n)): US-1.AC$n $wordfix"$'\n'; done
+expect "wording US-1.AC1 every When, any case" 1 "${want%$'\n'}" check-spec "$d/w2.md"
+
+spec "$d/w3.md" \
+  "- US-1.AC1: Given a config with a bad mode, when the script reads the file, then it exits 2." \
+  "- US-1.AC2: Given a page, when a customer reads it, then it shows the price."
+expect "wording US-1.AC1 a script or a customer reading prints nothing" 0 "" check-spec "$d/w3.md"
 
 [ $fail = 0 ] && echo "OK model-acs-test"
 exit $fail
