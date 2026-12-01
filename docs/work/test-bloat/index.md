@@ -13,7 +13,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P2 | spec and parts checks | P1 | done 0c044d2c |
 | P3 | rules and docs | P2 | done 9763ac95 |
 | P4 | /direct's index step gives the no-test lines parts | P3 | done bf21326e |
-| F01 | US-1.AC1 test: the When alone decides | none | todo |
+| F01 | US-1.AC1 test: the When alone decides | none | doing |
 | F02 | US-1.AC4 test: model rule before wording rule | F01 | todo |
 
 ## Open questions
