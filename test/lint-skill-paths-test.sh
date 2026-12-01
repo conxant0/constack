@@ -33,4 +33,9 @@ expect "US-1.AC2 missing file" "$r" 1 "skills/a/SKILL.md:3: ~/.claude/skills/old
 fixture '~/.claude/skills/<x>/scripts/tool' 0
 expect "US-1.AC2 placeholder skipped" "$r" 0 ""
 
+g=$d/g; mkdir -p "$g/skills/a"; printf 'clean\n' > "$g/skills/a/SKILL.md"
+git -C "$g" init -q; git -C "$g" add -A
+mkdir -p "$g/.claude/worktrees/x/docs"; printf 'run ~/.claude/skills/old/scripts/tool\n' > "$g/.claude/worktrees/x/docs/note.md"
+expect "US-1.AC1 untracked files skipped in a git repo" "$g" 0 ""
+
 [ $fail = 0 ] && echo "OK lint-skill-paths-test"; exit $fail
