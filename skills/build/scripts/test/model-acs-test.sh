@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# model-acs-test.sh: wf check-spec flags ACs judged by what the model says; decide.md escalates stand-in proofs.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 wf=$here/../wf
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 fail=0
 
-expect() { # expect <name> <exit> <output> <wf args...>
+expect() {
   local name=$1 want_rc=$2 want=$3 out rc; shift 3
   out=$("$wf" "$@" 2>&1); rc=$?
   if [ "$rc" != "$want_rc" ] || [ "$out" != "$want" ]; then
@@ -14,7 +13,7 @@ expect() { # expect <name> <exit> <output> <wf args...>
   fi
 }
 
-spec() { # spec <file> <AC lines...>: a clean spec whose first given AC sits on line 20
+spec() {
   local f=$1; shift
   { printf '# X\n\nStatus: approved\nBranch: b\nBase: origin/main\nDate: 2026-12-01\n\n## Problem\n\np\n\n## User stories\n\n### US-1 One\n\nAs the owner, I want x.\n\nmore\n\n'
     printf '%s\n' "$@"
