@@ -11,7 +11,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | review-waivers | none | done 9a0de034 |
 | F01 | check-review sentence names only what it checks | none | done 19c96a1f |
-| F02 | merge origin/main, taking its deletions | none | todo |
+| F02 | merge origin/main, taking its deletions | none | doing |
 | F03 | TODOS wf-header line states only what is true | F02 | todo |
 
 ## Open questions
