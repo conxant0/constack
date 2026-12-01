@@ -133,6 +133,7 @@ check_spec() {
       if (suf == "" && m != ac + 1) p(NR, id " out of order, want AC" ac + 1 " here")
       if (suf != "" && m != ac) p(NR, id " does not follow AC" m)
       if (suf == "") ac=m
+      if ($0 ~ /^- [^:]*: removed [(].+[)][.]? *$/) next
       if (tolower($0) !~ /given/ || tolower($0) !~ /when/ || tolower($0) !~ /then/) p(NR, id " is not Given / when / then")
       t=$0
       while (match(t, /`[^`]*`/)) t=substr(t, 1, RSTART - 1) " " substr(t, RSTART + RLENGTH)
