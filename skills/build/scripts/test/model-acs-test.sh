@@ -95,5 +95,22 @@ expect "removal US-1.AC2 every phrase, any case" 1 "${want%$'\n'}" check-spec "$
 spec "$d/r3.md" "- US-1.AC1: Given a link whose target no longer exists, when the installer runs, then the link is deleted and it prints pruned."
 expect "removal US-1.AC2 the phrase in the Given prints nothing" 0 "" check-spec "$d/r3.md"
 
+cwt() { # cwt <spec> <line>...: put a "## Changes without a test" section holding the lines before ## Decisions
+  local f=$1; shift
+  printf '%s\n' "$@" > "$d/cwt.lines"
+  awk -v lf="$d/cwt.lines" '/^## Decisions/ { print "## Changes without a test"; print ""; while ((getline l < lf) > 0) print l; print "" } { print }' "$f" > "$f.t" && mv "$f.t" "$f"
+}
+cwtfix='this line under "## Changes without a test" does not start "- removal: " or "- wording: ". Fix: start it with one of them, followed by what changes, or write it as an AC if a user or caller would notice it break.'
+ok_ac="- US-1.AC1: Given a, when b, then c."
+for bad in '- cleanup: tidy the folder' '- removal:' '- Removal: x'; do
+  spec "$d/c1.md" "$ok_ac"; cwt "$d/c1.md" '- removal: the quick skill' '' '- wording: the test step says to import a helper' "$bad"
+  ln=$(grep -n -m1 -xF -- "$bad" "$d/c1.md" | cut -d: -f1)
+  expect "changes US-1.AC3 [$bad]" 1 "$d/c1.md:$ln: $cwtfix" check-spec "$d/c1.md"
+done
+spec "$d/c2.md" "$ok_ac"; cwt "$d/c2.md" '- removal: the quick skill' '- wording: the test step says to import a helper'
+expect "changes US-1.AC3 two good lines print nothing" 0 "" check-spec "$d/c2.md"
+spec "$d/c3.md" "$ok_ac"; cwt "$d/c3.md"
+expect "changes US-1.AC3 empty section prints nothing" 0 "" check-spec "$d/c3.md"
+
 [ $fail = 0 ] && echo "OK model-acs-test"
 exit $fail
