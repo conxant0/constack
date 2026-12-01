@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# review-lanes <index.md> <base-ref>
 set -u
 
 index=${1:-}; base=${2:-}
