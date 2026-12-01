@@ -173,4 +173,15 @@ for N in "- empty input prints nothing. Common: no (measured: 0 of 12 callers). 
   grep -qF "$F:$(lno "$N"): note says \"carried from\" but names no <file>:<line> or no commit sha that exists. $fix3" <<<"$out" || bad "US-1.AC3 [$N] line: $out"
 done
 
+Cc="- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither. Carried from $S"
+review_beh "$E" 'none' '### Notes' "$Cc"
+out=$("$wf" check-review "$F")
+grep -qF "$F:$(lno "$Cc"): note carried from $S cites a.sh, which changed between $S and the reviewed commit ${E:0:9}. Fix: re-run the note's probe and paste its output, or drop the note. After a re-run, drop \"Carried from $S\" from the line." <<<"$out" || bad "US-1.AC1 [Carried from] line: $out"
+
+SU=$(tr a-f A-F <<<"$S")
+Cu="- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither (carried from $SU)"
+review_beh "$E" 'none' '### Notes' "$Cu"
+out=$("$wf" check-review "$F")
+grep -qF "$F:$(lno "$Cu"): note carried from $S cites a.sh, which changed between $S and the reviewed commit ${E:0:9}. Fix: re-run the note's probe and paste its output, or drop the note. After a re-run, drop \"carried from $SU\" from the line." <<<"$out" || bad "US-1.AC2 [uppercase sha] line: $out"
+
 [ $fail = 0 ] && echo "OK check-review-warnings-test"; exit $fail
