@@ -23,7 +23,8 @@ spec() {
 fix="is judged by what the model says, which no test can run. Fix: split it into an AC on the agent's rules (Given the agent's rules, when read, then they say <the rule>) and an AC on the eval (Given the eval questions, when read, then one asks <this AC's example> and its grading fails an answer that <breaks the rule>); if the Then is only about what the code shows, name the code in the When (when the page shows the reply)."
 
 spec "$d/ac1.md" "- US-1.AC1: Given a CRM push request, when the agent answers, then it says it can't do that from this chat."
-expect "US-1.AC1 agent answers" 1 "$d/ac1.md:20: US-1.AC1 $fix" check-spec "$d/ac1.md"
+first=$(grep -n -m1 '^- US-1.AC' "$d/ac1.md" | cut -d: -f1)
+expect "US-1.AC1 agent answers" 1 "$d/ac1.md:$first: US-1.AC1 $fix" check-spec "$d/ac1.md"
 
 spec "$d/ac2.md" \
   "- US-1.AC1: Given x, When The Model Replies, then y." \
@@ -35,7 +36,8 @@ spec "$d/ac2.md" \
   "- US-1.AC7: GIVEN ANY ANSWER, when asked, then y." \
   "- US-1.AC8: Given any answer, when the model replies, then y."
 want=
-for n in 1 2 3 4 5 6 7 8; do want="$want$d/ac2.md:$((19 + n)): US-1.AC$n $fix"$'\n'; done
+first=$(grep -n -m1 '^- US-1.AC' "$d/ac2.md" | cut -d: -f1)
+for n in 1 2 3 4 5 6 7 8; do want="$want$d/ac2.md:$((first - 1 + n)): US-1.AC$n $fix"$'\n'; done
 expect "US-1.AC2 every phrase, any case, one line per AC" 1 "${want%$'\n'}" check-spec "$d/ac2.md"
 
 spec "$d/ac3.md" \
