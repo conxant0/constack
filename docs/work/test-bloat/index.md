@@ -28,4 +28,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - P3: none (wording); files: skills/, CLAUDE.md, DECISIONS.md, README.md
 
 ## Rulings
+- 2026-12-01, Q1 (fable): parts for the no-test lines; reproduced: P1 removal / P2 ACs / P3 wording passes wf parts and frontier prints P1, and the frozen check only looks after each red commit; decided: three chained parts, removals first; why: the spec's Decisions deliver these lines as none parts, and removals after the reds would trip the frozen check
 
