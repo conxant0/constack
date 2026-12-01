@@ -8,8 +8,10 @@
 #   wf check-spec <spec.md>   /spec rules: Status draft|approved, Branch, Base, Date; stories US-1, US-2...
 #                            in order; their ACs US-n.AC1, AC2... in order (a letter suffix like AC7b
 #                            may follow AC7); each AC has Given, when, then; no OPEN: once approved;
-#                            Out of Scope and Manual check have content; no file paths (dir/file.ext).
-#                            One file:line: problem per line, exit 1 on any.
+#                            Out of Scope and Manual check have content; no file paths (dir/file.ext); an AC judged
+#                            by the model, one whose When is only a reading, or one whose Then only says a thing
+#                            stays removed gets one line each; lines under "## Changes without a test" start
+#                            "- removal: " or "- wording: ". One file:line: problem per line, exit 1 on any.
 #   wf questions <index.md>  /direct's "## Open questions" section exists and says "none" or lists "- Qn: ..." lines,
 #                            each with "Answer: <answer>" on its line. One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf parts <index.md>      /direct's "## Parts": one "- Pn: <AC ids>; files: <paths>" line per table row, every
@@ -114,7 +116,7 @@ frontier() {
 check_spec() {
   [ -r "$1" ] || { echo "$1: cannot read"; exit 2; }
   local out
-  out=$(awk -v f="$1" -v q="'" -v model="is judged by what the model says, which no test can run. Fix: split it into an AC on the agent's rules (Given the agent's rules, when read, then they say <the rule>) and an AC on the eval (Given the eval questions, when read, then one asks <this AC's example> and its grading fails an answer that <breaks the rule>); if the Then is only about what the code shows, name the code in the When (when the page shows the reply)." -v wording="only says what a text says, which a test can only pin. Fix: move it under \"## Changes without a test\" as \"- wording: <what the text now says>\"; if code builds the text, name the code in the When (when the tool replies)." -v removal="only says a removed thing stays removed. Fix: move it under \"## Changes without a test\" as \"- removal: <what goes>\"; if the code removes it while running, say what the code does in the Then (then the installer deletes the link)." '
+  out=$(awk -v f="$1" -v q="'" -v model="is judged by what the model says, which no test can run. Fix: put the rule under \"## Changes without a test\" as \"- wording: <the rule the agent's text carries>\", and write the AC on the eval (Given an answer that <breaks the rule>, when the eval grades it, then it fails); if the Then is only about what the code shows, name the code in the When (when the page shows the reply)." -v wording="only says what a text says, which a test can only pin. Fix: move it under \"## Changes without a test\" as \"- wording: <what the text now says>\"; if code builds the text, name the code in the When (when the tool replies)." -v removal="only says a removed thing stays removed. Fix: move it under \"## Changes without a test\" as \"- removal: <what goes>\"; if the code removes it while running, say what the code does in the Then (then the installer deletes the link)." '
     function p(n, msg) { printf "%s:%d: %s\n", f, n, msg }
     /^Status: (draft|approved) *$/ { status=$2 }
     /^(Branch|Base|Date): *[^ <]/ { k=$0; sub(/:.*/, "", k); has[k]=1 }
