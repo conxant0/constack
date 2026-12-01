@@ -22,7 +22,7 @@ none
 
 - P1: none (wording); files: skills/final-review/references/behaviour.md, skills/build/scripts/test/behaviour-pass-test.sh
 - F01: none (wording); files: skills/final-review/references/behaviour.md, skills/build/scripts/test/behaviour-pass-test.sh; fixes: review.md ## Behaviour, line 1 (behaviour.md:25 check-review sentence)
-- F02: none (removal); files: skills/build/scripts/mutate-copy, skills/build/scripts/test/mutate-copy-test.sh, skills/build/scripts/test/behaviour-pass-test.sh, skills/build/scripts/wf, skills/build/scripts/review-lanes; fixes: review.md ## OPEN 1 and 2, ## Structure line 1 (merge origin/main with a merge commit; delete mutate-copy, mutate-copy-test.sh and behaviour-pass-test.sh; resolve wf to main's version exactly; review-lanes ends identical to main)
+- F02: none (removal); files: skills/build/scripts/mutate-copy, skills/build/scripts/test/mutate-copy-test.sh, skills/build/scripts/test/behaviour-pass-test.sh, skills/build/scripts/wf, skills/build/scripts/review-lanes; fixes: review.md ## OPEN 1 and 2, ## Structure line 1 (one merge commit `chore(removal): merge origin/main, taking its deletions`, made with git merge --no-ff origin/main; delete mutate-copy, mutate-copy-test.sh and behaviour-pass-test.sh; resolve wf to main's version exactly; review-lanes ends identical to main)
 - F03: none (wording); files: TODOS.md; fixes: review.md ## OPEN 2 (replace the "wf header: it drifts from the code" line with: "wf header: `wf entry` is not listed (wf dispatch has it). Shrink the header to one usage line per subcommand and decide whether a check should fail when a dispatch subcommand has no header line (review-waivers final review, 2026-12-02).")
 
 ## Rulings
@@ -35,4 +35,5 @@ none
 - 2026-12-02, final-review (fable): Structure, behaviour-pass-test.sh:103-113 is a test of a skill's wording; reproduced: the block greps behaviour.md phrases; decided: no separate fix line, F02 deletes the whole file; why: the smaller change (pref 2)
 - 2026-12-02, F02 (final-review): skills/build/scripts/test/behaviour-pass-test.sh may change: deleted whole, as test-bloat's removal line names it (owner chose, 2026-12-02)
 - 2026-12-02, F02 (final-review): skills/build/scripts/test/mutate-copy-test.sh may change: deleted whole, as main's 6b1798c deleted it
+- 2026-12-02, F02 (final-review): spec gains a removal line naming behaviour-pass-test, mutate-copy and mutate-copy-test, so /direct deletes them under its removal-line rule; F02 is one merge commit titled chore(removal)
 
