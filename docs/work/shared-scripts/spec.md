@@ -15,7 +15,7 @@ PR #25 deleted the build skill's SKILL.md but kept `wf`, afk-loop, the decision 
 
 As the owner, I want every installed path a skill, reference, hook or doc names to exist after a sync that installs only folders with a SKILL.md, so that `wf`, afk-loop and the decision prompt keep working.
 
-- US-1.AC1: Given the repo after this change, when the installed-path check runs on it, then it prints nothing and exits 0; and `wf base`, run through the direct skill's installed path in a home where only folders holding a SKILL.md are linked in, prints the base branch.
+- US-1.AC1: Given the repo after this change, merged with origin/main as of 2026-12-02 (which adds `skills/build/scripts/dup-test-helpers`, `skills/build/scripts/test/dup-test-helpers-test.sh` and `skills/build/scripts/test/model-acs-test.sh`, and whose `skills/final-review/SKILL.md` names 15 `${CLAUDE_SKILL_DIR}/../build/...` paths), when the installed-path check runs on it, then it prints nothing and exits 0; and `wf base`, run through the direct skill's installed path in a home where only folders holding a SKILL.md are linked in, prints the base branch.
 - US-1.AC2: Given a skills folder where one skill names `~/.claude/skills/old/scripts/tool` on line 3 and a folder `old` holds `scripts/tool` but no SKILL.md, when the check runs, then it exits 1 and prints `<file>:3: ~/.claude/skills/old/scripts/tool: old has no SKILL.md, so skillshare will not install it. Fix: move the file into a skill folder that has a SKILL.md (shared scripts go in direct/) and point this line there.`; the same holds for `${CLAUDE_SKILL_DIR}/../old/scripts/tool`; and given `old` has a SKILL.md but no `scripts/tool`, it exits 1 and prints `<file>:3: ~/.claude/skills/old/scripts/tool: no such file in the repo. Fix: point this line at a file that exists, or add the file.`
 
 ## Decisions
@@ -30,6 +30,7 @@ As the owner, I want every installed path a skill, reference, hook or doc names 
 - Changing skillshare's config or how it picks folders.
 - Removing the hand-made `~/.claude/skills/build` link (the owner does that after merge).
 - Renaming `wf` commands or changing what any moved script does.
+- The installed-path check reading repo-relative paths (`skills/<x>/...`); the one such stale path from main (`model-acs-test.sh:54`) is fixed by hand.
 
 ## Manual check
 
