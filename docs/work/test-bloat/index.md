@@ -36,4 +36,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-01, P2 (direct): skills/build/scripts/test/fix-lines-wf-test.sh may change: rmclash P3 and kinds F06 bare none to a valid kind, docs expected message to the US-2.AC1 text
 - 2026-12-01, P2 (direct): skills/build/scripts/test/model-acs-test.sh may change: the model rule's Fix text (US-1.AC4) and the ac3 AC1 'when read' prints-nothing example (US-1.AC1), as the spec's Decisions allow
 - 2026-12-01, Q5 (fable): Copy check step; reproduced: the repo tracks no Python file; decided: Step 5 does not run; why: its condition is false and P1 removes the step
-
+- 2026-12-01, P1 Q6 (fable): check-mutation's wording-only refusal and its two cases; reproduced: switching the rule off lets a wording-only no grade stand, which asks for a wording test; decided: keep the rule and both cases, Fix becomes 'write no test for wording; grade the row yes.', spec removal line 2 drops check-mutation-test and Kept on purpose names the rule; why: existing behaviour stays and a printed Fix keeps its test
+- 2026-12-01, P1 (direct): skills/build/scripts/test/check-mutation-test.sh may change: the two AC4 expected Fix texts to the new check-mutation Fix
+- 2026-12-01, P1 Q7 (fable): wording cases in warn-log-test, warn-log-git-test, check-review-warnings-test are sample log lines; reproduced: wf warn-log and check-review treat the check name as opaque; decided: swap the samples to guard-patch lines, every assertion kept; why: these test what scripts save and print, which the spec keeps
+- 2026-12-01, P1 (direct): skills/build/scripts/test/warn-log-test.sh, warn-log-git-test.sh and check-review-warnings-test.sh may change: sample check name wording to guard-patch
