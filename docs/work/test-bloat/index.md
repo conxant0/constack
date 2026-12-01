@@ -35,4 +35,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-01, P2 (direct): skills/build/scripts/test/parts-test.sh may change: rows fixture P3 bare none to none (refactor)
 - 2026-12-01, P2 (direct): skills/build/scripts/test/fix-lines-wf-test.sh may change: rmclash P3 and kinds F06 bare none to a valid kind, docs expected message to the US-2.AC1 text
 - 2026-12-01, P2 (direct): skills/build/scripts/test/model-acs-test.sh may change: the model rule's Fix text (US-1.AC4) and the ac3 AC1 'when read' prints-nothing example (US-1.AC1), as the spec's Decisions allow
+- 2026-12-01, Q5 (fable): Copy check step; reproduced: the repo tracks no Python file; decided: Step 5 does not run; why: its condition is false and P1 removes the step
 
