@@ -27,6 +27,13 @@ echo "$out" | grep -q '^SKIPPED  copy.py:BUILT' || fail "built constant not SKIP
 echo "$out" | grep -q '^2 sentences: 1 killed, 1 survived, 1 constants skipped$' || fail "counts: $out"
 [ "$(shasum copy.py)" = "$before" ] || fail "copy.py not restored"
 
+cat > both.py <<'EOF3'
+import copy, sys
+sys.exit(0 if "1 token" in copy.PRICE and "rounded" in copy.PRICE else 1)
+EOF3
+out=$("$PY" "$TOOL" copy.py -- "$PY" both.py); rc=$?
+[ $rc -eq 0 ] && echo "$out" | grep -q '^2 sentences: 2 killed, 0 survived' || fail "every sentence caught should exit 0, got $rc: $out"
+
 sed -i.bak 's/Totals are rounded\./Totals are rounded. Ask before a paid step./' copy.py && rm copy.py.bak
 git commit -qam "add a sentence"
 out=$("$PY" "$TOOL" --base HEAD~1 copy.py -- "$PY" check.py); rc=$?
