@@ -20,7 +20,7 @@ spec() {
     printf '\n## Decisions\n\n- d\n\n## Out of Scope\n\n- y\n\n## Manual check\n\n1. z\n'; } > "$f"
 }
 
-fix="is judged by what the model says, which no test can run. Fix: split it into an AC on the agent's rules (Given the agent's rules, when read, then they say <the rule>) and an AC on the eval (Given the eval questions, when read, then one asks <this AC's example> and its grading fails an answer that <breaks the rule>); if the Then is only about what the code shows, name the code in the When (when the page shows the reply)."
+fix='is judged by what the model says, which no test can run. Fix: put the rule under "## Changes without a test" as "- wording: <the rule the agent'"'"'s text carries>", and write the AC on the eval (Given an answer that <breaks the rule>, when the eval grades it, then it fails); if the Then is only about what the code shows, name the code in the When (when the page shows the reply).'
 
 wordfix='only says what a text says, which a test can only pin. Fix: move it under "## Changes without a test" as "- wording: <what the text now says>"; if code builds the text, name the code in the When (when the tool replies).'
 
@@ -111,6 +111,15 @@ spec "$d/c2.md" "$ok_ac"; cwt "$d/c2.md" '- removal: the quick skill' '- wording
 expect "changes US-1.AC3 two good lines print nothing" 0 "" check-spec "$d/c2.md"
 spec "$d/c3.md" "$ok_ac"; cwt "$d/c3.md"
 expect "changes US-1.AC3 empty section prints nothing" 0 "" check-spec "$d/c3.md"
+
+spec "$d/o1.md" \
+  "- US-1.AC1: Given x, when the agent answers, then the old rule stays deleted." \
+  "- US-1.AC2: Given the rules, when the agent reads them, then the old line stays deleted." \
+  "- US-1.AC3: Given x, when b, then the flag stays removed."
+first=$(grep -n -m1 '^- US-1.AC' "$d/o1.md" | cut -d: -f1)
+expect "US-1.AC4 one line per AC: model, then wording, then removal" 1 "$d/o1.md:$first: US-1.AC1 $fix
+$d/o1.md:$((first + 1)): US-1.AC2 $wordfix
+$d/o1.md:$((first + 2)): US-1.AC3 $removefix" check-spec "$d/o1.md"
 
 [ $fail = 0 ] && echo "OK model-acs-test"
 exit $fail
