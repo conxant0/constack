@@ -27,7 +27,7 @@ LANE clean: PASS start=1796146208 end=1796146248 unset=<vendor token>,PUBLIC_BAS
 none
 
 - `wf scope`: no lines. `skills/build` is gone at HEAD. Moved files differ from main only in `build` -> `direct` path text (`decide.md`, `wf` usage line and two Fix strings, `lint-helper-git-test.sh`, `modes-test.sh` case per ruling). No skillshare config changed; no `wf` command renamed.
-- The Out of Scope line about `model-acs-test.sh:54` and `TODOS.md:7` describe a path main's own 6b1798c already removed: the file at HEAD matches main byte for byte and names no `skills/` path. Stale wording, nothing built against the spec.
+- The Out of Scope line about `model-acs-test.sh:54` and `TODOS.md:7` describe a path main's own 6b1798c already removed: the file at HEAD matches main byte for byte and names no `skills/` path. Stale wording, nothing built against the spec. Decided (fable): drop the `:54` clause from the spec's Out of Scope line and the example from `TODOS.md:7`; earlier index rulings stay as history; no code change.
 
 ## Structure
 

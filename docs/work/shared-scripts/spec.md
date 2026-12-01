@@ -30,7 +30,7 @@ As the owner, I want every installed path a skill, reference, hook or doc names 
 - Changing skillshare's config or how it picks folders.
 - Removing the hand-made `~/.claude/skills/build` link (the owner does that after merge).
 - Renaming `wf` commands or changing what any moved script does.
-- The installed-path check reading repo-relative paths (`skills/<x>/...`); the one such stale path from main (`model-acs-test.sh:54`) is fixed by hand.
+- The installed-path check reading repo-relative paths (`skills/<x>/...`).
 
 ## Manual check
 
