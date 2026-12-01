@@ -53,6 +53,9 @@ out=$("$PY" "$TOOL" copy.py -- "$PY" exact.py "$sum"); rc=$?
 [ $rc -eq 2 ] && echo "$out" | grep -q 'becomes a tab' || fail "snapshot in the command should exit 2, got $rc: $out"
 [ -z "$(git status --porcelain copy.py)" ] || fail "copy.py not restored after the probe"
 
+out=$("$PY" "$TOOL" copy.py "$PY" check.py); rc=$?
+[ $rc -eq 2 ] && echo "$out" | grep -q '^usage: mutate-copy' || fail "no -- should exit 2 with the usage line, got $rc: $out"
+
 echo "X = 'a.'" >> copy.py
 out=$("$PY" "$TOOL" copy.py -- "$PY" check.py); rc=$?
 [ $rc -eq 2 ] || fail "dirty file should exit 2, got $rc: $out"
