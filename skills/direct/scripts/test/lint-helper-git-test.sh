@@ -4,7 +4,7 @@ root=$(cd "$(dirname "$0")/../../../.." && pwd)
 fail=0
 bad() { echo "FAIL $1"; echo "Fix: $2"; fail=1; }
 
-lint="$root/skills/build/scripts/lint-helper-git"
+lint="$root/skills/direct/scripts/lint-helper-git"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 cat >"$tmp/prompt.md" <<'EOF'
 Build the message with `{ printf 'x\n'; cat d.diff; } > msg` first.
@@ -44,8 +44,8 @@ grep -nF -- '\b' "$lint" && bad "portability: lint-helper-git uses \\b, which BS
 out=$(bash "$lint" 2>&1); rc=$?
 [ $rc = 0 ] && [ -z "$out" ] || bad "AC3 repo: exit $rc: $out" "rewrite each flagged helper-prompt command as separate plain calls."
 
-fx=$tmp/root; mkdir -p "$fx/skills/build/scripts" "$fx/skills/direct/references"
-cp "$lint" "$fx/skills/build/scripts/lint-helper-git"
+fx=$tmp/root; mkdir -p "$fx/skills/direct/scripts" "$fx/skills/direct/references"
+cp "$lint" "$fx/skills/direct/scripts/lint-helper-git"
 printf 'Run `git -C wt log -1` here.\n' >"$fx/skills/direct/references/helper.md"
 cat >"$fx/skills/direct/SKILL.md" <<'EOF'
 # /direct
@@ -62,7 +62,7 @@ cat >"$fx/skills/direct/SKILL.md" <<'EOF'
    - After guard: `git -C wt show` now.
 5. **Copy check.** Run `git -C wt log` too.
 EOF
-out=$(bash "$fx/skills/build/scripts/lint-helper-git" 2>&1); rc=$?
+out=$(bash "$fx/skills/direct/scripts/lint-helper-git" 2>&1); rc=$?
 [ $rc = 1 ] || bad "AC7 scope: exit $rc, want 1: $out" "exit 1 when the helper prompt or the guard step holds a refused form."
 grep -qF -- "skills/direct/references/helper.md:1: git -C" <<<"$out" || bad "AC7 scope: helper prompt line not flagged: $out" "scan skills/direct/references/helper.md."
 grep -qF -- "skills/direct/SKILL.md:11: git -C in \`git -C wt diff\`" <<<"$out" || bad "AC7 scope: guard step not flagged: $out" "scan the \`- **Guard**\` step of skills/direct/SKILL.md."

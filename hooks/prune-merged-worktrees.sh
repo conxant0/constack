@@ -7,7 +7,7 @@
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 git remote get-url origin 2>/dev/null | grep -q github.com || exit 0
 
-base=$(~/.claude/skills/build/scripts/wf base 2>/dev/null) || exit 0
+base=$(~/.claude/skills/direct/scripts/wf base 2>/dev/null) || exit 0
 merged=$(gh pr list --base "${base#origin/}" --state merged --limit 300 \
   --json headRefName --jq '.[].headRefName' 2>/dev/null) || exit 0
 [ -n "$merged" ] || exit 0
