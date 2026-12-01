@@ -1,0 +1,31 @@
+# Stop writing tests for removals and wording: build index
+
+Spec: docs/work/test-bloat/spec.md
+Branch: feature/test-bloat
+Base: origin/main
+Test command: test/run-all.sh ~/.local/share/constack/venv/bin/python3
+
+Status values: todo | doing | done <merge sha> | blocked: <reason>
+
+| Part | Title | Blocked by | Status |
+|---|---|---|---|
+| P1 | remove the wording check and banned tests | none | todo |
+| P2 | spec and parts checks | P1 | todo |
+| P3 | rules and docs | P2 | todo |
+
+## Open questions
+
+- Q1: The spec's "Changes without a test" lines are delivered by `none (removal)` / `none (wording)` parts (spec Decisions), but /direct solo writes one row holding every AC. What parts does the index hold, in what order? Answer: three chained parts: P1 none (removal), one `chore(removal):` commit for all removal lines; P2 the six ACs, blocked by P1; P3 none (wording), one `docs(wording):` commit, blocked by P2; still solo, built line by line (fable)
+- Q2: US-1.AC2 never names the phrase that flags its first example (`then the quick skill no longer exists and no instruction refers to it`). Which phrases after `then` trigger the removal line? Answer: the text after `then` holds `no longer exist`, `stays deleted`, `stays removed`, `stays gone` or `a test fails if`; US-1.AC2 reworded to name them (fable)
+- Q3: Where do the When and the Then text start and end for US-1.AC1 and US-1.AC2 when a line has no `, then`, or more than one `when` / `then`? Answer: When is the text after the first whole word `when` up to the first `, then` after it (else up to the first whole word `then`), trimmed of spaces, commas and a final full stop; Then is everything after that `then`; a line with no when or then after it is not read by either rule; both read the backtick-stripped, lowercased text (fable)
+- Q4: US-2.AC1 flags a bare `none`; existing fixtures pin bare `none` as printing nothing (parts-test rows P3, fix-lines-wf-test kinds F06 and rmclash P3) and the old fix-line message (fix-lines-wf-test docs). What changes in those tests, and what does a bare `none` print as what it wrote? Answer: bare `none` prints `<id> says none, but ...`; the rule reads a line holding no AC id that starts with `none`; parts-test rows P3 and fix-lines-wf-test rmclash P3 become `none (refactor)`, kinds F06 becomes `none (wording)` still printing nothing, the docs test expects the new message, all in the US-2.AC1 red commit; the new test carries its own bare `none` case (fable)
+- Q5: /direct Step 5 (Copy check) runs mutate-copy, which the spec removes and which reads only Python files; this branch changes no Python. Does this session run it? Answer: no; the repo has no Python and P1 removes the step (fable)
+
+## Parts
+
+- P1: none (removal); files: skills/, test/, install.sh, README.md, TODOS.md
+- P2: US-1.AC1, US-1.AC2, US-1.AC3, US-1.AC4, US-2.AC1, US-2.AC2; files: skills/build/scripts/wf, skills/build/scripts/test/, skills/build/scripts/check-red-green.sh
+- P3: none (wording); files: skills/, CLAUDE.md, DECISIONS.md, README.md
+
+## Rulings
+
