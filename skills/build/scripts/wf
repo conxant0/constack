@@ -17,7 +17,7 @@
 #   wf parts <index.md>      /direct's "## Parts": one "- Pn: <AC ids>; files: <paths>" line per table row, every
 #                            AC in <index dir>/spec.md in a part, and at most one not-done part per AC (a fix line
 #                            F<nn> may re-list an AC a done part holds). A trailing "; fixes: <note>" is neither files nor ACs;
-#                            an F line's "none (<kind>)" needs kind removal, test isolation or refactor.
+#                            a line with no AC ids says "none (<kind>)", kind removal, wording, test isolation or refactor.
 #                            One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf gate <spec|index.md> [--final|--direct|--task]
 #                            Current branch is the file's Branch: and the tree is clean.
@@ -427,8 +427,9 @@ parts() {
       t=$0; sub(/; *fixes:.*/, "", t); sub(/^.*; *files: */, "", t); gsub(/`/, "", t); m=split(t, w, / *, */)
       for (j=1; j<=m; j++) if (w[j] != "") { k=++nf; fid[k]=id; fpath[k]=w[j]; fln[k]=FNR }
       t=$0; sub(/^- [^:]*:/, "", t); sub(/; *files:.*/, "", t)
-      if (id ~ /^F/ && match(t, /^ *none *\(/)) { kd=substr(t, RLENGTH + 1); sub(/\).*/, "", kd)
-        if (kd != "removal" && kd != "test isolation" && kd != "refactor") { printf "%s:%d: %s says none (%s), but a fix line with no AC ids needs one of the kinds removal, test isolation or refactor. Fix: write none (removal), none (test isolation) or none (refactor), or list the AC ids it re-delivers.\n", f, FNR, id, kd; bad=1 } }
+      if (t !~ AC && t ~ /^ *none/) { wr=t; gsub(/^ +| +$/, "", wr); kd=""
+        if (match(wr, /^none *\(/)) { kd=substr(wr, RLENGTH + 1); sub(/\).*/, "", kd) }
+        if (kd != "removal" && kd != "wording" && kd != "test isolation" && kd != "refactor") { printf "%s:%d: %s says %s, but a line with no AC ids needs one of the kinds removal, wording, test isolation or refactor. Fix: write none (removal), none (wording), none (test isolation) or none (refactor), or list the AC ids it delivers.\n", f, FNR, id, wr; bad=1 } }
       while (match(t, AC)) { a=substr(t, RSTART, RLENGTH); t=substr(t, RSTART + RLENGTH)
         in_[a]=id; n[id]++
         if (isdone[id]) continue
