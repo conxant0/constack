@@ -34,4 +34,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-01, Q4 (fable): bare none fixtures; reproduced: four expectations in parts-test and fix-lines-wf-test fail under the new rule; decided: change the bare none fixtures to valid kinds and the docs message, in the US-2.AC1 red commit; why: US-2.AC1 changes that contract, no assertion is dropped
 - 2026-12-01, P2 (direct): skills/build/scripts/test/parts-test.sh may change: rows fixture P3 bare none to none (refactor)
 - 2026-12-01, P2 (direct): skills/build/scripts/test/fix-lines-wf-test.sh may change: rmclash P3 and kinds F06 bare none to a valid kind, docs expected message to the US-2.AC1 text
+- 2026-12-01, P2 (direct): skills/build/scripts/test/model-acs-test.sh may change: the model rule's Fix text (US-1.AC4) and the ac3 AC1 'when read' prints-nothing example (US-1.AC1), as the spec's Decisions allow
 
