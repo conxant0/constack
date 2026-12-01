@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# review-lanes <index.md> <base-ref> [--only wording] [--wording-tests "<shell command>"]
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/test-re.sh"
