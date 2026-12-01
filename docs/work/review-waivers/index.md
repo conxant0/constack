@@ -1,0 +1,23 @@
+# The behaviour sort stops waiving bugs on empty evidence: build index
+
+Spec: docs/work/review-waivers/spec.md
+Branch: feature/review-waivers
+Base: origin/main
+Test command: `test/run-all.sh ${PYTEST_PYTHON:-python3}`
+
+Status values: todo | doing | done <merge sha> | blocked: <reason>
+
+| Part | Title | Blocked by | Status |
+|---|---|---|---|
+| P1 | review-waivers | none | todo |
+
+## Open questions
+
+none
+
+## Parts
+
+- P1: US-1.AC1, US-1.AC2; files: skills/final-review/references/behaviour.md, skills/build/scripts/test/behaviour-pass-test.sh
+
+## Rulings
+
