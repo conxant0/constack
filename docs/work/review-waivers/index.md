@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | review-waivers | none | done 9a0de034 |
-| F01 | check-review sentence names only what it checks | none | doing |
+| F01 | check-review sentence names only what it checks | none | done 19c96a1f |
 
 ## Open questions
 
