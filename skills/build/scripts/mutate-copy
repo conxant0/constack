@@ -52,7 +52,6 @@ def constants(source):
 
 
 def replaced(raw, node, new_value):
-    """ast columns are utf-8 byte offsets."""
     starts = [0]
     for line in raw.splitlines(keepends=True):
         starts.append(starts[-1] + len(line))
