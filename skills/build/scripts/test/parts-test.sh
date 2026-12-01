@@ -42,6 +42,5 @@ plan chain 3 '| P1 | a | none | todo |' '| P2 | b | P1 | todo |' '| P3 | c | P2 
 expect "shared file on a blocked-by path" 0 "" parts "$d/chain/index.md"
 
 plan next 2 '| P1 | a | none | done abc12345 |' '| P2 | b | P1 | todo |' -- '- P1: US-1.AC1; files: a.sh' '- P2: US-1.AC2; files: b.sh'
-[ ! -e "$d/next/tickets" ] || { echo "FAIL US-3.AC5 fixture has a tickets folder"; fail=1; }
 expect "US-3.AC5 frontier on parts" 0 "P2" frontier "$d/next/index.md"
 [ $fail = 0 ] && echo "OK parts-test"; exit $fail

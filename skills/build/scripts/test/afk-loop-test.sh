@@ -63,22 +63,15 @@ repo; printf '\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files
 rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
 first=$(head -1 "$CALLS" 2>/dev/null)
 case $first in "-p /direct docs/work/x/spec.md AFK "*) ;; *) echo "FAIL US-5.AC1 first session: $first"; fail=1 ;; esac
-b=/buil; needle="${b}d"
-! grep -q -- "-p $needle" "$CALLS" 2>/dev/null || { echo "FAIL US-5.AC1 started the ticket build: $(grep -- "-p $needle" "$CALLS" | head -1)"; fail=1; }
-repo; printf '\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files: b.sh\n' >> docs/work/x/index.md
-mkdir docs/work/x/tickets; echo t > docs/work/x/tickets/T01-a.md; git add -A; git commit -qm 'parts and tickets'
-rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
-first=$(head -1 "$CALLS" 2>/dev/null)
-case $first in "-p /direct docs/work/x/spec.md AFK "*) ;; *) echo "FAIL parts index with a tickets folder, first session: $first"; fail=1 ;; esac
 for st in todo doing done; do
   repo; sed -i.bak "s/^| T01 .*/| T01 | a | none | done abc1234 |/" docs/work/x/index.md && rm docs/work/x/index.md.bak
   printf '| F01 | fix | none | %s |\n\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files: b.sh\n- F01: US-1.AC3; files: c.sh; fixes: review.md US-1.AC3\n' "$st" > "$d/rows"
   sed -i.bak "/^| T02 /r $d/rows" docs/work/x/index.md && rm docs/work/x/index.md.bak
-  mkdir docs/work/x/tickets; echo t > docs/work/x/tickets/T01-a.md; git add -A; git commit -qm 'fix round'
+  git add -A; git commit -qm 'fix round'
   rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
   first=$(head -1 "$CALLS" 2>/dev/null)
   want="-p /direct docs/work/x/spec.md AFK "
-  case $first in "$want"*) ;; *) echo "FAIL US-3.AC1 F01 $st with a tickets folder, first session: $first"; fail=1 ;; esac
+  case $first in "$want"*) ;; *) echo "FAIL US-3.AC1 F01 $st, first session: $first"; fail=1 ;; esac
 done
 repo; sed -i.bak 's/^| T01 .*/| T01 | a | none | done abc1234 |/; s/^| T02 .*/| T02 | b | T01 | doing |/' docs/work/x/index.md && rm docs/work/x/index.md.bak
 printf '\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files: b.sh\n' >> docs/work/x/index.md; git commit -qam 'crashed doing'

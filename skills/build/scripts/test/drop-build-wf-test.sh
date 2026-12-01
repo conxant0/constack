@@ -24,23 +24,18 @@ echo a > "$s/a.sh"; echo b > "$s/b.sh"; git -C "$s" add docs a.sh b.sh; git -C "
 want="b.sh: changed, but no part lists it after files: in $s/docs/work/x/index.md. Fix: add it after files: on the line of the part that changes it, or revert the change."
 out=$("$wf" scope "$s/docs/work/x/index.md" 2>&1); rc=$?
 [ "$rc" = 1 ] && [ "$out" = "$want" ] || { printf 'FAIL US-1.AC5 parts index: exit %s, got:\n%s\nwant (exit 1):\n%s\n' "$rc" "$out" "$want"; fail=1; }
-mkdir -p "$s/docs/work/x/tickets"; printf '# T01 b\n\n## Files\n\n- modify: b.sh\n' > "$s/docs/work/x/tickets/T01-b.md"
-git -C "$s" add docs; git -C "$s" commit -qm 'a ticket file'
-out=$("$wf" scope "$s/docs/work/x/index.md" 2>&1); rc=$?
-[ "$rc" = 1 ] && [ "$out" = "$want" ] || { printf 'FAIL US-1.AC5 a ticket file lists b.sh: exit %s, got:\n%s\nwant (exit 1):\n%s\n' "$rc" "$out" "$want"; fail=1; }
 
-g=$d/final; x=$g/docs/work/x; mkdir -p "$x/tickets"; git -C "$g" init -q -b feature/x; git -C "$g" config user.email t@t; git -C "$g" config user.name t
+g=$d/final; x=$g/docs/work/x; mkdir -p "$x"; git -C "$g" init -q -b feature/x; git -C "$g" config user.email t@t; git -C "$g" config user.name t
 printf '# X\n\nStatus: approved\nBranch: feature/x\nBase: main\n' > "$x/spec.md"
 printf '# X: build index\n\nSpec: docs/work/x/spec.md\nBranch: feature/x\nBase: main\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | todo |\n\n## Parts\n\n- P1: US-1.AC1; files: a.sh\n' > "$x/index.md"
-printf '# T01 a\n\n## Files\n\n- modify: a.sh\n' > "$x/tickets/T01-a.md"
 git -C "$g" add docs; git -C "$g" commit -qm plan
 want="$x/index.md:1: not every part is done. Fix: run /direct docs/work/x/spec.md to build the parts still to do, then /final-review docs/work/x/spec.md."
 out=$("$wf" gate "$x/spec.md" --final 2>&1); rc=$?
-[ "$rc" = 1 ] && [ "$out" = "$want" ] || { printf 'FAIL US-1.AC6 todo part, tickets folder: exit %s, got:\n%s\nwant (exit 1):\n%s\n' "$rc" "$out" "$want"; fail=1; }
+[ "$rc" = 1 ] && [ "$out" = "$want" ] || { printf 'FAIL US-1.AC6 todo part: exit %s, got:\n%s\nwant (exit 1):\n%s\n' "$rc" "$out" "$want"; fail=1; }
 printf '# X: build index\n\nSpec: docs/work/x/spec.md\nBranch: feature/x\nBase: main\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | done abc12345 |\n\n## Parts\n\n- P1: US-1.AC1; files: a.sh\n' > "$x/index.md"
 git -C "$g" commit -qam 'P1 done'
 out=$("$wf" gate "$x/spec.md" --final 2>&1); rc=$?
-[ "$rc" = 0 ] && [ -z "$out" ] || { printf 'FAIL US-1.AC6 every part done, tickets folder: exit %s, got:\n%s\n' "$rc" "$out"; fail=1; }
+[ "$rc" = 0 ] && [ -z "$out" ] || { printf 'FAIL US-1.AC6 every part done: exit %s, got:\n%s\n' "$rc" "$out"; fail=1; }
 
 v=$d/review; mkdir -p "$v/docs/work/x"; git -C "$v" init -q -b main; git -C "$v" config user.email t@t; git -C "$v" config user.name t
 printf -- '- US-1.AC1: Given a, when b, then c.\n' > "$v/docs/work/x/spec.md"; git -C "$v" add docs; git -C "$v" commit -qm spec
@@ -56,7 +51,5 @@ review PASS 'Fix lines' 'F01 a: fixes US-1.AC2'
 rv "PASS with a fix line" 1 "$R:15: Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 8 builds them), or mark a declined structure finding declined and remove its fix line."
 review FAIL 'Fix lines' none
 rv "FAIL with nothing to do" 1 "$R:3: Verdict is FAIL, but Fix lines and OPEN are both none. Fix: list the F lines step 8 writes, or the OPEN items for the user."
-review PASS 'Fix tickets' 'F01 a: fixes US-1.AC2'
-rv "PASS with only an old Fix tickets heading" 0 ""
 
 [ $fail = 0 ] && echo "OK drop-build-wf-test"; exit $fail

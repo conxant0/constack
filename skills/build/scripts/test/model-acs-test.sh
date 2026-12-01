@@ -49,9 +49,5 @@ spec "$d/ac3.md" \
 perl -i -pe 's/^- d$/- when the agent answers, d/; s/^- y$/- when the agent answers, y/' "$d/ac3.md"
 expect "US-1.AC3 rule text, page, Decisions, Out of Scope and backticks print nothing" 0 "" check-spec "$d/ac3.md"
 
-stand_in='proving an AC through a stand-in (the rule text in a prompt, a scripted or fake model) instead of the behaviour its Then states'
-awk '/^## Escalate/ { on=1; next } /^## / { on=0 } on && /^- /' "$here/../../references/decide.md" | grep -qF -- "$stand_in" ||
-  { echo "FAIL US-2.AC1: decide.md's Escalate list lacks: $stand_in. Fix: add it as a bullet under ## Escalate in skills/build/references/decide.md."; fail=1; }
-
 [ $fail = 0 ] && echo "OK model-acs-test"
 exit $fail

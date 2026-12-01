@@ -39,9 +39,9 @@ grep -qxF "delivers T01 US-1.AC2: no \"test(US-1.AC2): red\" or guard commit in 
 grep -qxF "delivers T02 US-2.AC5: no \"test(US-2.AC5): red\" or guard commit in ${b4:0:8}..${h4:0:8}" "$log" || bad "AC10 T02 line missing: $(cat "$log")"
 [ "$(wc -l < "$log" | tr -d ' ')" = 2 ] || bad "AC10 want 2 lines: $(cat "$log")"
 mkdir -p "$d/featd"
-for i in $(seq 1 40); do "$s/wf" warn-log "$d/featd" wording "T$i" "x.py:A: line $i" & done; wait
+for i in $(seq 1 40); do "$s/wf" warn-log "$d/featd" guard-patch "T$i" "US-1.AC1 1a2b3c4d: line $i" & done; wait
 [ "$(wc -l < "$d/featd/check-warnings.log" | tr -d ' ')" = 40 ] || bad "AC10 40 writers: $(wc -l < "$d/featd/check-warnings.log") lines, want 40"
 [ "$(sort -u "$d/featd/check-warnings.log" | wc -l | tr -d ' ')" = 40 ] || bad "AC10 40 writers: broken or duplicate lines"
-[ "$(grep -c '^wording T[0-9]* x.py:A: line [0-9]*$' "$d/featd/check-warnings.log")" = 40 ] || bad "AC10 40 writers: malformed lines"
+[ "$(grep -c '^guard-patch T[0-9]* US-1.AC1 1a2b3c4d: line [0-9]*$' "$d/featd/check-warnings.log")" = 40 ] || bad "AC10 40 writers: malformed lines"
 
 [ $fail = 0 ] && echo "OK warn-log-test"; exit $fail

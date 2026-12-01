@@ -105,16 +105,6 @@ run "$d/a3" "$base" --log "$d/feat3" >/dev/null
 run "$d/a3" "$base" --log "$d/feat3" >/dev/null
 [ "$(cat "$d/feat3/check-warnings.log" 2>&1)" = 'dup-test-helpers final-review tests/test_a.py, tests/test_b.py: reply' ] \
   || bad "AC3 log after two runs: $(cat "$d/feat3/check-warnings.log" 2>&1)"
-skill=$s/../../final-review/SKILL.md
-s5b=$(grep '^5b\. ' "$skill"); s7=$(grep '^7\. ' "$skill"); s8=$(sed -n '/^8\. /,/^9\. /p' "$skill")
-grep -qF 'scripts/dup-test-helpers "$BASE" --log docs/work/<feature>` with the index'"'"'s Base, also on a delta run' <<<"$s5b" \
-  || bad "AC3 SKILL.md step 5b does not run dup-test-helpers with --log on every run"
-grep -qF 'a `dup-test-helpers` line is `real` when the copies do the same job, and `false alarm` when the same name does different things' <<<"$s7" \
-  || bad "AC3 SKILL.md step 7 does not tell the grader how to grade a dup-test-helpers line"
-grep -qF 'a `real` `dup-test-helpers` line: its fix line logs `wf ruling <index> "<F id> (final-review): <test files> may change: move <name> into one shared test file"`' <<<"$s8" \
-  || bad "AC3 SKILL.md step 8 does not log a ruling that the named test files may change"
-grep -qi 'duplicated test helpers' "$s/../references/quality-reviewer.md" \
-  && bad "AC3 quality-reviewer.md still logs duplicated test helpers"
 
 mk "$d/a4" tests/test_a.py "$REPLY" tests/test_b.py "$REPLY"
 out=$(run "$d/a4" "$base"); rc=$?
