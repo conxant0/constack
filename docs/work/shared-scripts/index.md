@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | shared-scripts | none | done 6312f87f |
-| F01 | merge origin/main and repoint its build/ paths | none | doing |
+| F01 | merge origin/main and repoint its build/ paths | none | done c764760e |
 
 ## Open questions
 
