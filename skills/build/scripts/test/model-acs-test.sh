@@ -39,5 +39,14 @@ want=
 for n in 1 2 3 4 5 6 7 8; do want="$want$d/ac2.md:$((19 + n)): US-1.AC$n $fix"$'\n'; done
 expect "US-1.AC2 every phrase, any case, one line per AC" 1 "${want%$'\n'}" check-spec "$d/ac2.md"
 
+spec "$d/ac3.md" \
+  "- US-1.AC1: Given the get_seller_profile description, when read, then it says ... the agent says so and does not guess." \
+  "- US-1.AC2: Given x, when the search tool's description is read, then it tells the agent to say the organization is not in our data." \
+  "- US-1.AC3: Given an answer with a table, when the page shows it, then y." \
+  "- US-1.AC4: Given x, when b, then it quotes \`when the model replies\`, \`When the assistant responds\`, \`when the answer is shown\`, \`when the answer is read\`." \
+  "- US-1.AC5: Given x, when b, then it quotes \`the agent's search\`, \`the agent’s search\` and \`Given any answer\`."
+perl -i -pe 's/^- d$/- when the agent answers, d/; s/^- y$/- when the agent answers, y/' "$d/ac3.md"
+expect "US-1.AC3 rule text, page, Decisions, Out of Scope and backticks print nothing" 0 "" check-spec "$d/ac3.md"
+
 [ $fail = 0 ] && echo "OK model-acs-test"
 exit $fail
