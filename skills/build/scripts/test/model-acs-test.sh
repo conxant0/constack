@@ -76,5 +76,24 @@ spec "$d/w3.md" \
   "- US-1.AC2: Given a page, when a customer reads it, then it shows the price."
 expect "wording US-1.AC1 a script or a customer reading prints nothing" 0 "" check-spec "$d/w3.md"
 
+removefix='only says a removed thing stays removed. Fix: move it under "## Changes without a test" as "- removal: <what goes>"; if the code removes it while running, say what the code does in the Then (then the installer deletes the link).'
+spec "$d/r1.md" "- US-1.AC1: Given the skills folder, when it is listed, then the quick skill no longer exists and no instruction refers to it."
+first=$(grep -n -m1 '^- US-1.AC' "$d/r1.md" | cut -d: -f1)
+expect "removal US-1.AC2 no longer exists" 1 "$d/r1.md:$first: US-1.AC1 $removefix" check-spec "$d/r1.md"
+
+spec "$d/r2.md" \
+  "- US-1.AC1: Given x, when b, then the old step Stays Deleted." \
+  "- US-1.AC2: Given x, when b, then the flag STAYS REMOVED." \
+  "- US-1.AC3: Given x, when b, then the prompt stays gone." \
+  "- US-1.AC4: Given x, when b, then A Test Fails If it comes back." \
+  "- US-1.AC5: Given x, when b, then the helpers No Longer Exist."
+want=
+first=$(grep -n -m1 '^- US-1.AC' "$d/r2.md" | cut -d: -f1)
+for n in 1 2 3 4 5; do want="$want$d/r2.md:$((first - 1 + n)): US-1.AC$n $removefix"$'\n'; done
+expect "removal US-1.AC2 every phrase, any case" 1 "${want%$'\n'}" check-spec "$d/r2.md"
+
+spec "$d/r3.md" "- US-1.AC1: Given a link whose target no longer exists, when the installer runs, then the link is deleted and it prints pruned."
+expect "removal US-1.AC2 the phrase in the Given prints nothing" 0 "" check-spec "$d/r3.md"
+
 [ $fail = 0 ] && echo "OK model-acs-test"
 exit $fail
