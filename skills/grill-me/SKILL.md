@@ -23,7 +23,7 @@ Format a round like so:
 ➡️ <your recommended answer>
 ```
 
-**Ask or assume.** Before a question goes in a round, test it: would the user notice or care if you picked the other answer? Ask when it changes what the feature is for, what someone sees or does, what it costs or charges, what is in scope, or something costly to undo (a route, table, migration, tool input, paid or auth path). Anything else is how it gets built (names, file layout, argument shapes, internal structure): pick the simplest default and put it on the **Assumed** list. When unsure, ask. Recommended answers are the smallest version that meets the core ask: no new abstraction, setting or future hook unless the user names a second real use.
+**Ask or assume.** Ask only if the user would notice or care which answer you pick: purpose, what someone sees or does, cost, scope, or anything costly to undo. Build details get the simplest default on the **Assumed** list. When unsure, ask. Recommend the smallest version that meets the core ask.
 
 **Make the Assumed list quick to skim.** End every round with only the Assumed items added since the last round, in this shape:
 
