@@ -1,0 +1,13 @@
+diff --git a/skills/build/scripts/wf b/skills/build/scripts/wf
+index 7ce35a0..e2c6f76 100755
+--- a/skills/build/scripts/wf
++++ b/skills/build/scripts/wf
+@@ -148,7 +148,7 @@ check_spec() {
+         gsub(/^[ ,]+|[ ,.]+$/, "", wn)
+       }
+       if (t ~ /when (the )?(agent|model|assistant) (answers|replies|responds)|when the answer is (shown|read)|given any answer/ || t ~ ("the agent(" q "|’)s search")) p(NR, id " " model)
+-      else if (wn == "read" || wn == "it is read" || wn == "they are read" || wn ~ /(^|[^a-z])(builder|agent|reviewer|grader|helper|owner|model) reads([^a-z]|$)/) p(NR, id " " wording)
++      else if (wn == "read" || wn == "it is read" || wn == "they are read" || t ~ /(^|[^a-z])(builder|agent|reviewer|grader|helper|owner|model) reads([^a-z]|$)/) p(NR, id " " wording)
+       else if (th ~ /no longer exist|stays deleted|stays removed|stays gone|a test fails if/) p(NR, id " " removal)
+     }
+     /[A-Za-z0-9_.-]+\/[A-Za-z0-9_.\/-]+[.][a-z][a-z0-9]?[a-z0-9]?[a-z0-9]?([^a-z0-9]|$)/ && !/:\/\// && !/^(Branch|Base):/ { p(NR, "file path (rule 4: no file paths)") }
