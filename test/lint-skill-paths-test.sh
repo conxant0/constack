@@ -17,6 +17,14 @@ want=$(cd "$repo" && bash "$repo/skills/direct/scripts/wf" base 2>&1)
 got=$(cd "$repo" && HOME=$h "$h/.claude/skills/direct/scripts/wf" base 2>&1); rc=$?
 [ $rc = 0 ] && [ -n "$got" ] && [ "$got" = "$want" ] || { printf 'FAIL US-1.AC1 wf base through the installed direct skill: exit %s, got: %s\n' "$rc" "$got"; fail=1; }
 
+unresolved=$(for s in "$h"/.claude/skills/*; do
+  grep -noE '\$\{CLAUDE_SKILL_DIR\}/\.\./[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+' "$s/SKILL.md" | while IFS=: read -r ln ref; do
+    p=${ref#*/../}; p=${p%.}
+    [ -e "$h/.claude/skills/$p" ] || echo "skills/$(basename "$s")/SKILL.md:$ln: $ref"
+  done
+done)
+[ -z "$unresolved" ] || { printf 'FAIL US-1.AC1 sibling paths through the installed skills:\n%s\nFix: point each line at a file in a skill folder that has a SKILL.md (shared scripts go in direct/).\n' "$unresolved"; fail=1; }
+
 r=$d/r
 fixture() {
   rm -rf "$r"; mkdir -p "$r/skills/a" "$r/skills/old/scripts"; : > "$r/skills/old/scripts/tool"
