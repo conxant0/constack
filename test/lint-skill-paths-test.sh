@@ -17,4 +17,20 @@ want=$(cd "$repo" && bash "$repo/skills/direct/scripts/wf" base 2>&1)
 got=$(cd "$repo" && HOME=$h "$h/.claude/skills/direct/scripts/wf" base 2>&1); rc=$?
 [ $rc = 0 ] && [ -n "$got" ] && [ "$got" = "$want" ] || { printf 'FAIL US-1.AC1 wf base through the installed direct skill: exit %s, got: %s\n' "$rc" "$got"; fail=1; }
 
+r=$d/r
+fixture() { # fixture <line 3 of skills/a/SKILL.md> <make old a skill: 0|1>
+  rm -rf "$r"; mkdir -p "$r/skills/a" "$r/skills/old/scripts"; : > "$r/skills/old/scripts/tool"
+  printf 'one\ntwo\nrun %s now\n' "$1" > "$r/skills/a/SKILL.md"
+  [ "$2" = 0 ] || { : > "$r/skills/old/SKILL.md"; rm "$r/skills/old/scripts/tool"; }
+}
+uninstalled="has no SKILL.md, so skillshare will not install it. Fix: move the file into a skill folder that has a SKILL.md (shared scripts go in direct/) and point this line there."
+for ref in '~/.claude/skills/old/scripts/tool' '${CLAUDE_SKILL_DIR}/../old/scripts/tool'; do
+  fixture "$ref" 0
+  expect "US-1.AC2 no SKILL.md: $ref" "$r" 1 "skills/a/SKILL.md:3: $ref: old $uninstalled"
+done
+fixture '~/.claude/skills/old/scripts/tool' 1
+expect "US-1.AC2 missing file" "$r" 1 "skills/a/SKILL.md:3: ~/.claude/skills/old/scripts/tool: no such file in the repo. Fix: point this line at a file that exists, or add the file."
+fixture '~/.claude/skills/<x>/scripts/tool' 0
+expect "US-1.AC2 placeholder skipped" "$r" 0 ""
+
 [ $fail = 0 ] && echo "OK lint-skill-paths-test"; exit $fail
