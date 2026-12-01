@@ -21,4 +21,5 @@ none
 
 ## Rulings
 - 2026-12-01, P1 (direct): skills/build/scripts/test/behaviour-pass-test.sh may change: the pinned Sort Note line, to the new older rule (US-1.AC2)
+- 2026-12-01, P1 (owner): skills/build/scripts/test/behaviour-pass-test.sh may change: the pinned Sort Finding line, to add the clause for an input the base cannot produce (US-1.AC3)
 
