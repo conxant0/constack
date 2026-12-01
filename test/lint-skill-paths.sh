@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# lint-skill-paths.sh [repo]: each ~/.claude/skills/<x>/<path> or ${CLAUDE_SKILL_DIR}/../<x>/<path> a file names must be
-# skills/<x>/<path> in the repo, and skills/<x> must hold a SKILL.md: skillshare installs only folders that hold one.
-# Skips docs/ and DECISIONS.md (history). Exit 1 on any miss, one line each with its Fix.
 set -u
 root=${1:-$(cd "$(dirname "$0")/.." && pwd)}
 cd "$root" || exit 2

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# run-all.sh <python with pytest>: runs the lints (portability, skill paths) and every test script, one line each.
 # A script fails on a non-zero exit or any line starting FAIL or SKIP. Exit 1 on any failure.
 set -u
 py=${1:-python3}

@@ -4,7 +4,7 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 lint=$repo/test/lint-skill-paths.sh
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 fail=0
-expect() { # expect <name> <root> <exit> <output>
+expect() {
   local out rc; out=$(bash "$lint" "$2" 2>&1); rc=$?
   [ "$rc" = "$3" ] && [ "$out" = "$4" ] || { printf 'FAIL %s: exit %s, got:\n%s\nwant (exit %s):\n%s\n' "$1" "$rc" "$out" "$3" "$4"; fail=1; }
 }
@@ -18,7 +18,7 @@ got=$(cd "$repo" && HOME=$h "$h/.claude/skills/direct/scripts/wf" base 2>&1); rc
 [ $rc = 0 ] && [ -n "$got" ] && [ "$got" = "$want" ] || { printf 'FAIL US-1.AC1 wf base through the installed direct skill: exit %s, got: %s\n' "$rc" "$got"; fail=1; }
 
 r=$d/r
-fixture() { # fixture <line 3 of skills/a/SKILL.md> <make old a skill: 0|1>
+fixture() {
   rm -rf "$r"; mkdir -p "$r/skills/a" "$r/skills/old/scripts"; : > "$r/skills/old/scripts/tool"
   printf 'one\ntwo\nrun %s now\n' "$1" > "$r/skills/a/SKILL.md"
   [ "$2" = 0 ] || { : > "$r/skills/old/SKILL.md"; rm "$r/skills/old/scripts/tool"; }
