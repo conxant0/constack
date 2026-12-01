@@ -5,7 +5,7 @@ lint=$(cd "$(dirname "$0")" && pwd)/lint-portable.sh
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 fail=0
 S=sed # the forms are built at run time so this file does not trip the lint itself
-fix="Fix: give -i a backup suffix and remove it after (\`$S -i.bak '<script>' <file> && rm <file>.bak\`, or sedi in skills/build/scripts/test/lib-fixture.sh); \`$S -i ''\` is BSD only and a bare \`-i\` is GNU only."
+fix="Fix: give -i a backup suffix and remove it after (\`$S -i.bak '<script>' <file> && rm <file>.bak\`, or sedi in skills/direct/scripts/test/lib-fixture.sh); \`$S -i ''\` is BSD only and a bare \`-i\` is GNU only."
 r=$d/r; mkdir -p "$r/skills/x/scripts" "$r/test"; git -C "$r" init -q
 printf '#!/bin/sh\n%s -i %s s/a/b/ f\n' "$S" "''" > "$r/skills/x/scripts/a.sh"
 printf '#!/usr/bin/env bash\necho ok\n  %s -i "s/a/b/" f\n' "$S" > "$r/skills/x/scripts/tool"

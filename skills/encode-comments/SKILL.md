@@ -10,7 +10,7 @@ argument-hint: "<base ref, e.g. origin/main | paths...> [AFK]"
 A rule lives in a check that fails when the rule breaks: a test or a lint rule. A comment or an agent prompt holding it is prose nobody runs.
 
 **Scope** comes from `$ARGUMENTS`, minus a final `AFK`:
-- **Diff mode:** one word that is a git ref (default: what `~/.claude/skills/build/scripts/wf base` prints). Scope is the diff against it, including the working tree; "the base" below is that ref.
+- **Diff mode:** one word that is a git ref (default: what `~/.claude/skills/direct/scripts/wf base` prints). Scope is the diff against it, including the working tree; "the base" below is that ref.
 - **Path mode:** one or more files or directories that exist in the worktree (`git ls-files <paths>`). Scope is every comment in those files, existing ones included; "the base" below is `HEAD` when the run starts. A word that is both a ref and a path is a path.
 
 A final word `AFK` means `scripts/afk-loop` runs this headless: no one is there to answer, so decide every call yourself, leave the tree committed, and make step 5's report the whole reply (afk-loop runs /final-review next).
@@ -26,4 +26,4 @@ A final word `AFK` means `scripts/afk-loop` runs this headless: no one is there 
    Done when every rule comment is encoded red-proven or recorded unenforced.
 3. **Flags.** Fix only trivial accepted flags (delete a dead path, drop a parameter, use the real API), one commit each: `refactor(comments): <symbol>`. Every flag that needs a new shape or a wider root-cause fix is follow-up work for the report.
 4. **Suite.** Run the project's test command once. A failure that also fails at the base is not yours: name it. If there are unenforced rules, commit an empty `chore(comments): unenforced rules` whose body lists each as `file:line: <comment text>`, so the rule outlives this session.
-5. **Report**: deletion count, restored comments, reruns, each rule encoded (test name), each unenforced rule, each trivial fix, each follow-up flag (symbol and the reshape). End with the next step. Diff mode: `/clear`, then `/final-review <spec path>`. Path mode: push the branch, open a PR to the base (`~/.claude/skills/build/scripts/wf base`), and run `/security-review` from this worktree while it is open (no final review covers it).
+5. **Report**: deletion count, restored comments, reruns, each rule encoded (test name), each unenforced rule, each trivial fix, each follow-up flag (symbol and the reshape). End with the next step. Diff mode: `/clear`, then `/final-review <spec path>`. Path mode: push the branch, open a PR to the base (`~/.claude/skills/direct/scripts/wf base`), and run `/security-review` from this worktree while it is open (no final review covers it).
