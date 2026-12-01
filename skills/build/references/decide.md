@@ -9,6 +9,7 @@ These stay the user's, whoever is asked. Each one weakens a check:
 - deleting, skipping or loosening an assertion, or editing a test written on purpose so the change can pass (the pinned count, set, list or contract of /direct's hard rule 3 is still the lead's)
 - raising a size or character limit (a `*_CHARS_MAX` constant, a description cap)
 - a Verify row `not run`, or a branch that changes its own verify skill
+- proving an AC through a stand-in (the rule text in a prompt, a scripted or fake model) instead of the behaviour its Then states
 
 Escalating: in AFK, follow `afk.md`'s blocked line. Otherwise, AskUserQuestion, with Fable's decision as the first option marked "(Recommended)". Log the answer with `pick: <Fable's decision>; chose: <their answer, or "pick">`.
 
