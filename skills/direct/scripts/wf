@@ -8,14 +8,16 @@
 #   wf check-spec <spec.md>   /spec rules: Status draft|approved, Branch, Base, Date; stories US-1, US-2...
 #                            in order; their ACs US-n.AC1, AC2... in order (a letter suffix like AC7b
 #                            may follow AC7); each AC has Given, when, then; no OPEN: once approved;
-#                            Out of Scope and Manual check have content; no file paths (dir/file.ext).
-#                            One file:line: problem per line, exit 1 on any.
+#                            Out of Scope and Manual check have content; no file paths (dir/file.ext); an AC judged
+#                            by the model, one whose When is only a reading, or one whose Then only says a thing
+#                            stays removed gets one line each; lines under "## Changes without a test" start
+#                            "- removal: " or "- wording: ". One file:line: problem per line, exit 1 on any.
 #   wf questions <index.md>  /direct's "## Open questions" section exists and says "none" or lists "- Qn: ..." lines,
 #                            each with "Answer: <answer>" on its line. One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf parts <index.md>      /direct's "## Parts": one "- Pn: <AC ids>; files: <paths>" line per table row, every
 #                            AC in <index dir>/spec.md in a part, and at most one not-done part per AC (a fix line
 #                            F<nn> may re-list an AC a done part holds). A trailing "; fixes: <note>" is neither files nor ACs;
-#                            an F line's "none (<kind>)" needs kind removal, test isolation or refactor.
+#                            a line with no AC ids says "none (<kind>)", kind removal, wording, test isolation or refactor.
 #                            One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf gate <spec|index.md> [--final|--direct|--task]
 #                            Current branch is the file's Branch: and the tree is clean.
@@ -55,7 +57,7 @@
 #   wf ruling <index.md> "<ticket or stage>: <ruling, why>"
 #                            Edit the index (status cell, or a dated line under ## Rulings) and
 #                            commit only index.md. Exit 2 on a bad id, status, sha or index.
-#   wf mode delivers|wording|guard-patch
+#   wf mode delivers|guard-patch
 #                            The check's mode, warn or block: <check>=<mode> in $CHECKS_CONF, else
 #                            skills/direct/checks.conf; missing file or name: delivers=block, others warn.
 #                            Exit 0; unknown check or a value other than warn or block: exit 2.
@@ -114,12 +116,13 @@ frontier() {
 check_spec() {
   [ -r "$1" ] || { echo "$1: cannot read"; exit 2; }
   local out
-  out=$(awk -v f="$1" '
+  out=$(awk -v f="$1" -v q="'" -v model="is judged by what the model says, which no test can run. Fix: put the rule under \"## Changes without a test\" as \"- wording: <the rule the agent's text carries>\", and write the AC on the eval (Given an answer that <breaks the rule>, when the eval grades it, then it fails); if the Then is only about what the code shows, name the code in the When (when the page shows the reply)." -v wording="only says what a text says, which a test can only pin. Fix: move it under \"## Changes without a test\" as \"- wording: <what the text now says>\"; if code builds the text, name the code in the When (when the tool replies)." -v removal="only says a removed thing stays removed. Fix: move it under \"## Changes without a test\" as \"- removal: <what goes>\"; if the code removes it while running, say what the code does in the Then (then the installer deletes the link)." '
     function p(n, msg) { printf "%s:%d: %s\n", f, n, msg }
     /^Status: (draft|approved) *$/ { status=$2 }
     /^(Branch|Base|Date): *[^ <]/ { k=$0; sub(/:.*/, "", k); has[k]=1 }
     /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); at[sec]=NR; next }
     sec != "" && /[^ ]/ { body[sec]=1 }
+    sec == "Changes without a test" && /[^ ]/ && !/^- (removal|wording): +[^ ]/ { p(NR, "this line under \"## Changes without a test\" does not start \"- removal: \" or \"- wording: \". Fix: start it with one of them, followed by what changes, or write it as an AC if a user or caller would notice it break.") }
     /OPEN:/ { open_[++no]=NR }
     /^### US-[0-9]+ / { n=$2; sub(/^US-/, "", n); n+=0
       if (n != story + 1) p(NR, "US-" n " out of order, want US-" story + 1 " here")
@@ -133,7 +136,21 @@ check_spec() {
       if (suf == "" && m != ac + 1) p(NR, id " out of order, want AC" ac + 1 " here")
       if (suf != "" && m != ac) p(NR, id " does not follow AC" m)
       if (suf == "") ac=m
+      if ($0 ~ /^- [^:]*: removed [(].+[)][.]? *$/) next
       if (tolower($0) !~ /given/ || tolower($0) !~ /when/ || tolower($0) !~ /then/) p(NR, id " is not Given / when / then")
+      t=$0
+      while (match(t, /`[^`]*`/)) t=substr(t, 1, RSTART - 1) " " substr(t, RSTART + RLENGTH)
+      t=tolower(t)
+      wn=""; th=""
+      if (match(t, /(^|[^a-z])when[^a-z]/)) {
+        r=substr(t, RSTART + RLENGTH - 1)
+        if ((k=index(r, ", then")) > 0) { wn=substr(r, 1, k - 1); th=substr(r, k + 6) }
+        else if (match(r, /[^a-z]then([^a-z]|$)/)) { wn=substr(r, 1, RSTART); th=substr(r, RSTART + 5) }
+        gsub(/^[ ,]+|[ ,.]+$/, "", wn)
+      }
+      if (t ~ /when (the )?(agent|model|assistant) (answers|replies|responds)|when the answer is (shown|read)|given any answer/ || t ~ ("the agent(" q "|’)s search")) p(NR, id " " model)
+      else if (wn == "read" || wn == "it is read" || wn == "they are read" || wn ~ /(^|[^a-z])(builder|agent|reviewer|grader|helper|owner|model) reads([^a-z]|$)/) p(NR, id " " wording)
+      else if (th ~ /no longer exist|stays deleted|stays removed|stays gone|a test fails if/) p(NR, id " " removal)
     }
     /[A-Za-z0-9_.-]+\/[A-Za-z0-9_.\/-]+[.][a-z][a-z0-9]?[a-z0-9]?[a-z0-9]?([^a-z0-9]|$)/ && !/:\/\// && !/^(Branch|Base):/ { p(NR, "file path (rule 4: no file paths)") }
     END {
@@ -411,8 +428,9 @@ parts() {
       t=$0; sub(/; *fixes:.*/, "", t); sub(/^.*; *files: */, "", t); gsub(/`/, "", t); m=split(t, w, / *, */)
       for (j=1; j<=m; j++) if (w[j] != "") { k=++nf; fid[k]=id; fpath[k]=w[j]; fln[k]=FNR }
       t=$0; sub(/^- [^:]*:/, "", t); sub(/; *files:.*/, "", t)
-      if (id ~ /^F/ && match(t, /^ *none *\(/)) { kd=substr(t, RLENGTH + 1); sub(/\).*/, "", kd)
-        if (kd != "removal" && kd != "test isolation" && kd != "refactor") { printf "%s:%d: %s says none (%s), but a fix line with no AC ids needs one of the kinds removal, test isolation or refactor. Fix: write none (removal), none (test isolation) or none (refactor), or list the AC ids it re-delivers.\n", f, FNR, id, kd; bad=1 } }
+      if (t !~ AC && t ~ /^ *none/) { wr=t; gsub(/^ +| +$/, "", wr); kd=""
+        if (match(wr, /^none *\(/)) { kd=substr(wr, RLENGTH + 1); sub(/\).*/, "", kd) }
+        if (kd != "removal" && kd != "wording" && kd != "test isolation" && kd != "refactor") { printf "%s:%d: %s says %s, but a line with no AC ids needs one of the kinds removal, wording, test isolation or refactor. Fix: write none (removal), none (wording), none (test isolation) or none (refactor), or list the AC ids it delivers.\n", f, FNR, id, wr; bad=1 } }
       while (match(t, AC)) { a=substr(t, RSTART, RLENGTH); t=substr(t, RSTART + RLENGTH)
         in_[a]=id; n[id]++
         if (isdone[id]) continue
@@ -520,7 +538,7 @@ case $cmd in
     set_status "$1" "$2" "done ${sha:0:8}" ;;
   ruling) [ $# -eq 2 ] && [ -n "$2" ] || { echo 'usage: wf ruling <index.md> "<text>"'; exit 2; }; ruling "$@" ;;
   mode)
-    case "$*" in delivers|wording|guard-patch) ;; *) echo "usage: wf mode delivers|wording|guard-patch"; exit 2 ;; esac
+    case "$*" in delivers|guard-patch) ;; *) echo "usage: wf mode delivers|guard-patch"; exit 2 ;; esac
     mode "$1" ;;
   warn-log)
     [ $# -eq 4 ] || { echo 'usage: wf warn-log <feature-dir> <check> <ticket-id> "<subject>: <text>"'; exit 2; }

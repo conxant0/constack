@@ -15,7 +15,7 @@ Ticket: `<TICKET>`. Project rules: `CLAUDE.md` and `.claude/rules/`. Anything th
 
 ## LOG: report these, they do not fail the review
 
-5. Project-rule breaks from `CLAUDE.md`, structure (a file pushed past 1000 lines, a feature branch inside a shared flow), and duplicated test helpers.
+5. Project-rule breaks from `CLAUDE.md`, structure (a file pushed past 1000 lines, a feature branch inside a shared flow).
 
 Only findings you would defend with a file:line. No naming, formatting or taste. If unsure, leave it out.
 
