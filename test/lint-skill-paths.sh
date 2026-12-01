@@ -5,8 +5,14 @@
 set -u
 root=${1:-$(cd "$(dirname "$0")/.." && pwd)}
 cd "$root" || exit 2
-find . -path ./.git -prune -o -path ./docs -prune -o -type f ! -name DECISIONS.md ! -name lint-skill-paths-test.sh -print \
-  | sed 's|^\./||' | LC_ALL=C sort | perl -e '
+list() {
+  if [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$(pwd -P)" ]; then
+    git ls-files | grep -vE '^docs/|(^|/)(DECISIONS\.md|lint-skill-paths-test\.sh)$'
+  else
+    find . -path ./.git -prune -o -path ./docs -prune -o -type f ! -name DECISIONS.md ! -name lint-skill-paths-test.sh -print | sed 's|^\./||'
+  fi
+}
+list | LC_ALL=C sort | perl -e '
   my $bad = 0;
   while (my $f = <STDIN>) {
     chomp $f; open(my $h, "<", $f) or next;
