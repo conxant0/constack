@@ -38,4 +38,14 @@ git -C "$g" init -q; git -C "$g" add -A
 mkdir -p "$g/.claude/worktrees/x/docs"; printf 'run ~/.claude/skills/old/scripts/tool\n' > "$g/.claude/worktrees/x/docs/note.md"
 expect "US-1.AC1 untracked files skipped in a git repo" "$g" 0 ""
 
+stale='run ~/.claude/skills/old/scripts/tool'
+for kind in plain git; do
+  for hist in docs/x.md DECISIONS.md; do
+    hr=$d/hist-$kind-${hist%%/*}; mkdir -p "$hr/skills/a" "$hr/$(dirname "$hist")"
+    printf 'clean\n' > "$hr/skills/a/SKILL.md"; printf '%s\n' "$stale" > "$hr/$hist"
+    [ $kind = plain ] || { git -C "$hr" init -q; git -C "$hr" add -A; }
+    expect "history skipped ($kind): $hist" "$hr" 0 ""
+  done
+done
+
 [ $fail = 0 ] && echo "OK lint-skill-paths-test"; exit $fail
