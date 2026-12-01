@@ -26,6 +26,12 @@ spec "$d/ac1.md" \
   "- US-1.AC3: Given x, when y, then z."
 expect "US-1.AC1 a removed AC with its reason prints nothing" 0 "" check-spec "$d/ac1.md"
 
+spec "$d/ac2.md" \
+  "- US-1.AC1: Given x, when y, then z." \
+  "- US-1.AC2: removed." \
+  "- US-1.AC3: Given x, when y, then z."
+line=$(grep -n -m1 '^- US-1.AC2' "$d/ac2.md" | cut -d: -f1)
+expect "US-1.AC2 a removed AC with no reason is not Given / when / then" 1 "$d/ac2.md:$line: US-1.AC2 is not Given / when / then" check-spec "$d/ac2.md"
 
 [ $fail = 0 ] && echo "OK removed-acs-test"
 exit $fail
