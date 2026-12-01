@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | review-waivers | none | doing |
+| P1 | review-waivers | none | done 9a0de034 |
 
 ## Open questions
 
