@@ -19,6 +19,7 @@ Each change below is a change to what the behaviour pass instructions say, so it
 
 ## Changes without a test
 
+- removal: the behaviour pass's wording test (behaviour-pass-test, whole file) and the comment mutation script with its test (mutate-copy, mutate-copy-test, whole files), as main's test-bloat already removed them; taken in by merging the base.
 - wording: the behaviour pass instructions say a Common count over rows that cannot hold the changed behaviour is no evidence (the yes-proof case: "0 of 47 reviews have Tries yet"), that the count covers only rows that can hold it, this review's own included, and that when no row can hold it, Common is answered from the normal path and written as `Common: yes|no (measured: 0 of 0 <what>; normal path: <reason>)`.
 - wording: the behaviour pass instructions say a note is `older` only if the code and instructions at `Base:` can produce its input and give the same reply to it, and otherwise it is `neither`.
 - wording: the behaviour pass instructions say a bug whose money or common is yes and whose input only this branch's code or instructions can produce is a finding: a `Base:` that cannot produce the input counts as giving a different reply.
