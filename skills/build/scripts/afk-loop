@@ -15,7 +15,7 @@ from=$idx; [ -e "$idx" ] || from=$spec
 base=$(sed -n 's/^Base:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$from" | head -1)  # first word: "origin/main (notes)"
 [ -n "$base" ] || { echo "no Base: line in $from"; exit 2; }
 
-title() { # herdr shows the pane title in its sidebar: which worktree, and running, PASS, BLOCKED or FAILED at a glance
+title() {
   printf '\033]0;AFK %s %s\007' "$(basename "$(pwd)")" "$1" >> "${AFK_TTY:-/dev/tty}" 2>/dev/null
 }
 

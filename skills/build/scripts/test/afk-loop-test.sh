@@ -47,7 +47,6 @@ check "blocked stops"  1 "afk-loop: blocked, run /unblock: T01 blocked: ask-user
 check "unblock cmd"    1 "/unblock $d/r/docs/work/x/index.md\"" block
 check "stuck stops"    1 "afk-loop: build made no progress" stuck
 check "bad PASS stops" 1 "afk-loop: review.md says PASS but wf check-review disagrees: docs/work/x/review.md:7: OPEN is not none" badpass
-# the pane title names the worktree, so two AFK runs never show the same title
 export AFK_TTY=$d/tty; rm -f "$AFK_TTY"; check "title names worktree" 1 "afk-loop: blocked" block
 for want in 'AFK r running [1] /direct' 'AFK r BLOCKED'; do
   grep -qF "$want" "$AFK_TTY" 2>/dev/null || { echo "FAIL pane title missing '$want': $(tr -d '\033\007' < "$AFK_TTY" 2>/dev/null)"
