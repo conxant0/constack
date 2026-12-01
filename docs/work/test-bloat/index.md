@@ -30,4 +30,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 ## Rulings
 - 2026-12-01, Q1 (fable): parts for the no-test lines; reproduced: P1 removal / P2 ACs / P3 wording passes wf parts and frontier prints P1, and the frozen check only looks after each red commit; decided: three chained parts, removals first; why: the spec's Decisions deliver these lines as none parts, and removals after the reds would trip the frozen check
 - 2026-12-01, Q2 (fable): US-1.AC2 trigger phrases; reproduced: no longer exist flags final-review-todo-parts US-1.AC3 only and stays silent on merge-quick and this spec; decided: no longer exist, stays deleted, stays removed, stays gone, a test fails if; why: the narrowest set that makes the AC's example and Manual check 3 true
+- 2026-12-01, Q3 (fable): When and Then bounds; reproduced: both anchors give the same 8 lines over every old spec; decided: first whole word when up to the first ', then' (else the next then), Then is the rest after that then; why: the literal reading, smallest change
 
