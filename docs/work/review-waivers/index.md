@@ -11,6 +11,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | review-waivers | none | done 9a0de034 |
 | F01 | check-review sentence names only what it checks | none | done 19c96a1f |
+| F02 | merge origin/main, taking its deletions | none | todo |
+| F03 | TODOS wf-header line states only what is true | F02 | todo |
 
 ## Open questions
 
@@ -18,12 +20,15 @@ none
 
 ## Parts
 
-- P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/final-review/references/behaviour.md, skills/build/scripts/test/behaviour-pass-test.sh
-- F01: US-1.AC4; files: skills/final-review/references/behaviour.md, skills/build/scripts/test/behaviour-pass-test.sh; fixes: review.md ## Behaviour, line 1 (behaviour.md:25 check-review sentence)
+- P1: none (wording); files: skills/final-review/references/behaviour.md, skills/build/scripts/test/behaviour-pass-test.sh
+- F01: none (wording); files: skills/final-review/references/behaviour.md, skills/build/scripts/test/behaviour-pass-test.sh; fixes: review.md ## Behaviour, line 1 (behaviour.md:25 check-review sentence)
+- F02: none (removal); files: skills/build/scripts/mutate-copy, skills/build/scripts/test/mutate-copy-test.sh, skills/build/scripts/test/behaviour-pass-test.sh, skills/build/scripts/wf, skills/build/scripts/review-lanes; fixes: review.md ## OPEN 1 and 2, ## Structure line 1 (merge origin/main with a merge commit; delete mutate-copy, mutate-copy-test.sh and behaviour-pass-test.sh; resolve wf to main's version exactly; review-lanes ends identical to main)
+- F03: none (wording); files: TODOS.md; fixes: review.md ## OPEN 2 (replace the "wf header: it drifts from the code" line with: "wf header: `wf entry` is not listed (wf dispatch has it). Shrink the header to one usage line per subcommand and decide whether a check should fail when a dispatch subcommand has no header line (review-waivers final review, 2026-12-02).")
 
 ## Rulings
 - 2026-12-01, P1 (direct): skills/build/scripts/test/behaviour-pass-test.sh may change: the pinned Sort Note line, to the new older rule (US-1.AC2)
 - 2026-12-01, P1 (owner): skills/build/scripts/test/behaviour-pass-test.sh may change: the pinned Sort Finding line, to add the clause for an input the base cannot produce (US-1.AC3)
 - 2026-12-01, P1 (afk): resumed an interrupted solo build; test(US-1.AC1): red (aeabee3) is kept, the build continues at US-1.AC1 green
 - 2026-12-02, final-review (fable): behaviour finding behaviour.md:25, 'wf check-review fails any line that breaks this' overclaims the new counting rule; reproduced: overclaim.sh exits 0 on 'Common: no (measured: 0 of 47 reviews have Tries yet)'; decided: new US-1.AC4, reword the sentence to what check-review checks plus wording assertions, no checker change; why: the smaller change (pref 2), existing tests untouched (pref 3)
+- 2026-12-02, final-review (fable): OPEN 1, stale base: main's 6b1798c deleted behaviour-pass-test.sh (only test of US-1.AC1-AC4), mutate-copy and mutate-copy-test.sh, and main's CLAUDE.md forbids wording tests; reproduced: git merge-tree origin/main HEAD -> 3 modify/delete conflicts and 1 in wf, main's wf check-spec rejects AC4 as wording; decided: merge origin/main taking its deletions, ACs become wording lines under Changes without a test; why: the repo's rules bind (pref 4); pick: merge, drop test, ACs to wording; chose: pick
 
