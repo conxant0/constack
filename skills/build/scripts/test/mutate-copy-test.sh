@@ -56,6 +56,12 @@ out=$("$PY" "$TOOL" copy.py -- "$PY" exact.py "$sum"); rc=$?
 out=$("$PY" "$TOOL" copy.py "$PY" check.py); rc=$?
 [ $rc -eq 2 ] && echo "$out" | grep -q '^usage: mutate-copy' || fail "no -- should exit 2 with the usage line, got $rc: $out"
 
+printf 'NOTE = "café"\nMSG = "One. Two."\n' > accent.py
+printf 'import accent, sys\nsys.exit(0 if "One." in accent.MSG else 1)\n' > accent_check.py
+git add accent.py && git commit -qm "accent"
+out=$("$PY" "$TOOL" --only MSG accent.py -- "$PY" accent_check.py); rc=$?
+echo "$out" | grep -q '^SURVIVED accent.py:MSG: Two.$' || fail "a literal after a non-ASCII line should be edited at its byte offset, got $rc: $out"
+
 echo "X = 'a.'" >> copy.py
 out=$("$PY" "$TOOL" copy.py -- "$PY" check.py); rc=$?
 [ $rc -eq 2 ] || fail "dirty file should exit 2, got $rc: $out"
