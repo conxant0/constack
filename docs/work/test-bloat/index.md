@@ -12,7 +12,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P1 | remove the wording check and banned tests | none | done 6b1798c7 |
 | P2 | spec and parts checks | P1 | done 0c044d2c |
 | P3 | rules and docs | P2 | done 9763ac95 |
-| P4 | /direct's index step gives the no-test lines parts | P3 | doing |
+| P4 | /direct's index step gives the no-test lines parts | P3 | done bf21326e |
 
 ## Open questions
 
