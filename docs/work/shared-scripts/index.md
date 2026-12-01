@@ -21,3 +21,4 @@ none
 
 ## Rulings
 - 2026-12-01, 2026-12-01, P1 (direct): every test under skills/build/scripts/test moves to skills/direct/scripts/test unchanged except paths; test/run-all-test.sh, test/lint-portable-test.sh, questions-test.sh, fix-lines-skills-test.sh and lint-helper-git-test.sh may change: the skills/build/ paths and Fix text they pin become skills/direct/, because US-1 moves those files
+- 2026-12-01, 2026-12-01, P1 (direct): test/one-lane-files-test.sh may change: its folder becomes skills/direct (drop-build US-1.AC2 kept the shared files in build/; this spec's US-1 moves them), every file it lists still must exist
