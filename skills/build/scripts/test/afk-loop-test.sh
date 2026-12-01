@@ -47,6 +47,13 @@ check "blocked stops"  1 "afk-loop: blocked, run /unblock: T01 blocked: ask-user
 check "unblock cmd"    1 "/unblock $d/r/docs/work/x/index.md\"" block
 check "stuck stops"    1 "afk-loop: build made no progress" stuck
 check "bad PASS stops" 1 "afk-loop: review.md says PASS but wf check-review disagrees: docs/work/x/review.md:7: OPEN is not none" badpass
+# the pane title names the worktree, so two AFK runs never show the same title
+export AFK_TTY=$d/tty; rm -f "$AFK_TTY"; check "title names worktree" 1 "afk-loop: blocked" block
+for want in 'AFK r running [1] /direct' 'AFK r BLOCKED'; do
+  grep -qF "$want" "$AFK_TTY" 2>/dev/null || { echo "FAIL pane title missing '$want': $(tr -d '\033\007' < "$AFK_TTY" 2>/dev/null)"
+    echo "Fix: in afk-loop's title(), print 'AFK <worktree folder name> <status>' to \${AFK_TTY:-/dev/tty}."; fail=1; }
+done
+unset AFK_TTY
 # every headless session gets AskUserQuestion removed; /encode-comments <Base> AFK runs right before each /final-review
 export CALLS=$d/calls; rm -f "$CALLS"; check "calls logged" 0 "afk-loop: PASS" ok
 grep -v -q -- '--disallowedTools.*AskUserQuestion' "$CALLS" && { echo "FAIL a session ran without AskUserQuestion disallowed"; fail=1; }
