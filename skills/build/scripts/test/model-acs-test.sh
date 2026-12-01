@@ -26,5 +26,18 @@ fix="is judged by what the model says, which no test can run. Fix: split it into
 spec "$d/ac1.md" "- US-1.AC1: Given a CRM push request, when the agent answers, then it says it can't do that from this chat."
 expect "US-1.AC1 agent answers" 1 "$d/ac1.md:20: US-1.AC1 $fix" check-spec "$d/ac1.md"
 
+spec "$d/ac2.md" \
+  "- US-1.AC1: Given x, When The Model Replies, then y." \
+  "- US-1.AC2: Given x, when the ASSISTANT responds, then y." \
+  "- US-1.AC3: Given x, When the answer is SHOWN, then y." \
+  "- US-1.AC4: Given x, when the answer is read, then y." \
+  "- US-1.AC5: Given x, when asked, then The Agent's Search keeps the earlier filters." \
+  "- US-1.AC6: Given x, when asked, then the agent’s search keeps the earlier filters." \
+  "- US-1.AC7: GIVEN ANY ANSWER, when asked, then y." \
+  "- US-1.AC8: Given any answer, when the model replies, then y."
+want=
+for n in 1 2 3 4 5 6 7 8; do want="$want$d/ac2.md:$((19 + n)): US-1.AC$n $fix"$'\n'; done
+expect "US-1.AC2 every phrase, any case, one line per AC" 1 "${want%$'\n'}" check-spec "$d/ac2.md"
+
 [ $fail = 0 ] && echo "OK model-acs-test"
 exit $fail
