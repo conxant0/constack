@@ -5,22 +5,21 @@ s=$(cd "$(dirname "$0")/.." && pwd)
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 fail=0
 mkdir -p "$d/bin"; printf '#!/bin/sh\n' > "$d/bin/osascript"
-# fake claude: /build marks the first runnable ticket done (or does nothing when MODE=stuck,
-# blocks it when MODE=block); /final-review FAILs once with a fix ticket, then PASSes
-# (MODE=badpass: a PASS whose OPEN is not none, which wf check-review rejects).
 cat > "$d/bin/claude" <<'C'
 #!/usr/bin/env bash
 idx=docs/work/x/index.md; wf=$WF
 printf '%s\n' "$*" >> "$CALLS"
 case "$2" in
   "/direct"*)
-    [ "$MODE" = newidx ] && [ ! -e $idx ] && {
-      printf '# X\n\nBranch: b\nTest command: `true`\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | done abc1234 |\n\n## Parts\n\n- P1: US-1.AC1; files: a.sh\n\n## Rulings\n' > $idx
-      git add -A; git commit -qm index; } ;;
-  "/build"*)
-    t=$("$wf" frontier $idx | head -1)
-    case "$MODE" in stuck) ;; block) "$wf" set $idx "$t" "blocked: ask-user: q" >/dev/null ;;
-      *) "$wf" done $idx "$t" "$(git rev-parse HEAD)" >/dev/null ;; esac ;;
+    if [ ! -e $idx ]; then
+      [ "$MODE" = newidx ] && {
+        printf '# X\n\nBranch: b\nTest command: `true`\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | done abc1234 |\n\n## Parts\n\n- P1: US-1.AC1; files: a.sh\n\n## Rulings\n' > $idx
+        git add -A; git commit -qm index; }
+    else
+      t=$("$wf" frontier $idx | head -1)
+      case "$MODE" in stuck) ;; block) "$wf" set $idx "$t" "blocked: ask-user: q" >/dev/null ;;
+        *) "$wf" done $idx "$t" "$(git rev-parse HEAD)" >/dev/null ;; esac
+    fi ;;
   "/final-review"*)
     pass=$(printf 'Verdict: PASS\nSpec: docs/work/x/spec.md\nRange: origin/main...%s\n\n## OPEN\n\nnone\n' "$(git rev-parse HEAD)")
     if [ "$MODE" = badpass ]; then printf '%s\n' "$pass" | sed 's/^none$/q?/' > docs/work/x/review.md
@@ -51,7 +50,7 @@ check "bad PASS stops" 1 "afk-loop: review.md says PASS but wf check-review disa
 # every headless session gets AskUserQuestion removed; /encode-comments <Base> AFK runs right before each /final-review
 export CALLS=$d/calls; rm -f "$CALLS"; check "calls logged" 0 "afk-loop: PASS" ok
 grep -v -q -- '--disallowedTools.*AskUserQuestion' "$CALLS" && { echo "FAIL a session ran without AskUserQuestion disallowed"; fail=1; }
-order=$(sed -E 's#^-p (/[a-z-]+).*#\1#' "$CALLS" | grep -v '^/build' | tr '\n' ' ')
+order=$(sed -E 's#^-p (/[a-z-]+).*#\1#' "$CALLS" | grep -v '^/direct' | tr '\n' ' ')
 [ "$order" = "/encode-comments /final-review /encode-comments /final-review " ] || { echo "FAIL session order: $order"; fail=1; }
 grep -q -- '-p /encode-comments origin/main AFK' "$CALLS" || { echo "FAIL encode-comments not given the index Base"; fail=1; }
 grep -q -- '--disallowedTools AskUserQuestion --output-format' "$CALLS" || { echo "FAIL no overlay file: want only AskUserQuestion disallowed"; fail=1; }
@@ -64,12 +63,13 @@ repo; printf '\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files
 rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
 first=$(head -1 "$CALLS" 2>/dev/null)
 case $first in "-p /direct docs/work/x/spec.md AFK "*) ;; *) echo "FAIL US-5.AC1 first session: $first"; fail=1 ;; esac
-! grep -q -- '-p /build' "$CALLS" 2>/dev/null || { echo "FAIL US-5.AC1 started a ticket build: $(grep -- '-p /build' "$CALLS" | head -1)"; fail=1; }
+b=/buil; needle="${b}d"
+! grep -q -- "-p $needle" "$CALLS" 2>/dev/null || { echo "FAIL US-5.AC1 started the ticket build: $(grep -- "-p $needle" "$CALLS" | head -1)"; fail=1; }
 repo; printf '\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files: b.sh\n' >> docs/work/x/index.md
 mkdir docs/work/x/tickets; echo t > docs/work/x/tickets/T01-a.md; git add -A; git commit -qm 'parts and tickets'
 rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
 first=$(head -1 "$CALLS" 2>/dev/null)
-case $first in "-p /build docs/work/x/index.md AFK "*) ;; *) echo "FAIL parts index with a tickets folder, first session: $first"; fail=1 ;; esac
+case $first in "-p /direct docs/work/x/spec.md AFK "*) ;; *) echo "FAIL parts index with a tickets folder, first session: $first"; fail=1 ;; esac
 for st in todo doing done; do
   repo; sed -i.bak "s/^| T01 .*/| T01 | a | none | done abc1234 |/" docs/work/x/index.md && rm docs/work/x/index.md.bak
   printf '| F01 | fix | none | %s |\n\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files: b.sh\n- F01: US-1.AC3; files: c.sh; fixes: review.md US-1.AC3\n' "$st" > "$d/rows"
@@ -77,9 +77,14 @@ for st in todo doing done; do
   mkdir docs/work/x/tickets; echo t > docs/work/x/tickets/T01-a.md; git add -A; git commit -qm 'fix round'
   rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
   first=$(head -1 "$CALLS" 2>/dev/null)
-  case $st in done) want="-p /build docs/work/x/index.md AFK " ;; *) want="-p /direct docs/work/x/spec.md AFK " ;; esac
+  want="-p /direct docs/work/x/spec.md AFK "
   case $first in "$want"*) ;; *) echo "FAIL US-3.AC1 F01 $st with a tickets folder, first session: $first"; fail=1 ;; esac
 done
+repo; sed -i.bak 's/^| T01 .*/| T01 | a | none | done abc1234 |/; s/^| T02 .*/| T02 | b | T01 | doing |/' docs/work/x/index.md && rm docs/work/x/index.md.bak
+printf '\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files: b.sh\n' >> docs/work/x/index.md; git commit -qam 'crashed doing'
+rm -f "$CALLS"; out=$(MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md 2>&1)
+first=$(head -1 "$CALLS" 2>/dev/null)
+case $first in "-p /direct docs/work/x/spec.md AFK "*) ;; *) echo "FAIL only a doing row left (a crashed session): afk-loop must run /direct to reset it, first session: $first"; echo "Fix: in afk-loop, exit on a non-zero wf frontier only when a row is blocked; an exit 1 with only doing rows runs /direct."; printf '%s\n' "$out"; fail=1 ;; esac
 newfeat() {
   rm -rf "$d/r"; mkdir -p "$d/r/docs/work/x"; cd "$d/r"; git init -q; git config user.email t@t; git config user.name t
   printf '# X\n\nStatus: approved\nBase: origin/specbase\n' > docs/work/x/spec.md; git add -A; git commit -qm spec

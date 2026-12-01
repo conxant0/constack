@@ -24,7 +24,7 @@ Date: <YYYY-MM-DD>
 ## Structure
 
 `wf size`: <its lines, or "none">
-<At most 5: file:line, the problem, the smaller structure that removes it, and the F<nn> ticket or `declined`. "none" if none.>
+<At most 5: file:line, the problem, the smaller structure that removes it, and the F<nn> fix line or `declined`. "none" if none.>
 
 ## Security
 
@@ -46,12 +46,12 @@ Safe because: <the one fact>. Proof: `<command>` -> <output, or "unproven">.
 
 ## Check warnings
 
-<`- ` and each line of check-warnings.log, then `real: <reason> (F<nn>)`, `real: <reason> (fixed in <ticket id>)` (a ticket the index records done) or `false alarm: <reason>`. "none" if the log is missing or empty.>
+<`- ` and each line of check-warnings.log, then `real: <reason> (F<nn>)`, `real: <reason> (fixed in F<nn>)` (a fix line the index records done) or `false alarm: <reason>`. "none" if the log is missing or empty.>
 
-## Fix tickets
+## Fix lines
 
-<F01 <title>: fixes <AC id or finding>. "none" if PASS.>
+<One fix line each: F01 <title>: fixes <AC id or finding>. "none" if PASS.>
 
 ## OPEN
 
-<Findings that cannot become a testable ticket (design-level), for the user. "none" if none.>
+<Findings that cannot become a testable fix line (design-level), for the user. "none" if none.>

@@ -15,7 +15,7 @@ head=$(git -C "$R" rev-parse HEAD)
 printf '| T03 | x | none | done abc12345 |\n| T04 | z | none | done def67890 |\n| T05 | y | none | todo |\n' > "$R/docs/work/f/index.md"
 review() {
   { echo 'Verdict: FAIL'; echo 'Spec: docs/work/f/spec.md'; echo "Range: $head...$head"
-    echo; echo '## Fix tickets'; echo 'F01 x: fixes US-1.AC1'
+    echo; echo '## Fix lines'; echo 'F01 x: fixes US-1.AC1'
     echo; echo '## OPEN'; echo 'none'
     echo; echo '## Check warnings'; for r in "$@"; do echo "$r"; done
   } > "$R/docs/work/f/review.md"
@@ -23,7 +23,7 @@ review() {
 review_pass() {
   { echo 'Verdict: PASS'; echo 'Spec: docs/work/f/spec.md'; echo "Range: $head...$head"
     echo; echo '## Acceptance criteria'; echo '| AC | Test | Test checks the AC | Note |'; echo '| US-1.AC1 | t | yes | |'
-    echo; echo '## Fix tickets'; echo 'none'
+    echo; echo '## Fix lines'; echo 'none'
     echo; echo '## OPEN'; echo 'none'
     echo; echo '## Check warnings'; for r in "$@"; do echo "$r"; done
   } > "$R/docs/work/f/review.md"
@@ -89,7 +89,7 @@ review_beh() {
   { echo 'Verdict: PASS'; echo 'Spec: docs/work/f/spec.md'; echo "Range: $head...$e"
     echo; echo '## Acceptance criteria'; echo '| AC | Test | Test checks the AC | Note |'; echo '| US-1.AC1 | t | yes | |'
     echo; echo '## Behaviour'; echo; for r in "$@"; do echo "$r"; done
-    echo; echo '## Fix tickets'; echo 'none'
+    echo; echo '## Fix lines'; echo 'none'
     echo; echo '## OPEN'; echo 'none'
   } > "$R/docs/work/f/review.md"
 }

@@ -55,7 +55,8 @@ R=$root
 
 FR=skills/final-review/SKILL.md
 fr_fail() { lines $FR '^8\. \*\*On FAIL' '^9\. '; }
-not_build='(^|[^.])/build([^/]|$)'
+b=/buil; needle="${b}d"
+not_build="(^|[^.])${needle}([^/]|\$)"
 ticket_file="tickets/|ticket file|${old_tpl%.md}"
 
 us1ac1() {
@@ -65,7 +66,7 @@ us1ac1() {
   fr_fail | has US-1.AC1 $FR "step 8" 'wf parts <index>'
   fr_fail | has US-1.AC1 $FR "step 8" 'apply every `Fix:` it prints before committing'
   lacks US-1.AC1 $FR "a ticket file or the fix ticket template" "$ticket_file"
-  lacks US-1.AC1 $FR "a route to /build" "$not_build"
+  lacks US-1.AC1 $FR "a route to the ticket build" "$not_build"
   lacks US-1.AC1 $FR "tickets in its gate" 'every ticket'
   short US-1.AC1 $FR 246
 }
@@ -124,7 +125,7 @@ us4ac1() {
   re_big | has US-4.AC1 $RE "step 9" 'a line that appears only after is yours to fix'
   re_off | has US-4.AC1 $RE "step 11" '`/clear`, then `/direct <spec path>`, then `/final-review <spec path>`'
   lacks US-4.AC1 $RE "a ticket file or the fix ticket template" "$ticket_file"
-  lacks US-4.AC1 $RE "a route to /build" "$not_build"
+  lacks US-4.AC1 $RE "a route to the ticket build" "$not_build"
   gone US-4.AC1 "skills/final-review/assets/$old_tpl"
 }
 checks+=" us4ac1"

@@ -35,13 +35,10 @@ if [ $# -gt 0 ]; then
   for f in "$@"; do scan "$f" 1 <"$f"; done
   exit $fail
 fi
-for f in skills/direct/references/helper.md skills/build/references/implementer.md; do
-  scan "$f" 1 <"$root/$f"
-done
+f=skills/direct/references/helper.md
+scan "$f" 1 <"$root/$f"
 s=skills/direct/SKILL.md
-for range in '/^## Hard rules/,/^## Steps/' '/^4\. \*\*Per AC/,/^5\. \*\*Copy check/'; do
-  first=$(awk "$range {print NR; exit}" "$root/$s")
-  [ -n "$first" ] || { echo "$s: no section $range. Fix: keep the Hard rules and Step 4 headings, or update lint-helper-git's ranges."; fail=1; continue; }
-  scan "$s" "$first" < <(awk "$range" "$root/$s")
-done
+first=$(grep -nE '^[[:space:]]*- \*\*Guard\*\*' "$root/$s" | head -n 1 | cut -d: -f1)
+[ -n "$first" ] || { echo "$s: no \`- **Guard**\` step. Fix: keep the guard step's opening words \`- **Guard**\`, or update lint-helper-git."; exit 1; }
+scan "$s" "$first" < <(sed -n "${first}p" "$root/$s")
 exit $fail

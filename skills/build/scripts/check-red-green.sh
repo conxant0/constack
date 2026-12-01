@@ -35,8 +35,9 @@ cd "$wt" || { echo "ERROR cannot cd to $wt. Fix: pass the worktree path from the
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "ERROR worktree has uncommitted changes. Fix: the implementer commits or discards them (git -C <worktree> status), then re-run."; exit 2; }
 head=$(git rev-parse HEAD)
 branch=$(git symbolic-ref -q --short HEAD || echo "$head")
-patch=$(mktemp)
-trap 'git checkout -q -f "$branch" 2>/dev/null; rm -f "$patch"' EXIT
+patch=$(mktemp) rulings=$(mktemp)
+trap 'git checkout -q -f "$branch" 2>/dev/null; rm -f "$patch" "$rulings"' EXIT
+[ -z "$ticket" ] || cp "$ticket" "$rulings"
 [ -z "$ticket" ] || git merge-base --is-ancestor "$start" "$head" 2>/dev/null || { echo "ERROR ticket start $start is not an ancestor of HEAD. Fix: pass the BASE the ticket was dispatched from."; exit 2; }
 
 last_line() { # most telling line of a test run's output
@@ -74,7 +75,7 @@ ruling_for() { # the first ruling line for exact path $1: Approach of a ticket, 
   local sec=Approach pre='^(- )?Ruling [^ ]+ [(][^()]*$'
   [ -z "$part" ] || { sec=Rulings; pre='^- [^ ,]+, [^()]*[(][^()]*$'; }
   KEY="): $1 may change:" SEC=$sec PRE=$pre awk '/^## / { on = substr($0, 4) == ENVIRON["SEC"]; next }
-    on && (p = index($0, ENVIRON["KEY"])) && substr($0, 1, p - 1) ~ ENVIRON["PRE"] { print; exit }' "$ticket"
+    on && (p = index($0, ENVIRON["KEY"])) && substr($0, 1, p - 1) ~ ENVIRON["PRE"] { print; exit }' "$rulings"
 }
 finding() {
   if [ "$1" = block ]; then echo "FAIL $2 $3: $4. Fix: $5"; fail=1; else

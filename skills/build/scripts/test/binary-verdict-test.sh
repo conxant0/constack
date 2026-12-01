@@ -9,7 +9,7 @@ echo a > "$d/src/a.py"; git -C "$d" add -A; git -C "$d" commit -qm base; end=$(g
 R=$d/docs/work/x/review.md
 review() {
   local tk=none; [ "$1" = FAIL ] && tk='F01 a: fixes US-1.AC2'
-  printf '# X: final review\n\nVerdict: %s\nSpec: docs/work/x/spec.md\nRange: main...%s\nMode: full\nDate: 2026-11-27\n\n## Acceptance criteria\n\n| AC | Red commit | Test checks the AC | Note |\n|---|---|---|---|\n| US-1.AC1 | abc | yes | |\n| US-1.AC2 | def | %s | %s |\n\n## Fix tickets\n\n%s\n\n## OPEN\n\nnone.\n' "$1" "$end" "$2" "$3" "$tk" > "$R"
+  printf '# X: final review\n\nVerdict: %s\nSpec: docs/work/x/spec.md\nRange: main...%s\nMode: full\nDate: 2026-11-27\n\n## Acceptance criteria\n\n| AC | Red commit | Test checks the AC | Note |\n|---|---|---|---|\n| US-1.AC1 | abc | yes | |\n| US-1.AC2 | def | %s | %s |\n\n## Fix lines\n\n%s\n\n## OPEN\n\nnone.\n' "$1" "$end" "$2" "$3" "$tk" > "$R"
 }
 expect() {
   local out rc; out=$("$wf" check-review "$R" 2>&1); rc=$?
