@@ -33,8 +33,8 @@ for c in guard-patch; do
   [ "$(CHECKS_CONF=$d/other.conf "$s/wf" mode $c)" = warn ] || bad "AC12 $c with other.conf"
 done
 [ "$(CHECKS_CONF=$d/missing.conf "$s/wf" mode delivers)" = block ] || bad "AC12 delivers default is not block"
-mkdir -p "$d/sk/scripts"; cp "$s/wf" "$s/test-re.sh" "$s/ac-covered.sh" "$d/sk/scripts/"; printf 'wording=block\n' > "$d/sk/checks.conf"
-[ "$(unset CHECKS_CONF; "$d/sk/scripts/wf" mode wording)" = block ] || bad "wf mode without CHECKS_CONF did not read checks.conf one folder above scripts/"
+mkdir -p "$d/sk/scripts"; cp "$s/wf" "$s/test-re.sh" "$s/ac-covered.sh" "$d/sk/scripts/"; printf 'guard-patch=block\n' > "$d/sk/checks.conf"
+[ "$(unset CHECKS_CONF; "$d/sk/scripts/wf" mode guard-patch)" = block ] || bad "wf mode without CHECKS_CONF did not read checks.conf one folder above scripts/"
 
 printf 'delivers=maybe\n' > "$d/bad.conf"
 out=$(CHECKS_CONF=$d/bad.conf "$s/check-red-green.sh" "$r" "$base" "$FX_VERIFY" "$t"); rc=$?
