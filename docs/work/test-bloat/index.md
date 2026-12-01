@@ -12,6 +12,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P1 | remove the wording check and banned tests | none | done 6b1798c7 |
 | P2 | spec and parts checks | P1 | done 0c044d2c |
 | P3 | rules and docs | P2 | done 9763ac95 |
+| P4 | /direct's index step gives the no-test lines parts | P3 | todo |
 
 ## Open questions
 
@@ -26,6 +27,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - P1: none (removal); files: skills/, test/, install.sh, README.md, TODOS.md
 - P2: US-1.AC1, US-1.AC2, US-1.AC3, US-1.AC4, US-2.AC1, US-2.AC2; files: skills/build/scripts/wf, skills/build/scripts/test/, skills/build/scripts/check-red-green.sh
 - P3: none (wording); files: skills/, CLAUDE.md, DECISIONS.md, README.md
+- P4: none (wording); files: skills/direct/SKILL.md
 
 ## Rulings
 - 2026-12-01, Q1 (fable): parts for the no-test lines; reproduced: P1 removal / P2 ACs / P3 wording passes wf parts and frontier prints P1, and the frozen check only looks after each red commit; decided: three chained parts, removals first; why: the spec's Decisions deliver these lines as none parts, and removals after the reds would trip the frozen check
@@ -42,3 +44,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-01, P1 (direct): skills/build/scripts/test/warn-log-test.sh, warn-log-git-test.sh and check-review-warnings-test.sh may change: sample check name wording to guard-patch
 - 2026-12-01, P1 (direct): deleted by the approved spec's removal lines, no escalation (spec Decisions): wording-test, review-lanes-wording-test, mutate-copy-test, no-quick-test, decisions-code-review-test, test-reuse-test, behaviour-pass-test (whole files); wording cases in modes-test, shipped-modes-test, run-all-test, one-lane-files-test; gone/lacks/has checks in fix-lines-skills-test; old-ticket-build checks and tickets-folder fixtures in afk-loop-test, drop-build-afk-loop-test, drop-build-wf-test, final-gate-parts-test, fix-lines-wf-test, parts-test, delivers-part-test; the slice check in review-lanes-no-test-command-test; instruction checks in dup-test-helpers-test, state-machine-test, lint-helper-git-test; the decide.md bullet check in model-acs-test
 - 2026-12-01, lead (afk): wf scope lists docs/work/test-dedupe/spec.md; it changed in 8d73ae2, the owner's spec-prep commit before this build began (its Manual check now names what the spec check prints, for this spec's Manual check 2); no part changed it
+- 2026-12-01, P4 (fable): /direct Step 2 never says how a spec's Changes without a test lines become parts; reproduced: SKILL.md Step 2 says solo is one row holding every AC, and this run needed Q1; decided: one sentence in Step 2 plus spec wording line 3 extended, built as new last part P4 none (wording); why: the spec's Decisions already say a part delivers these lines, so this finishes P3 (preference 2)
