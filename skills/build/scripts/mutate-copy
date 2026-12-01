@@ -78,9 +78,7 @@ def passes(command):
 
 
 def main(argv):
-    if "--" not in argv:
-        argv = argv + ["--"]
-    cut = argv.index("--")
+    cut = argv.index("--") if "--" in argv else len(argv)
     args, command = argv[:cut], argv[cut + 1:]
     base, only, files = None, set(), []
     while args:
