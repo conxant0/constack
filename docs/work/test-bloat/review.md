@@ -18,6 +18,7 @@ Date: 2026-12-01
 | US-2.AC2 | 0c044d2 (guard) | yes | Mutation patch adds a refusal of a deleted test file to check-red-green.sh, which the AC forbids; the test passes at origin/main and at d5d6ba2 (before the part), so the AC was true before. |
 
 - US-1.AC1: Matching "<builder|agent|...> reads" anywhere in the line instead of only in the When still passes the full suite (`test/run-all.sh`, measured), so "the When alone decides" is untested: with the patch, `- US-1.AC1: Given the helper reads the config, when the script runs, then it exits 2.` prints the wording line and exits 1; at HEAD it prints nothing, exit 0.
+- US-1.AC1 (second gap): letting one word sit between the keyword and "reads" (`(builder|...|model)( [a-z]+)? reads`) also passes model-acs-test.sh, so "directly followed by reads" is untested: `- US-1.AC1: Given a page, when the reviewer later reads it, then it shows the price.` prints nothing at HEAD.
 - US-1.AC4: Testing the wording rule before the model rule still passes: o1 has no AC that matches both, so "the model rule first, then US-1.AC1's" is untested. With the patch, `- US-1.AC1: Given any answer, when the agent reads it, then it says hi.` prints the wording line; at HEAD it prints the model line.
 
 ## Full suite
