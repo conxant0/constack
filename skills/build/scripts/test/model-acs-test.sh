@@ -73,8 +73,11 @@ expect "wording US-1.AC1 every When, any case" 1 "${want%$'\n'}" check-spec "$d/
 
 spec "$d/w3.md" \
   "- US-1.AC1: Given a config with a bad mode, when the script reads the file, then it exits 2." \
-  "- US-1.AC2: Given a page, when a customer reads it, then it shows the price."
-expect "wording US-1.AC1 a script or a customer reading prints nothing" 0 "" check-spec "$d/w3.md"
+  "- US-1.AC2: Given a page, when a customer reads it, then it shows the price." \
+  "- US-1.AC3: Given the helper reads the config, when the script runs, then it exits 2." \
+  "- US-1.AC4: Given a step, when it runs, then the builder reads the log." \
+  "- US-1.AC5: Given a page, when the reviewer later reads it, then it shows the price."
+expect "wording US-1.AC1 a script or a customer reading, reads outside the When, or a word before reads prints nothing" 0 "" check-spec "$d/w3.md"
 
 removefix='only says a removed thing stays removed. Fix: move it under "## Changes without a test" as "- removal: <what goes>"; if the code removes it while running, say what the code does in the Then (then the installer deletes the link).'
 spec "$d/r1.md" "- US-1.AC1: Given the skills folder, when it is listed, then the quick skill no longer exists and no instruction refers to it."
