@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | model-acs | none | doing |
+| P1 | model-acs | none | done f881ee4a |
 
 ## Open questions
 
