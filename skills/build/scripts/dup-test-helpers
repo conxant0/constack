@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -u
+export LC_ALL=C
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/test-re.sh"
+die() { echo "ERROR dup-test-helpers: $1. Fix: $2"; exit 2; }
+usage='run dup-test-helpers <BASE> [--log <feature-dir>] from the repo root.'
+log=
+case $# in
+  1) ;;
+  3) [ "$2" = --log ] && [ -n "$3" ] || die 'wrong arguments' "$usage"; log=$3 ;;
+  *) die 'wrong arguments' "$usage" ;;
+esac
+git rev-parse --show-toplevel >/dev/null 2>&1 || die 'not in a git repo' 'run it from the root of the branch under review.'
+git rev-parse -q --verify "$1^{commit}" >/dev/null || die "$1 is not a commit" "pass the index's Base (e.g. origin/main), and run git fetch if it is a remote branch."
+[ -z "$log" ] || [ -d "$log" ] || die "--log directory $log does not exist" 'pass docs/work/<feature>, the folder holding the spec.'
+
+diff=$(git -c core.quotePath=false diff --no-color --no-ext-diff --no-renames --src-prefix=a/ --dst-prefix=b/ -U0 "$1...HEAD" 2>/dev/null) \
+  || die "cannot diff $1...HEAD" 'run git fetch --unshallow, or pass a Base that shares history with HEAD.'
+printf '%s\n' "$diff" | awk '
+  /^diff --git / { path = ""; grp = ""; hunk = 0; pend = ""; next }
+  !hunk && /^[+][+][+] / {
+    path = substr($0, 5); grp = ""
+    if (path == "/dev/null") { path = ""; next }
+    path = substr(path, 3)
+    if (path ~ /[.]py$/) grp = "py"; else if (path ~ /[.][cm]?[jt]sx?$/) grp = "js"
+    next
+  }
+  /^@@/ { hunk = 1; pend = ""; next }
+  hunk && grp != "" && /^[+]/ {
+    s = substr($0, 2)
+    if (pend != "") { r = scan(s); if (r == 1) print grp "\t" pend "\t" path; if (r >= 0) pend = ""; next }
+    n = (grp == "py") ? py(s) : js(s); if (n != "") print grp "\t" n "\t" path
+    next
+  }
+  { pend = "" }
+  function name(s) { match(s, /^[A-Za-z_$][A-Za-z0-9_$]*/); return substr(s, 1, RLENGTH) }
+  function py(s,   n) {
+    if (sub(/^(async[ \t]+)?def[ \t]+/, "", s) || sub(/^class[ \t]+/, "", s)) {
+      n = name(s)
+      if (n ~ /^(test_|Test)/) return ""
+      return n
+    }
+    return ""
+  }
+  function js(s,   n) {
+    sub(/^export[ \t]+/, "", s)
+    if (sub(/^(async[ \t]+)?function[ \t]*[*]?[ \t]*/, "", s)) return name(s)
+    if (!sub(/^const[ \t]+/, "", s)) return ""
+    n = name(s); if (n == "") return ""
+    s = substr(s, RLENGTH + 1)
+    if (!sub(/^[ \t]*(:[^=]*)?=[ \t]*/, "", s)) return ""
+    sub(/^async[ \t]+/, "", s)
+    if (s ~ /^function([^A-Za-z0-9_$]|$)/ || s ~ /^[A-Za-z_$][A-Za-z0-9_$]*[ \t]*=>/) return n
+    sub(/^<[^>]*>[ \t]*/, "", s)
+    if (substr(s, 1, 1) != "(") return ""
+    depth = 0; r = scan(s)
+    if (r == -1) pend = n
+    return r == 1 ? n : ""
+  }
+  function scan(s,   i, c) {
+    for (i = 1; i <= length(s); i++) {
+      c = substr(s, i, 1)
+      if (c == "(") depth++
+      else if (c == ")" && --depth == 0) return substr(s, i + 1) ~ /^[ \t]*(:[^=]*)?=>/
+    }
+    return -1
+  }' | while IFS=$'\t' read -r grp name path; do
+  [[ $path =~ $test_re ]] && printf '%s\t%s\t%s\n' "$grp" "$name" "$path"
+done | sort -u -t $'\t' -k1,1 -k2,2 -k3,3 | awk -F '\t' '
+  function flush() { if (cnt >= 2) print key "\t" files; cnt = 0; files = "" }
+  ($1 "\t" $2) != gk { flush(); gk = $1 "\t" $2; key = $2 }
+  { files = files (cnt++ ? ", " : "") $3 }
+  END { flush() }' | sort -t $'\t' -k1,1 -k2,2 | while IFS=$'\t' read -r name files; do
+  echo "$files: $name. Fix: move $name into one shared test file (conftest.py for pytest fixtures, a shared helpers module for the rest) and import it from there."
+  [ -z "$log" ] || "$here/wf" warn-log "$log" dup-test-helpers final-review "$files: $name"
+done
+exit 0
