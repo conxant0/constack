@@ -95,7 +95,7 @@ expect "removal US-1.AC2 every phrase, any case" 1 "${want%$'\n'}" check-spec "$
 spec "$d/r3.md" "- US-1.AC1: Given a link whose target no longer exists, when the installer runs, then the link is deleted and it prints pruned."
 expect "removal US-1.AC2 the phrase in the Given prints nothing" 0 "" check-spec "$d/r3.md"
 
-cwt() { # cwt <spec> <line>...: put a "## Changes without a test" section holding the lines before ## Decisions
+cwt() {
   local f=$1; shift
   printf '%s\n' "$@" > "$d/cwt.lines"
   awk -v lf="$d/cwt.lines" '/^## Decisions/ { print "## Changes without a test"; print ""; while ((getline l < lf) > 0) print l; print "" } { print }' "$f" > "$f.t" && mv "$f.t" "$f"
