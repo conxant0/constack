@@ -22,7 +22,7 @@ As the owner, I want every installed path a skill, reference, hook or doc names 
 
 - Testing seams: the installed-path check's exit code and printed lines; `wf base` run from a temp home built the way skillshare links folders.
 - Where the files go: into the direct skill's folder (`scripts/`, `references/`, `checks.conf`), because /direct is the one build lane left and its folder already installs. A stub SKILL.md in build/ would list a fake skill; a skillshare setting would break other installs.
-- What the check reads: every file in the repo except the work folders and the decisions log, which record history. It reads `~/.claude/skills/<x>/...`, `$HOME/.claude/skills/<x>/...` and `${CLAUDE_SKILL_DIR}/../<x>/...`; a `<x>` holding `<`, `*` or `$` is a placeholder and is skipped.
+- What the check reads: every file git tracks in the repo (every file under the folder when it is not a git repo) except the work folders and the decisions log, which record history. It reads `~/.claude/skills/<x>/...`, `$HOME/.claude/skills/<x>/...` and `${CLAUDE_SKILL_DIR}/../<x>/...`; a `<x>` holding `<`, `*` or `$` is a placeholder and is skipped.
 - Old path: no shim, since skillshare would not install it either. An afk-loop started from the old path must be restarted from the new one after merge (said in the PR and the README).
 
 ## Out of Scope
