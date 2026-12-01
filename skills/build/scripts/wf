@@ -120,6 +120,7 @@ check_spec() {
     /^(Branch|Base|Date): *[^ <]/ { k=$0; sub(/:.*/, "", k); has[k]=1 }
     /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); at[sec]=NR; next }
     sec != "" && /[^ ]/ { body[sec]=1 }
+    sec == "Changes without a test" && /[^ ]/ && !/^- (removal|wording): +[^ ]/ { p(NR, "this line under \"## Changes without a test\" does not start \"- removal: \" or \"- wording: \". Fix: start it with one of them, followed by what changes, or write it as an AC if a user or caller would notice it break.") }
     /OPEN:/ { open_[++no]=NR }
     /^### US-[0-9]+ / { n=$2; sub(/^US-/, "", n); n+=0
       if (n != story + 1) p(NR, "US-" n " out of order, want US-" story + 1 " here")
