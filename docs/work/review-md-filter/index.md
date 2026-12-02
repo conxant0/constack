@@ -11,7 +11,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | check-review counts instruction .md files as product code | none | done ba619392 |
 | P2 | TODOS entry keeps only what is still open | P1 | done 2bb69f30 |
-| P3 | final review names the same documents as the check | P2 | doing |
+| P3 | final review names the same documents as the check | P2 | done bc7799ef |
 
 ## Open questions
 
