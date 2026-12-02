@@ -137,6 +137,7 @@ check_spec() {
       if (suf != "" && m != ac) p(NR, id " does not follow AC" m)
       if (suf == "") ac=m
       if ($0 ~ /^- [^:]*: removed [(].+[)][.]? *$/) next
+      if (++counted == 16) over=NR
       if (tolower($0) !~ /given/ || tolower($0) !~ /when/ || tolower($0) !~ /then/) p(NR, id " is not Given / when / then")
       t=$0
       while (match(t, /`[^`]*`/)) t=substr(t, 1, RSTART - 1) " " substr(t, RSTART + RLENGTH)
@@ -158,6 +159,7 @@ check_spec() {
       split("Branch Base Date", w, " ")
       for (i=1; i<=3; i++) if (!has[w[i]]) p(1, "missing \"" w[i] ":\" line")
       if (status == "approved") for (i=1; i<=no; i++) p(open_[i], "OPEN: in an approved spec")
+      if (status == "draft" && over) p(over, counted " criteria in a draft spec, limit 15. Fix: split the spec into smaller specs, each built as its own pull request.")
       if (!story) p(1, "no ### US-n stories")
       split("Out of Scope|Manual check", w, "|")
       for (i=1; i<=2; i++) if (!(w[i] in at)) p(1, "missing section \"## " w[i] "\""); else if (!body[w[i]]) p(at[w[i]], "section \"## " w[i] "\" is empty")
