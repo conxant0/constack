@@ -20,7 +20,7 @@ Each change is to what the behaviour finder's instructions say, so it is a wordi
 ## Changes without a test
 
 - wording: the behaviour finder returns every bug whose money or common is yes, and at most 5 others, on full and delta runs.
-- wording: the behaviour finder's report opens with a coverage list (each changed file and the states considered in it); the reviewer compares it with the branch's changed files and sends the missed files back to the finder once.
+- wording: the behaviour finder's report opens with a coverage list (each changed file and the states considered in it); the reviewer compares it with `git diff --name-only <BASE>...HEAD`, `<BASE>` as the finder was given it (`PREV` on a delta run), and sends the missed files back to the finder once.
 - wording: TODOS gains "Behaviour finder per part: revisit if a full review still misses a bug in a file its coverage list names (finder-cap, 2026-12-02)."
 - wording: TODOS gains "Lighter lane for wording-only specs: revisit after the Base merge lands and 3 wording-only specs have run; measure sessions and commits per spec (finder-cap, 2026-12-02)."
 - wording: TODOS gains "TODOS.md conflicts between branches: both sides append, and it was the conflict in 2 of 3 branches on 2026-12-02; consider `TODOS.md merge=union` in .gitattributes (finder-cap, 2026-12-02)."
