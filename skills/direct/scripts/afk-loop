@@ -65,7 +65,11 @@ run() { # one fresh headless session
 
 merge_base() {
   git fetch -q "${base%%/*}" 2>/dev/null && git rev-parse -q --verify "$base^{commit}" >/dev/null || return 0
-  git merge -q --no-ff --no-edit "$base" >/dev/null 2>&1
+  git merge -q --no-ff --no-edit "$base" >/dev/null 2>&1 && return 0
+  git merge --abort 2>/dev/null
+  notify "merging $base conflicts, merge aborted"
+  echo "Fix: run git merge $base, resolve the conflicts, commit, then run afk-loop again."
+  exit 1
 }
 
 full() {
