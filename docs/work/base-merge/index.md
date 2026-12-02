@@ -24,3 +24,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 ## Rulings
 - 2026-12-02, Q1 (fable): merge before the pre-index session too?; reproduced: the no-index /direct run sits before the round loop; decided: merge before it and at the top of every round; why: story's promise (pref 2)
+- 2026-12-02, Q2 (fable): does a doing F line count for the gate?; reproduced: a doing row first passed the gate as todo; decided: todo only; why: smaller change (pref 2)
