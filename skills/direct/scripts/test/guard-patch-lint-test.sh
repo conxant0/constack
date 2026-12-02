@@ -7,7 +7,7 @@ bad() { echo "FAIL guard-patch-lint-test: $*"; fail=1; }
 . "$(dirname "$0")/lib-fixture.sh"; s=$(cd "$(dirname "$0")/.." && pwd)
 printf 'guard-patch=block\n' > "$d/c.conf"; export CHECKS_CONF=$d/c.conf
 
-lint_guard() { # lint_guard <dir> <patched file> <guard test file>: a guard commit whose Mutation patch breaks <patched file>
+lint_guard() {
   fx_repo "$1"
   base=$(fx_commit "$1" 'chore: lint' tests/lint-x.sh 'grep -qx 1 app.txt' "$2" 'grep -qx 1 app.txt')
   { echo "Mutation: $2: 1 -> 9 -> fails"; echo '```diff'; patch_of "$1" "$2" 'grep -qx 9 app.txt'; echo '```'; } > "$1.body"
