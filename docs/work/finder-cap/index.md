@@ -21,3 +21,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 ## Rulings
 - 2026-12-02, Q1 (fable): which changed files the reviewer compares the behaviour coverage list with on a delta run; reproduced: behaviour.md:7 gives a delta finder only PREV..HEAD, security.md:8 compares Coverage against git diff --name-only <BASE>...HEAD with <BASE>=PREV on delta (SKILL.md:37); decided: git diff --name-only <BASE>...HEAD with <BASE> as the finder got it, no plan-folder skip, callers not compared, spec wording line 2 updated; why: preference 3, delta runs and the security coverage check keep their existing range
+- 2026-12-02, P1 (afk): Test command kept as test/run-all.sh ${PYTEST_PYTHON:-python3} per the 2026-11-28 fable ruling (python set per run); this session ran it with PYTEST_PYTHON=~/.local/share/constack/venv/bin/python3: 46 ok, exit 0; bare python3 here has no pytest
