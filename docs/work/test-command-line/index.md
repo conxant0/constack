@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | review-lanes refuses text after the command | none | done 9d922e7c |
-| P2 | drop the TODOS entry | P1 | todo |
+| P2 | drop the TODOS entry | P1 | doing |
 
 ## Open questions
 
