@@ -22,4 +22,5 @@ none
 - P2: none (wording); files: skills/final-review/SKILL.md
 
 ## Rulings
+- 2026-12-02, P1 (direct): skills/direct/scripts/test/review-lanes-test.sh may change: the two unset=NEEDED header checks become unset=1 (US-1 changes the header from names to a count; approved with the spec)
 
