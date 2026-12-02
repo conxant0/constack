@@ -16,6 +16,8 @@ Synthesize the grill that just happened into a spec. The file is the handoff: ev
 3. **Every AC is testable.** If you could not write a failing test for it ("fast", "intuitive", "clean"), rewrite it with a measurable threshold the grill supports, or mark it `OPEN`. The threshold is the limit or rule itself ("each tool description stays under its cap", "the reply asks before a paid step"), never a copy of today's code: a size against today's total, sentences pinned as they read now, a hand-made capture file. A removal and a change to what a text says are not ACs: they go under `## Changes without a test`, one line each, as `- removal: <what goes>` or `- wording: <what the text now says>`.
 4. **No file paths, function names or signatures.** They go stale. The plan names them.
 5. **Status stays `draft`** until the user explicitly approves and no `OPEN` remains.
+6. **No AC about tests.** Write no criterion whose Then is about a test, a CI job or a test helper. A criterion states what a user or caller would notice.
+7. **One AC per rule, not per input.** Cases that differ only by their input are one criterion that names every case. The build tests it with one table holding a row for each named case.
 
 ## Steps
 
