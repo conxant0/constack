@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | finder return rule, coverage list and TODOS lines | none | todo |
+| P1 | finder return rule, coverage list and TODOS lines | none | doing |
 
 ## Open questions
 
