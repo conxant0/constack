@@ -39,4 +39,5 @@ none
 - 2026-12-02, F02 (direct): merge took main's deletion of behaviour-pass-test.sh, mutate-copy and mutate-copy-test.sh, as the spec's removal line names; wf and review-lanes resolved to origin/main's version exactly
 - 2026-12-02, F02 (afk): resumed an interrupted fix round; F02's merge 389d38f (origin/main d145d0f) is already on HEAD and wf and review-lanes equal d145d0f's version exactly, so no new commit; checked from its start 90915f6
 - 2026-12-02, final (afk): origin/main moved past F02's merge (d145d0f -> 293d461, shared-scripts moves skills/build/scripts to skills/direct/scripts); git merge-tree HEAD origin/main conflicts only in TODOS.md, where main appended two lines after line 5 and F03 rewrote line 6; no fix line covers it, so /final-review decides whether to merge again
+- 2026-12-02, final-review (fable): origin/main moved past F02's merge (d145d0f -> 293d461); reproduced: git merge-tree HEAD origin/main conflicts only in TODOS.md (both sides append after line 5), behaviour.md unchanged on main, merged tree passes test/run-all.sh; decided: no fix line, resolve TODOS.md at PR time keeping all three lines; why: the smaller change (pref 2)
 
