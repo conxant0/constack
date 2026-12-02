@@ -45,6 +45,7 @@ As the owner, I want the spec check to refuse a draft with more than 15 criteria
 - A script that reports tokens and hours for a feature.
 - A test-only delta that follows a review whose Security proof says `unproven`: it carries the finding and fails again until the review is run with `FULL` (0 of 202 reviews say `unproven`).
 - `wf check-review` keeps a review current after a commit that changes only `.md` files, skill and prompt files included (the same at Base); one `wf` filter shared with the test-only delta rule is a TODOS.md entry.
+- Steps in the spec skill for splitting a refused draft into separate specs, each on its own branch with its own pull request: today the skill shows the owner the refusal and asks (no real spec run has hit it; the 130 of 207 specs over 15 criteria were all approved before the limit); a TODOS.md entry.
 
 ## Manual check
 
