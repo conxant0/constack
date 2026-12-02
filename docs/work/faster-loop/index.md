@@ -11,7 +11,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | draft spec size limit | none | done ba090c8b |
 | P2 | review and spec wording | P1 | done b2b98cbb |
-| F01 | test-only delta: skill and prompt files are product code | none | todo |
+| F01 | test-only delta: skill and prompt files are product code | none | doing |
 
 ## Open questions
 
