@@ -23,3 +23,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 ## Rulings
 - 2026-12-02, Q1 (fable): which line and text the size refusal prints; reproduced: a 16-criterion draft passes check-spec today; decided: <file>:<line of the 16th counted criterion>: <N> criteria in a draft spec, limit 15. Fix: split the spec into smaller specs, each built as its own pull request.; why: existing behaviour stays (problems print on their own line, lead check words limits as N ..., limit M)
+- 2026-12-02, final-review (fable): test-only delta after an unproven Security proof copies the finding and fails again until FULL (skills/final-review/SKILL.md:25); decided: Out of Scope line plus TODOS.md entry, no wording change; why: preference 2, the smaller change: 0 of 202 reviews say unproven, and FULL and afk-loop's 3-round cap end the loop
