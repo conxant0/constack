@@ -43,6 +43,7 @@ As the owner, I want the spec check to refuse a draft with more than 15 criteria
 - Fewer bookkeeping commits (about 2% of tokens).
 - A smaller start-up context (it comes from the project file, plugins and connectors, not from this repo).
 - A script that reports tokens and hours for a feature.
+- A test-only delta that follows a review whose Security proof says `unproven`: it carries the finding and fails again until the review is run with `FULL` (0 of 202 reviews say `unproven`).
 
 ## Manual check
 
