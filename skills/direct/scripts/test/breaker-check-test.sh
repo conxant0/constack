@@ -39,5 +39,15 @@ expect "a no row whose patch the tests catch" 1 "FAIL breaker US-1.AC2: FAIL app
 result '| US-1.AC1 | abc | yes | |' "| US-1.AC2 | def | no | Mutation: gone.diff; $TESTS |"
 expect "a row check-mutation cannot check passes its exit 2 through" 2 "$RES:8: US-1.AC2: no patch gone.diff beside the review. Fix: save the production change there with git diff, then re-run."
 
+norow() { echo "FAIL breaker $1: no row in $RES. Fix: run the breaker step for P1 (skills/direct/SKILL.md, Breaker) and add its row."; }
+git -C "$r" rm -rq "$B"; git -C "$r" commit -qm 'no result'
+expect "US-1.AC2: no result file" 1 "$(norow US-1.AC1)
+$(norow US-1.AC2)"
+result '| US-1.AC2 | def | yes | |'
+expect "US-1.AC2: a result missing one row" 1 "$(norow US-1.AC1)"
+result '| US-1.AC1 | abc | maybe | |' '| US-1.AC2 | def | no | the tests mock it |'
+expect "a grade other than yes or no, and a no row with no patch" 1 "FAIL breaker US-1.AC1: grade \"maybe\". Fix: the breaker grades the row yes or no.
+FAIL breaker US-1.AC2: no row has no patch. Fix: write the Note as \"Mutation: <AC id>.diff; <test command>\"."
+
 [ $fail = 0 ] && echo "OK breaker-check-test"
 exit $fail
