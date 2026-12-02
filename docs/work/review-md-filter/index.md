@@ -24,3 +24,4 @@ none
 - P3: none (wording); files: skills/final-review/SKILL.md
 
 ## Rulings
+- 2026-12-03, final-review (fable): instruction file on an exempt path (.claude/docs/, a skill folder named docs/test/tests/fixtures, a README.md in a skill folder) leaves a PASS current; reproduced: exemption-wins probe exit 0 on 7 of 7 paths, same at Base; decided: Out of Scope line plus TODOS.md entry; why: the smaller change, the spec's Decisions chose the exemptions and no tracked file sits on one
