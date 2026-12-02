@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | remove the TODOS entry | none | todo |
+| P1 | remove the TODOS entry | none | doing |
 | P2 | lint-not-test | P1 | todo |
 
 ## Open questions
