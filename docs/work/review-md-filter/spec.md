@@ -37,6 +37,7 @@ As the owner, I want `wf check-review` to count a `.md` file as product code unl
 - A check that a `Carried from ...: no product code changed` line is true.
 - A per-repo list of documents.
 - Any change to when the final review runs a delta or a full review.
+- Making an instruction file win over the document and test exemptions: a `.md` under `.claude/docs/`, a `README.md` inside a skill folder, or a `SKILL.md` or reference file in a skill folder named `docs`, `test`, `tests` or `fixtures` stays not product code, as at Base.
 
 ## Manual check
 
