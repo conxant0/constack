@@ -20,4 +20,12 @@ out=$("$s/check-red-green.sh" "$d/r1" "$base" "$FX_VERIFY"); rc=$?
 grep -qxF "OK   guard US-1.AC1 ${sha:0:8}: Mutation: tests/lint-x.sh: 1 -> 9 -> fails" <<<"$out" || bad "AC1 no OK guard line: $out"
 ! grep -q 'guard-patch' <<<"$out" || bad "AC1 printed a guard-patch line: $out"
 
+n=1
+for t in tests/lint-y-test.sh tests/y-test.sh; do
+  n=$((n + 1)); lint_guard "$d/r$n" "$t" tests/g-test.sh
+  out=$("$s/check-red-green.sh" "$d/r$n" "$base" "$FX_VERIFY"); rc=$?
+  [ $rc = 1 ] || bad "AC2 [$t] exit $rc, want 1: $out"
+  grep -qxF "FAIL guard-patch US-1.AC1 ${sha:0:8}: Mutation patch changes a test file ($t). Fix: the patch must change production code only; break the code, not the test." <<<"$out" || bad "AC2 [$t] line: $out"
+done
+
 [ $fail = 0 ] && echo "OK guard-patch-lint-test"; exit $fail
