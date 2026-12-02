@@ -49,5 +49,13 @@ result '| US-1.AC1 | abc | maybe | |' '| US-1.AC2 | def | no | the tests mock it
 expect "a grade other than yes or no, and a no row with no patch" 1 "FAIL breaker US-1.AC1: grade \"maybe\". Fix: the breaker grades the row yes or no.
 FAIL breaker US-1.AC2: no row has no patch. Fix: write the Note as \"Mutation: <AC id>.diff; <test command>\"."
 
+result '| US-1.AC1 | abc | yes | |' '| US-1.AC2 | def | Yes | |'
+expect "US-1.AC3: every row yes" 0 "OK   breaker P1: 2 rows yes"
+git -C "$r" worktree add -q -b part "$d/wt"
+printf '| US-1.AC1 | abc | maybe | |\n' >> "$RES"; git -C "$r" commit -qam 'bad grade in the main checkout'
+out=$("$tool" "$d/wt" "$r/docs/work/x/index.md:P1" 2>&1); rc=$?
+[ $rc = 0 ] && [ "$out" = "OK   breaker P1: 2 rows yes" ] || { printf 'FAIL breaker-check US-1.AC3: the result is read from the worktree: exit %s, got:\n%s\n' "$rc" "$out"; fail=1; }
+expect "a part line with no AC ids" 0 "OK   breaker P2: no ACs" P2
+
 [ $fail = 0 ] && echo "OK breaker-check-test"
 exit $fail
