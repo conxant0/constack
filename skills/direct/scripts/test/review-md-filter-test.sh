@@ -33,5 +33,11 @@ for p in skills/x/SKILL.md skills/x/references/helper.md CLAUDE.md .claude/rules
   [ "$out" = "$want" ] || bad "US-1.AC1 $p: got: $out; want: $want"
 done
 
+for p in docs/guide.md skills/x/docs/notes.md README.md TODOS.md DECISIONS.md CHANGELOG.md skills/x/README.md; do
+  only_change "$p"
+  [ "$rc" = 0 ] || bad "US-1.AC2 $p: exit $rc, want 0"
+  [ -z "$out" ] || bad "US-1.AC2 $p: printed: $out"
+done
+
 [ $fail = 0 ] && echo "OK review-md-filter-test"
 exit $fail
