@@ -13,9 +13,12 @@ Spawn one subagent on the security finder's model. Give it the spec path, `<BASE
 5. Answer two questions for each bug, yes or no:
    - **Money:** following the reply charges the customer again, loses what they paid for, or asks them to pay for something they already have.
    - **Common:** a user on the normal path meets it, with no unusual action and no database error, crash or size limit.
-6. Return at most 5 bugs, money first, then common, then the rest: `file:line`, the state, what the user gets, the probe command and its output, money and common, and whether the index's `Base:` gives the same reply.
+6. Open the report with a coverage list: each file in `git diff --name-only <BASE>...HEAD` and the states you considered in it. Name a file even when it has no state to consider.
+7. On full and delta runs alike, return every bug whose money or common is yes, and at most 5 others. Order them money first, then common, then the rest: `file:line`, the state, what the user gets, the probe command and its output, money and common, and whether the index's `Base:` gives the same reply.
 
 ## Sort
+
+First check coverage. Compare the finder's coverage list with `git diff --name-only <BASE>...HEAD`, `<BASE>` as the finder was given it (`PREV` on a delta run). If it misses files, send the missed files back to the same finder once, and sort the bugs of both its reports together. A second miss is not sent back.
 
 Re-run each probe yourself and answer money and common again from its output; where your answer differs from the finder's, yours stands. Drop a bug the spec's Decisions or Out of Scope chose on purpose. Then each bug is one of:
 

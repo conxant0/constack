@@ -13,7 +13,7 @@ A reviewer reads only the top section. It shows what changed (in visuals, not pa
 
 1. **Never push or open anything before the user says "go"** to the exact title and body shown.
 2. **Always a draft. No reviewers, no labels.**
-3. **Base:** the argument, else `Base:` from `docs/work/<feature>/spec.md` or `index.md`, else `~/.claude/skills/build/scripts/wf base`. Drop the `origin/` prefix for `gh`.
+3. **Base:** the argument, else `Base:` from `docs/work/<feature>/spec.md` or `index.md`, else `~/.claude/skills/direct/scripts/wf base`. Drop the `origin/` prefix for `gh`.
 4. **Repo copy rules bind the title and body:** read the repo's `CLAUDE.md` (brand voice) and, if it exists, `~/.claude/checks/pr.md` (private rules; they add to these). No em dashes. No `Co-Authored-By` line or Claude attribution.
 
 ## Steps
@@ -63,7 +63,7 @@ A reviewer reads only the top section. It shows what changed (in visuals, not pa
 
    **Open PRs:** #a, #b into <base>: no conflicts (`git merge-tree --write-tree` each).
 
-   **Touches:** auth, billing, data writes, migrations or rate limits, or "none". Security review: read `## Security` and the `Range:` line in `docs/work/<feature>/review.md`. Run `~/.claude/skills/build/scripts/wf check-review docs/work/<feature>/review.md`. With no line containing `Range end`, write `done (/final-review <Date>, <short range>): <its findings, or "none">`. With one, write `done at <range end short sha>; not covered: <what that line says>` and tell the user before drafting. Write `pending` only when there is no review.md.
+   **Touches:** auth, billing, data writes, migrations or rate limits, or "none". Security review: read `## Security` and the `Range:` line in `docs/work/<feature>/review.md`. Run `~/.claude/skills/direct/scripts/wf check-review docs/work/<feature>/review.md`. With no line containing `Range end`, write `done (/final-review <Date>, <short range>): <its findings, or "none">`. With one, write `done at <range end short sha>; not covered: <what that line says>` and tell the user before drafting. Write `pending` only when there is no review.md.
 
    <details><summary>Changes</summary> (a table when there are 3+ tools, endpoints or files of note) </details>
    <details><summary>Tests</summary> (command run, result, known baseline failures) </details>

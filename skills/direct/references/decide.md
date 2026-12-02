@@ -19,7 +19,7 @@ Send every open question at this stop in one Agent call: `subagent_type: "genera
 
 1. Each question, numbered: what happened in the source's own words (the helper's BLOCKER, the reviewer's finding, the failing command and its output), where it happened (file:line, worktree path, commit range), and the spec path.
 2. Your pick as one line labelled `lead draft`, or none.
-3. This instruction: "Read `~/.claude/skills/build/references/decide.md`, section Preferences. For each question, in order:
+3. This instruction: "Read `~/.claude/skills/direct/references/decide.md`, section Preferences. For each question, in order:
    a. Reproduce it: run the failing test, probe or command in the named worktree, or read the cited lines, and record what you saw. Probes go in the scratchpad; leave `git status --short` as you found it.
    b. Find the options yourself from what you reproduced. The lead draft is one candidate, written by the agent that hit the problem, and may be wrong or narrow.
    c. Decide by the Preferences.
