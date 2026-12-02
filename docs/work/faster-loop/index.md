@@ -11,6 +11,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | draft spec size limit | none | done ba090c8b |
 | P2 | review and spec wording | P1 | done b2b98cbb |
+| F01 | test-only delta: skill and prompt files are product code | none | todo |
 
 ## Open questions
 
@@ -20,6 +21,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 - P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/direct/scripts/wf, skills/direct/scripts/test/spec-size-test.sh
 - P2: none (wording); files: skills/final-review/SKILL.md, skills/spec/SKILL.md, DECISIONS.md
+- F01: none (wording); files: skills/final-review/SKILL.md; fixes: /code-review 2026-12-02 finding 1 (skills/final-review/SKILL.md:25, test-only delta gives no rule for skill and prompt `.md` files); SKILL.md:25 parenthesis becomes: "(every changed path is a test file, is under `docs/`, or is a `.md` file that no agent and no program loads as instructions. A skill, a prompt or reference file a skill or the app reads, `CLAUDE.md` and anything under `.claude/` are product code. If unsure, it is product code.)"
 
 ## Rulings
 - 2026-12-02, Q1 (fable): which line and text the size refusal prints; reproduced: a 16-criterion draft passes check-spec today; decided: <file>:<line of the 16th counted criterion>: <N> criteria in a draft spec, limit 15. Fix: split the spec into smaller specs, each built as its own pull request.; why: existing behaviour stays (problems print on their own line, lead check words limits as N ..., limit M)

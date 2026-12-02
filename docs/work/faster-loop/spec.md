@@ -22,7 +22,7 @@ As the owner, I want the spec check to refuse a draft with more than 15 criteria
 ## Changes without a test
 
 - wording: the final review's delta-or-full rule says a run is a delta run whenever the previous review's end commit is an ancestor of HEAD, whether that review's verdict was PASS or FAIL. After a PASS the delta covers the work since that PASS. The word `FULL` still forces a full run, and the suites, the red-commit check and the Out of Scope check still cover the whole branch.
-- wording: the final review says that in a delta run whose changed files hold no product code (tests, docs and work files only), it dispatches neither the security finder nor the behaviour finder, and copies the previous Security and Behaviour sections with a note that they are carried from the previous end commit.
+- wording: the final review says that in a delta run whose changed files hold no product code (tests, docs and work files only; a `.md` file an agent or the app loads as instructions, such as a skill, a prompt or reference file, `CLAUDE.md` or anything under `.claude/`, is product code, and a file in doubt is product code), it dispatches neither the security finder nor the behaviour finder, and copies the previous Security and Behaviour sections with a note that they are carried from the previous end commit.
 - wording: the spec skill says to write no criterion whose Then is about a test, a CI job or a test helper. A criterion states what a user or caller would notice.
 - wording: the spec skill says that cases which differ only by their input are one criterion that names every case, and that the build tests it with one table holding a row for each named case.
 - wording: the decisions file records the three review and spec changes above with the measured reason, and what each one gives up.
@@ -44,6 +44,7 @@ As the owner, I want the spec check to refuse a draft with more than 15 criteria
 - A smaller start-up context (it comes from the project file, plugins and connectors, not from this repo).
 - A script that reports tokens and hours for a feature.
 - A test-only delta that follows a review whose Security proof says `unproven`: it carries the finding and fails again until the review is run with `FULL` (0 of 202 reviews say `unproven`).
+- `wf check-review` keeps a review current after a commit that changes only `.md` files, skill and prompt files included (the same at Base); one `wf` filter shared with the test-only delta rule is a TODOS.md entry.
 
 ## Manual check
 
