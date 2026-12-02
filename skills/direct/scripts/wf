@@ -378,7 +378,7 @@ check_review() {
     elif ! git -C "$root" merge-base --is-ancestor "$end" "$head"; then
       out="$out${out:+$'\n'}$f:$ln: Range end ${end:0:9} is not an ancestor of $head. Fix: re-run /final-review $spec at this branch."
     else
-      changed=$(git -C "$root" diff --name-only "$end" "$head" | grep -vE "\.md\$|(^|/)docs/|$test_re" | head -n 5 | paste -sd, - | sed 's/,/, /g')
+      changed=$(git -C "$root" diff --name-only "$end" "$head" | grep -vE "(^|/)docs/|$test_re" | head -n 5 | paste -sd, - | sed 's/,/, /g')
       [ -z "$changed" ] || out="$out${out:+$'\n'}$f:$ln: $changed changed since the Range end ${end:0:9}. Fix: re-run /final-review $spec (a delta run covers only these)."
     fi
     if git -C "$root" rev-parse -q --verify "${end:-none}^{commit}" >/dev/null && [ "$end" != HEAD ]; then
