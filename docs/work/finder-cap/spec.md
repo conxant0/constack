@@ -11,7 +11,11 @@ The final review's behaviour finder returns at most 5 bugs, so bugs that matter 
 
 ## User stories
 
-None: every change is to what the behaviour finder's instructions say (no test for a skill's wording, main's rule since test-bloat).
+### US-1 Money and common bugs arrive in the round that can find them
+
+As the owner, I want the behaviour finder to return every money or common bug it finds and to say which files it read, so that such bugs do not trickle in over several review rounds.
+
+Each change is to what the behaviour finder's instructions say, so it is a wording line with no test (main's rule since test-bloat).
 
 ## Changes without a test
 
