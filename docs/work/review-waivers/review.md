@@ -2,8 +2,8 @@
 
 Verdict: PASS
 Spec: docs/work/review-waivers/spec.md
-Range: origin/main...8f3840035d098895b3e171a76c31fb126dea4173
-Mode: delta since 8a3efad6317c3fd968f1ddeff4aa8959ac9ebfec
+Range: origin/main...85cd0f6ab86803aa2bea8e333391970be5c2b799
+Mode: delta since af8ef917beba72494142d354fc7569d206d6eb52
 Date: 2026-12-02
 
 ## Acceptance criteria
@@ -27,7 +27,7 @@ none. `wf scope` lists no unplanned file. The branch diff (`git diff --merge-bas
 
 Changes without a test, each checked against the branch diff:
 
-- removal (behaviour-pass-test, mutate-copy, mutate-copy-test): happened. None of the three is in HEAD's tree (`git ls-tree -r --name-only HEAD | grep -E 'mutate-copy|behaviour-pass'` prints nothing); taken in by F02's merge 389d38f.
+- removal (behaviour-pass-test, mutate-copy, mutate-copy-test): happened. None of the three is in HEAD's tree (`git ls-tree -r --name-only HEAD | grep -E 'mutate-copy|behaviour-pass'` prints nothing); taken in by F02's merge 56f68b7.
 - wording, Common count: happened, `behaviour.md:25` ("a count over rows that cannot hold the changed behaviour is no evidence: count only rows that can hold it, this review's own included; when no row can hold it, answer Common from the normal path and write `Common: yes|no (measured: 0 of 0 <what>; normal path: <reason>)`").
 - wording, `older`: happened, `behaviour.md:23` ("a note is `older` only if the code and instructions at `Base:` can produce its input and give the same reply to it, otherwise it is `neither`").
 - wording, finding clause: happened, `behaviour.md:22` (money or common still required; "a `Base:` whose code and instructions cannot produce the input counts as giving a different reply").
@@ -53,7 +53,7 @@ none
 
 ### Notes
 
-- skills/final-review/references/behaviour.md:25: on a delta run, a note labelled `older` under the old meaning is copied unchanged from the previous review while its file is unchanged, so it is never re-sorted under the new rule (re-probed: the sentence "copy it only if that file is unchanged between that sha and HEAD" is still on line 25 at HEAD); Common: no (measured: 1 of 28 unique past `older` notes is money or common yes, direct-parts `wf:407`, and the base produces its input so it stays `older`); neither carried from 8a3efad
+- skills/final-review/references/behaviour.md:25: on a delta run, a note labelled `older` under the old meaning is copied unchanged from the previous review while its file is unchanged, so it is never re-sorted under the new rule (re-probed: the sentence "copy it only if that file is unchanged between that sha and HEAD" is still on line 25 at HEAD); Common: no (measured: 1 of 28 unique past `older` notes is money or common yes, direct-parts `wf:407`, and the base produces its input so it stays `older`); neither carried from af8ef91
 
 The previous review's three notes on `mutate-copy:99`, `review-lanes:128` and `review-lanes:99` are dropped: they were about the wording lane, and at HEAD `mutate-copy` is deleted and `review-lanes` has no wording lane (`grep -nE 'wording|mutate' skills/build/scripts/review-lanes` prints nothing). The behaviour finder's probe of `wf check-review` (`bash /tmp/claude-1000/review-waivers-behaviour/probe-carried.sh <abs path to wf>`) was re-run here and gave the same 6 replies (`0 of 47 ...` rc=0, no count rc=1, `carried from` with no sha rc=1, changed cited file rc=1, valid carried line rc=0).
 
