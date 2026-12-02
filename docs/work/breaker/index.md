@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | breaker check | none | done 0b98e9fb |
-| P2 | breaker, grader and step 4 wording | P1 | doing |
+| P2 | breaker, grader and step 4 wording | P1 | done 34397881 |
 
 ## Open questions
 
