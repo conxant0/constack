@@ -40,5 +40,15 @@ done <<'ROWS'
 15 plain and one lettered|1 2 3 4 5 6 7 8 9 10 11 12 13 14 14b 15
 ROWS
 
+# US-1.AC2: a draft with 15 criteria passes; a removed criterion is not counted
+while IFS='|' read -r name ids; do
+  # shellcheck disable=SC2086
+  spec "$d/b.md" draft $ids
+  expect "US-1.AC2 $name" 0 "" check-spec "$d/b.md"
+done <<'ROWS'
+15 plain criteria|1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+15 plain and one removed|1 2 3 4 5 6 7 8- 9 10 11 12 13 14 15 16
+ROWS
+
 [ $fail = 0 ] && echo "OK spec-size-test"
 exit $fail
