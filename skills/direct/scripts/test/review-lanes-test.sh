@@ -58,6 +58,7 @@ grep -q '^LANE full: PASS ' <<<"$out" || bad "AC3 full lane did not pass with th
 mkrepo "$d/b" no; base=$(git -C "$d/b" rev-parse HEAD)
 out=$("$s/review-lanes" "$d/b/docs/work/f/index.md" "$base"); rc=$?
 [ $rc = 0 ] && grep -q '^LANE clean: PASS ' <<<"$out" || bad "AC4 pass run (exit $rc): $out"
+grep -q '^LANE clean: PASS .* unset=0$' <<<"$out" || bad "US-1.AC2 clean header with nothing removed does not end unset=0: $out"
 [ "$(git -C "$d/b" worktree list | wc -l | tr -d ' ')" = 1 ] || bad "AC4 pass run left worktrees: $(git -C "$d/b" worktree list)"
 [ -z "$(ls "$TMPDIR" | grep '^review-lanes\.')" ] || bad "AC4 pass run left temp dirs"
 
