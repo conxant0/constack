@@ -37,4 +37,5 @@ none
 - 2026-12-02, F02 (final-review): skills/build/scripts/test/mutate-copy-test.sh may change: deleted whole, as main's 6b1798c deleted it
 - 2026-12-02, F02 (final-review): spec gains a removal line naming behaviour-pass-test, mutate-copy and mutate-copy-test, so /direct deletes them under its removal-line rule; F02 is one merge commit titled chore(removal)
 - 2026-12-02, F02 (direct): merge took main's deletion of behaviour-pass-test.sh, mutate-copy and mutate-copy-test.sh, as the spec's removal line names; wf and review-lanes resolved to origin/main's version exactly
+- 2026-12-02, F02 (afk): resumed an interrupted fix round; F02's merge 389d38f (origin/main d145d0f) is already on HEAD and wf and review-lanes equal d145d0f's version exactly, so no new commit; checked from its start 90915f6
 
