@@ -3,7 +3,6 @@
 - review-lanes: fail an index whose "Test command:" line has text after the closing backtick, with a Fix: saying to keep only the command on that line (review-lanes line 26 runs the whole line; behaviour-note-checks final review, 2026-11-28).
 - check-red-green.sh: drop the ticket-file mode and reword its Fix texts to parts (:23 ticket path, :34-35 implementer) (drop-build final review, 2026-12-01).
 - install.sh: a skill link that reaches this repo through another tool's folder (skillshare's ~/.config/skillshare/skills/_constack) is reported as "exists" and never pruned; today `skillshare sync` prunes it (measured 2026-12-01 in a sandbox HOME: "1 linked · 1 pruned"). Decide whether install.sh should name the owning tool in that line (drop-build final review).
-- test-re.sh counts `test/lint-*.sh` as test files, so check-red-green never applies a guard Mutation patch against a lint kept in `test/` (shared-scripts, 2026-12-01).
 - lint-skill-paths: read repo-relative `skills/<x>/...` paths too (e.g. in Fix texts), so a stale one fails the suite; none exists today (shared-scripts final review, 2026-12-02).
 - Behaviour finder per part: revisit if a full review still misses a bug in a file its coverage list names (finder-cap, 2026-12-02).
 - Lighter lane for wording-only specs: revisit after the Base merge lands and 3 wording-only specs have run; measure sessions and commits per spec (finder-cap, 2026-12-02).
