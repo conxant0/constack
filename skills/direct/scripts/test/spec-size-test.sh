@@ -28,7 +28,8 @@ spec() {
 split='criteria in a draft spec, limit 15. Fix: split the spec into smaller specs, each built as its own pull request.'
 
 while IFS='|' read -r name ids; do
-  spec "$d/a.md" draft $ids
+  read -ra arr <<<"$ids"
+  spec "$d/a.md" draft "${arr[@]}"
   line=$(grep -n '^- US-1.AC' "$d/a.md" | sed -n 16p | cut -d: -f1)
   expect "US-1.AC1 $name" 1 "$d/a.md:$line: 16 $split" check-spec "$d/a.md"
 done <<'ROWS'
@@ -37,7 +38,8 @@ done <<'ROWS'
 ROWS
 
 while IFS='|' read -r name ids; do
-  spec "$d/b.md" draft $ids
+  read -ra arr <<<"$ids"
+  spec "$d/b.md" draft "${arr[@]}"
   expect "US-1.AC2 $name" 0 "" check-spec "$d/b.md"
 done <<'ROWS'
 15 plain criteria|1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
