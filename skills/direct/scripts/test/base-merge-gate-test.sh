@@ -14,11 +14,12 @@ git update-ref refs/remotes/origin/main HEAD; git checkout -q feature/x
 mkdir -p docs/work/x
 printf '# X\n\nStatus: approved\nBranch: feature/x\nBase: origin/main\nDate: 2026-12-02\n\n## Problem\n\nP.\n\n## User stories\n\n### US-1 X\n\n- US-1.AC1: Given a, when b, then c.\n\n## Out of Scope\n\n- o.\n\n## Manual check\n\n1. m.\n' > docs/work/x/spec.md
 index() {
+  local fix_row=$1 label=$2
   { printf '# X: build index\n\nSpec: docs/work/x/spec.md\nBranch: feature/x\nBase: origin/main\nTest command: `true`\n\n'
-    printf '| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | x | none | done abc1234 |\n%s\n## Parts\n\n- P1: US-1.AC1; files: a.txt\n' "$1"
-    [ -z "$1" ] || printf -- '- F01: US-1.AC1; files: a.txt\n'
+    printf '| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | x | none | done abc1234 |\n%s\n## Parts\n\n- P1: US-1.AC1; files: a.txt\n' "$fix_row"
+    [ -z "$fix_row" ] || printf -- '- F01: US-1.AC1; files: a.txt\n'
     printf '\n## Rulings\n'; } > docs/work/x/index.md
-  git add -A; git commit -qm "index $2"
+  git add -A; git commit -qm "index $label"
 }
 gate() { out=$("$wf" gate docs/work/x/spec.md --direct 2>&1); rc=$?; }
 
