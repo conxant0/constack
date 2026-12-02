@@ -23,3 +23,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/direct/scripts/afk-loop, skills/direct/scripts/wf, skills/direct/scripts/test/base-merge-afk-loop-test.sh, skills/direct/scripts/test/base-merge-gate-test.sh
 
 ## Rulings
+- 2026-12-02, Q1 (fable): merge before the pre-index session too?; reproduced: the no-index /direct run sits before the round loop; decided: merge before it and at the top of every round; why: story's promise (pref 2)
