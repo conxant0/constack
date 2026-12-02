@@ -18,7 +18,7 @@ none
 
 ## Parts
 
-- P1: US-1.AC1; files: skills/direct/scripts/review-lanes, skills/direct/scripts/test/review-lanes-trailing-text-test.sh
+- P1: US-1.AC1; files: skills/direct/scripts/review-lanes, skills/direct/scripts/test/review-lanes-trailing-text-test.sh, skills/direct/scripts/test/review-lanes-trailing-backtick-test.sh
 - P2: none (removal); files: TODOS.md
 
 ## Rulings
