@@ -20,7 +20,7 @@ C
 chmod +x "$d/bin/"*
 export CALLS=$d/calls WF=$s/wf
 
-setup() { # setup <line 1 of a.sh on the branch>: origin/main moves 2 commits after the branch's FAIL review
+setup() {
   rm -rf "$d/o.git" "$d/seed" "$d/r" "$CALLS"
   git init -q --bare -b main "$d/o.git"
   git init -q -b main "$d/seed"; cd "$d/seed" || exit 1
