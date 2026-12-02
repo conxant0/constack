@@ -1,0 +1,24 @@
+# Faster build loop: smaller specs and smaller re-reviews: build index
+
+Spec: docs/work/faster-loop/spec.md
+Branch: feature/faster-loop
+Base: origin/main
+Test command: `test/run-all.sh ~/.local/share/constack/venv/bin/python3`
+
+Status values: todo | doing | done <merge sha> | blocked: <reason>
+
+| Part | Title | Blocked by | Status |
+|---|---|---|---|
+| P1 | draft spec size limit | none | todo |
+| P2 | review and spec wording | P1 | todo |
+
+## Open questions
+
+- Q1: US-1.AC1 says the refusal is "one line that names the count 16 and the limit 15 and holds a `Fix:`", but not which line number the `file:line:` prefix carries (every other check-spec line has one) nor the exact text. Answer: the line of the 16th counted criterion, text `<file>:<line>: <N> criteria in a draft spec, limit 15. Fix: split the spec into smaller specs, each built as its own pull request.` with N the total count, one line only (fable)
+
+## Parts
+
+- P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/direct/scripts/wf, skills/direct/scripts/test/spec-size-test.sh
+- P2: none (wording); files: skills/final-review/SKILL.md, skills/spec/SKILL.md, DECISIONS.md
+
+## Rulings
