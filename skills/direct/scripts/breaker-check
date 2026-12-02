@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+wt=${1:-}; arg=${2:-}
+case $arg in *.md:?*) ;; *) echo "usage: breaker-check <worktree> <index.md>:<part>" >&2; exit 2 ;; esac
+part=${arg##*:}; idx=${arg%:*}
+[ -r "$idx" ] || { echo "FAIL breaker $part: cannot read $idx. Fix: pass <index.md>:<part id> for the feature's index."; exit 2; }
+prefix=$(git -C "$(dirname "$idx")" rev-parse --show-prefix 2>/dev/null) || {
+  echo "FAIL breaker $part: $idx is not in a git repo. Fix: pass the index from the feature's checkout (docs/work/<feature>/index.md)."; exit 2; }
+res=$wt/${prefix}breaker/$part/result.md
+. "$here/part-acs.sh"
+acs=$(part_acs "$idx" "$part") || {
+  echo "FAIL breaker $part: no line for $part under \"## Parts\" in $idx. Fix: pass <index.md>:<part id> for a part the index lists under ## Parts."; exit 2; }
+[ -n "$acs" ] || { echo "OK   breaker $part: no ACs"; exit 0; }
+rows=$(awk -F'|' '/^## / { sec = substr($0, 4); next }
+  sec ~ /^Acceptance criteria/ && /^\| *US-/ { for (i = 2; i <= 5; i++) gsub(/^ +| +$/, "", $i); printf "%s\t%s\t%s\n", $2, tolower($4), $5 }' "$res" 2>/dev/null)
+row() { awk -F'\t' -v ac="$1" '$1 == ac { print; exit }' <<<"$rows"; }
+bad=0
+for ac in $acs; do
+  r=$(row "$ac")
+  IFS=$'\t' read -r _ grade note <<<"$r"
+  if [ -z "$r" ]; then
+    echo "FAIL breaker $ac: no row in $res. Fix: run the breaker step for $part (skills/direct/SKILL.md, Breaker) and add its row."
+  elif [ "$grade" != yes ] && [ "$grade" != no ]; then
+    echo "FAIL breaker $ac: grade \"$grade\". Fix: the breaker grades the row yes or no."
+  elif [ "$grade" = no ] && [ "${note#Mutation:}" = "$note" ]; then
+    echo "FAIL breaker $ac: no row has no patch. Fix: write the Note as \"Mutation: <AC id>.diff; <test command>\"."
+  else continue; fi
+  bad=1
+done
+[ $bad = 0 ] || exit 1
+out=$("$here/check-mutation" "$res" 2>&1); rc=$?
+[ $rc != 2 ] || { printf '%s\n' "$out"; exit 2; }
+for ac in $acs; do
+  IFS=$'\t' read -r _ grade note <<<"$(row "$ac")"
+  [ "$grade" = no ] || continue
+  said=$(grep -F -- ": $ac: " <<<"$out" | head -n 1)
+  if [ -n "$said" ]; then
+    echo "FAIL breaker $ac: ${said#*": $ac: "}"
+  else
+    p=${note#Mutation:}; p=${p%%;*}; p=$(sed 's/^ *//;s/ *$//' <<<"$p")
+    echo "FAIL breaker $ac: tests still pass with $p. Fix: send it back to the helper for a test that fails on that patch."
+  fi
+  bad=1
+done
+[ $bad = 1 ] || echo "OK   breaker $part: $(wc -w <<<"$acs" | tr -d ' ') rows yes"
+exit $bad

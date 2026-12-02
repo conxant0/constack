@@ -24,10 +24,9 @@ if [ -n "$ticket" ]; then
 fi
 delivers() {
   if [ -z "$part" ]; then sed -n '/^## Delivers/,/^## /p' "$ticket"; return; fi
-  awk -v id="$part" '/^## / { sec=substr($0, 4); next }
-    sec == "Parts" && index($0, "- " id ":") == 1 { found=1; t=$0; sub(/^- [^:]*:/, "", t); sub(/; *files:.*/, "", t)
-      while (match(t, /US-[0-9]+[.]AC[0-9]+[a-z]?/)) { print "- " substr(t, RSTART, RLENGTH) ":"; t=substr(t, RSTART + RLENGTH) } }
-    END { exit !found }' "$ticket"
+  . "$here/part-acs.sh"
+  local acs; acs=$(part_acs "$ticket" "$part") || return 1
+  [ -z "$acs" ] || sed 's/^/- /;s/$/:/' <<<"$acs"
 }
 [ -z "$part" ] || delivers >/dev/null || { echo "ERROR no line for $part under \"## Parts\" in $ticket. Fix: pass <index.md>:<part id> for a part the index lists under ## Parts."; exit 2; }
 
