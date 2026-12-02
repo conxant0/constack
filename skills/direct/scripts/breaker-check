@@ -20,6 +20,19 @@ rows=$(awk -F'|' '/^## / { sec = substr($0, 4); next }
   sec ~ /^Acceptance criteria/ && /^\| *US-/ { for (i = 2; i <= 5; i++) gsub(/^ +| +$/, "", $i); printf "%s\t%s\t%s\n", $2, tolower($4), $5 }' "$res" 2>/dev/null)
 row() { awk -F'\t' -v ac="$1" '$1 == ac { print; exit }' <<<"$rows"; }
 bad=0
+for ac in $acs; do
+  r=$(row "$ac")
+  IFS=$'\t' read -r _ grade note <<<"$r"
+  if [ -z "$r" ]; then
+    echo "FAIL breaker $ac: no row in $res. Fix: run the breaker step for $part (skills/direct/SKILL.md, Breaker) and add its row."
+  elif [ "$grade" != yes ] && [ "$grade" != no ]; then
+    echo "FAIL breaker $ac: grade \"$grade\". Fix: the breaker grades the row yes or no."
+  elif [ "$grade" = no ] && [ "${note#Mutation:}" = "$note" ]; then
+    echo "FAIL breaker $ac: no row has no patch. Fix: write the Note as \"Mutation: <AC id>.diff; <test command>\"."
+  else continue; fi
+  bad=1
+done
+[ $bad = 0 ] || exit 1
 out=$("$here/check-mutation" "$res" 2>&1); rc=$?
 [ $rc != 2 ] || { printf '%s\n' "$out"; exit 2; }
 for ac in $acs; do
