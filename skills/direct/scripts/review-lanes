@@ -89,7 +89,7 @@ for l in $lanes; do
   rc=$(cat "$tmp/$l.rc" 2>/dev/null || echo 2)
   if [ "$rc" = 0 ]; then r=PASS; else r=FAIL; status=1; fi
   h="LANE $l: $r start=$(cat "$tmp/$l.start") end=$(cat "$tmp/$l.end")"
-  [ "$l" = clean ] && h="$h unset=$(printf '%s\n' "$names" | paste -sd, -)"
+  [ "$l" = clean ] && h="$h unset=$(printf '%s\n' "$names" | grep -c .)"
   echo "$h"
   if [ "$r" = FAIL ] && [ -f "$tmp/$l.out" ]; then
     body=$(grep -E '^(FAILED|ERROR|FAIL)[ :]' "$tmp/$l.out" | head -40)
