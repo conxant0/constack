@@ -53,4 +53,12 @@ grep -q -- '-p /final-review docs/work/x/spec.md AFK FULL ' "$CALLS" 2>/dev/null
   echo "Fix: in afk-loop, pass FULL to /final-review when git merge-base <Base> HEAD differs from git merge-base <Base> <the previous review's Range end>."
   fail=1; }
 
+setup branch main; run
+want='Fix: run git merge origin/main, resolve the conflicts, commit, then run afk-loop again.'
+if [ $rc != 1 ] || [ -s "$CALLS" ] || [ -n "$(git status --porcelain)" ] || ! grep -qxF "$want" <<<"$out"; then
+  echo "FAIL US-1.AC2: a Base merge that conflicts: exit $rc, sessions: $(wc -l < "$CALLS" 2>/dev/null || echo 0), status: $(git status --porcelain | tr '\n' ' ')"
+  echo "Fix: in afk-loop, on a failed merge run git merge --abort, notify, print '$want' and exit 1 before any session."
+  printf '%s\n' "$out"; fail=1
+fi
+
 [ $fail = 0 ] && echo "OK base-merge-afk-loop-test"; exit $fail
