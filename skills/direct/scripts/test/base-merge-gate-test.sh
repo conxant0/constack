@@ -37,4 +37,12 @@ for st in done none; do
   fi
 done
 
+git update-ref -d refs/remotes/origin/main
+index '| F01 | fix | none | todo |' unresolved; gate
+if [ $rc != 0 ] || [ -n "$out" ]; then
+  printf 'FAIL base-merge gate: todo F01 with a Base that does not resolve: exit %s, got:\n%s\n' $rc "$out"
+  echo "Fix: in wf gate --direct, refuse only when git merge-base --is-ancestor <Base> HEAD exits 1; a Base that does not resolve prints nothing."
+  fail=1
+fi
+
 [ $fail = 0 ] && echo "OK base-merge-gate-test"; exit $fail

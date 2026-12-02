@@ -24,7 +24,6 @@
 #                            --direct (spec): Status: approved and wf check-spec clean. --task: same,
 #                            plus at most 3 ACs (lettered ones count). --direct also: every ignored venv /
 #                            node_modules / .env is listed in .worktreeinclude (helpers build in worktrees).
-#                            --direct also: no todo F line while HEAD lacks the index's Base (when it resolves).
 #                            Each new line ends with a Fix:. --final: every row in the index next to it is done; a doing
 #                            part with its merge commit on HEAD names wf done, any other unfinished row names /direct.
 #                            One problem per line, exit 1 on any.
