@@ -45,7 +45,7 @@
 #                            the AC, no Verify row says fail or not run, no Verify line starts "not run:" but "not run: no verify skill" (optionally followed by " ", "(" or "."), Fix lines and OPEN are none or absent (an "overruled by hand" PASS may keep
 #                            OPEN; an old "## Fix tickets" heading is not read). Full suite is not judged: a PASS may record
 #                            baseline failures. FAIL: Fix lines or OPEN is not none. Either verdict: no row says partly, a no row's Note starts "Mutation:", the Range end is a sha, an ancestor of head (default
-#                            HEAD), and nothing but docs, *.md or tests changed since; each such line names "Range end". Every "- " line under ## Behaviour
+#                            HEAD), and nothing but tests, paths under docs/ and README.md, TODOS.md, DECISIONS.md or CHANGELOG.md changed since (every other *.md is product code); each such line names "Range end". Every "- " line under ## Behaviour
 #                            says "Common: yes|no (measured: ... <n> of <m>", and one saying "carried from <sha>" names a <file>:<line>
 #                            unchanged between that sha and the Range end. One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf verify-skill          The verify skill /final-review step 6b follows, run inside the repo under review: the repo's own
@@ -378,7 +378,7 @@ check_review() {
     elif ! git -C "$root" merge-base --is-ancestor "$end" "$head"; then
       out="$out${out:+$'\n'}$f:$ln: Range end ${end:0:9} is not an ancestor of $head. Fix: re-run /final-review $spec at this branch."
     else
-      changed=$(git -C "$root" diff --name-only "$end" "$head" | grep -vE "(^|/)docs/|$test_re" | head -n 5 | paste -sd, - | sed 's/,/, /g')
+      changed=$(git -C "$root" diff --name-only "$end" "$head" | grep -vE "(^|/)docs/|(^|/)(README|TODOS|DECISIONS|CHANGELOG)\\.md\$|$test_re" | head -n 5 | paste -sd, - | sed 's/,/, /g')
       [ -z "$changed" ] || out="$out${out:+$'\n'}$f:$ln: $changed changed since the Range end ${end:0:9}. Fix: re-run /final-review $spec (a delta run covers only these)."
     fi
     if git -C "$root" rev-parse -q --verify "${end:-none}^{commit}" >/dev/null && [ "$end" != HEAD ]; then
