@@ -11,8 +11,7 @@
 #                            Out of Scope and Manual check have content; no file paths (dir/file.ext); an AC judged
 #                            by the model, one whose When is only a reading, or one whose Then only says a thing
 #                            stays removed gets one line each; lines under "## Changes without a test" start
-#                            "- removal: " or "- wording: "; a draft with more than 15 criteria (removed ones skipped)
-#                            gets one line on the 16th. One file:line: problem per line, exit 1 on any.
+#                            "- removal: " or "- wording: ". One file:line: problem per line, exit 1 on any.
 #   wf questions <index.md>  /direct's "## Open questions" section exists and says "none" or lists "- Qn: ..." lines,
 #                            each with "Answer: <answer>" on its line. One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf parts <index.md>      /direct's "## Parts": one "- Pn: <AC ids>; files: <paths>" line per table row, every
