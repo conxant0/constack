@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# breaker-check <worktree> <index.md>:<part>: judge the part's breaker result before the part merges.
-#   Result: <worktree>/<index dir from its repo root>/breaker/<part>/result.md, the final review's AC table, one row
-#   per AC on the part's "## Parts" line; a "no" row's Note is "Mutation: <AC id>.diff; <test command>".
-#   Runs check-mutation on it: a "no" patch the tests still pass with goes back to the helper.
-#   One "FAIL breaker <AC>: ... Fix: ..." line per problem, exit 1; exit 2 when a row cannot be checked.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 wt=${1:-}; arg=${2:-}
