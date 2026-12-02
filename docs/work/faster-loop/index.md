@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | draft spec size limit | none | done ba090c8b |
-| P2 | review and spec wording | P1 | done e04ebf41 |
+| P2 | review and spec wording | P1 | done b2b98cbb |
 
 ## Open questions
 
