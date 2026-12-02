@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | check-review counts instruction .md files as product code | none | todo |
+| P1 | check-review counts instruction .md files as product code | none | doing |
 | P2 | TODOS entry keeps only what is still open | P1 | todo |
 | P3 | final review names the same documents as the check | P2 | todo |
 
