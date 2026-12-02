@@ -50,5 +50,9 @@ done <<'ROWS'
 15 plain and one removed|1 2 3 4 5 6 7 8- 9 10 11 12 13 14 15 16
 ROWS
 
+# US-1.AC3: an approved spec with 16 criteria passes
+spec "$d/c.md" approved 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
+expect "US-1.AC3 approved with 16 criteria" 0 "" check-spec "$d/c.md"
+
 [ $fail = 0 ] && echo "OK spec-size-test"
 exit $fail
