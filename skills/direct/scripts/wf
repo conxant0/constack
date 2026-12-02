@@ -24,6 +24,7 @@
 #                            --direct (spec): Status: approved and wf check-spec clean. --task: same,
 #                            plus at most 3 ACs (lettered ones count). --direct also: every ignored venv /
 #                            node_modules / .env is listed in .worktreeinclude (helpers build in worktrees).
+#                            --direct also: no todo F line while HEAD lacks the index's Base (when it resolves).
 #                            Each new line ends with a Fix:. --final: every row in the index next to it is done; a doing
 #                            part with its merge commit on HEAD names wf done, any other unfinished row names /direct.
 #                            One problem per line, exit 1 on any.
@@ -166,7 +167,7 @@ check_spec() {
 }
 
 gate() {
-  local f=$1 mode=${2:-} dir root want ln cur rule need have p
+  local f=$1 mode=${2:-} dir root want ln cur rule need have p fl
   [ -r "$f" ] || { echo "$f: cannot read"; exit 2; }
   dir=$(dirname "$f")
   root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || { echo "$f: not in a git repo"; exit 2; }
@@ -190,6 +191,14 @@ gate() {
         [ -n "$p" ] || continue
         printf '%s\n' "$have" | grep -qFx -- "$p" || echo "$root/.worktreeinclude: add $p (ignored, so new worktrees lack it). Fix: add the line $p to .worktreeinclude, commit, re-run."
       done
+      if [ -r "$dir/index.md" ]; then
+        fl=$(tickets "$dir/index.md" 2>/dev/null | awk -F'\t' '$1 ~ /^F/ && $3 == "todo" { print $1 ":" $4; exit }')
+        rule=$(base_ref "$dir/index.md")
+        if [ -n "$fl" ] && [ -n "$rule" ]; then
+          git -C "$root" merge-base --is-ancestor "$rule" HEAD 2>/dev/null
+          [ $? != 1 ] || echo "$dir/index.md:${fl#*:}: ${fl%%:*} is todo and HEAD lacks $rule. Fix: run git merge $rule, then re-run."
+        fi
+      fi
     fi
     if [ "$mode" = --task ]; then
       need=$(grep -cE '^- US-[0-9]+[.]AC[0-9]+[a-z]?:' "$f")
