@@ -8,3 +8,4 @@
 - Behaviour finder per part: revisit if a full review still misses a bug in a file its coverage list names (finder-cap, 2026-12-02).
 - Lighter lane for wording-only specs: revisit after the Base merge lands and 3 wording-only specs have run; measure sessions and commits per spec (finder-cap, 2026-12-02).
 - TODOS.md conflicts between branches: both sides append, and it was the conflict in 2 of 3 branches on 2026-12-02; consider `TODOS.md merge=union` in .gitattributes (finder-cap, 2026-12-02).
+- wf header: `wf entry` is not listed (wf dispatch has it). Shrink the header to one usage line per subcommand and decide whether a check should fail when a dispatch subcommand has no header line (review-waivers final review, 2026-12-02).
