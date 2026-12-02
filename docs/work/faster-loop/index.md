@@ -22,3 +22,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - P2: none (wording); files: skills/final-review/SKILL.md, skills/spec/SKILL.md, DECISIONS.md
 
 ## Rulings
+- 2026-12-02, Q1 (fable): which line and text the size refusal prints; reproduced: a 16-criterion draft passes check-spec today; decided: <file>:<line of the 16th counted criterion>: <N> criteria in a draft spec, limit 15. Fix: split the spec into smaller specs, each built as its own pull request.; why: existing behaviour stays (problems print on their own line, lead check words limits as N ..., limit M)
