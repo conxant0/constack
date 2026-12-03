@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/review-lanes b/skills/direct/scripts/review-lanes
+index 9d09ca3..98cb29f 100755
+--- a/skills/direct/scripts/review-lanes
++++ b/skills/direct/scripts/review-lanes
+@@ -12,7 +12,7 @@ root=$(git -C "$(dirname "$index")" rev-parse --show-toplevel 2>/dev/null) || {
+ cmd=$(sed -n 's/^Test command:[[:space:]]*//p' "$index" | head -1)
+ case $cmd in
+   '`'*'`'*[![:space:]]*)
+-    after=${cmd#?}; after=${after#*'`'}
++    after=${cmd#?}; after=${after##*'`'}
+     case $after in *[![:space:]]*)
+       echo "ERROR $index: the \"Test command:\" line has text after the closing backtick. Fix: keep only the command on that line."
+       exit 2 ;;
