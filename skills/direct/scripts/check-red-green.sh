@@ -59,13 +59,43 @@ pytest_cmd() {
   printf ' %q' $(printf '%s\n' "$tests" | sed "s#^${roots}##")
 }
 
-# The command a red/guard commit runs: only the test_*.py files it added or changed,
-# serially from their package root. The full verify when it touched anything outside a
-# tests/ or tests_unit/ dir (e.g. a frontend test) or spans two package roots.
+frontend_re='\.(test|spec)\.(ts|tsx|js|jsx)$'
+
+package_of() {
+  local p; p=$(dirname "$1")
+  while [ "$p" != . ] && [ ! -f "$p/package.json" ]; do p=$(dirname "$p"); done
+  [ -f "$p/package.json" ] && printf '%s' "$p"
+}
+
+frontend_cmd() {
+  local steps step pkg path f
+  steps=$(printf '%s\n' "$verify" | grep -oE '[^ (;&|]+ run test([ );&|]|$)' | sed -E 's/ run test.*//')
+  [ -n "$steps" ] && [ "$(printf '%s\n' "$steps" | wc -l)" -eq 1 ] || return 0
+  step="$steps run test"
+  pkg=$(package_of "$(printf '%s\n' "$1" | head -n 1)") || return 0
+  printf 'cd %q' "$pkg"
+  while IFS= read -r path; do
+    [ -z "$path" ] || printf ' && %s' "$path"
+  done <<<"$(printf '%s\n' "$verify" | grep -oE 'export PATH=("[^"]*"|[^ ;&|)]*)')"
+  printf ' && %s' "$step"
+  while IFS= read -r f; do printf ' %q' "${f#"$pkg"/}"; done <<<"$1"
+}
+
+# The command a red/guard commit runs: only the test files it added or changed. Backend
+# test_*.py files run serially from their package root, frontend test files with the verify's
+# own "<runner> run test" step from their package. The full verify when either cannot be narrowed.
 narrowed() {
-  local all cmd
+  local all fe rest be fc cmd=
   all=$(git diff-tree --no-commit-id --name-only -r --diff-filter=AMR "$1")
-  [ "$(printf '%s\n' "$all" | grep -cvE '(^|/)tests(_unit)?/')" -eq 0 ] && cmd=$(pytest_cmd "" "$all")
+  fe=$(printf '%s\n' "$all" | grep -E "$frontend_re")
+  rest=$(printf '%s\n' "$all" | grep -vE "$frontend_re")
+  [ -z "$rest" ] || [ "$(printf '%s\n' "$rest" | grep -cvE '(^|/)tests(_unit)?/')" -ne 0 ] || be=$(pytest_cmd "" "$rest")
+  [ -z "$fe" ] || fc=$(frontend_cmd "$fe")
+  case ${fe:+f}${rest:+b} in
+    b) cmd=${be:-} ;;
+    f) cmd=${fc:-} ;;
+    fb) [ -z "${be:-}" ] || [ -z "${fc:-}" ] || cmd="($be); b=\$?; ($fc) && [ \$b = 0 ]" ;;
+  esac
   printf '%s' "${cmd:-$verify}"
 }
 
