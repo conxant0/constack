@@ -18,7 +18,7 @@ none
 
 ## Parts
 
-- P1: US-1.AC1, US-1.AC2; files: skills/direct/scripts/wf, skills/direct/scripts/test/in-short-limits-test.sh, skills/direct/scripts/test/in-short-optional-test.sh
+- P1: US-1.AC1, US-1.AC2; files: skills/direct/scripts/wf, skills/direct/scripts/test/in-short-limits-test.sh, skills/direct/scripts/test/in-short-optional-test.sh, skills/direct/scripts/test/in-short-plain-lines-test.sh
 - P2: none (wording); files: skills/final-review/assets/review-template.md, skills/final-review/references/behaviour.md, skills/final-review/SKILL.md, CLAUDE.md
 
 ## Rulings
