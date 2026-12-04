@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# repeat-check-breaker-test.sh [python]: the repeat-check cases the P1 breaker's patches got past.
 set -u
 tool=$(cd "$(dirname "$0")/.." && pwd)/repeat-check
 d=$(mktemp -d); trap 'chmod -R u+rw "$d"; rm -rf "$d"' EXIT
@@ -7,10 +6,10 @@ fail=0
 IDX=$d/index.md; REV=$d/review.md
 printf '# X: final review\n\n## Acceptance criteria\n\n| AC | Red commit | Test checks the AC | Note |\n|---|---|---|---|\n| US-1.AC2 | abc123 | no | |\n' > "$REV"
 
-write_index() { # write_index <Parts lines> [<Rulings lines>]
+write_index() {
   printf '# X: build index\n\n## Parts\n\n- P1: US-1.AC2, US-1.AC3; files: a.tsx\n%s\n\n## Rulings\n%s\n' "$1" "${2:-}" > "$IDX"
 }
-run_case() { # run_case <case> <exit> <output> <args...>
+run_case() {
   local name=$1 code=$2 want=$3 out rc; shift 3
   out=$("$tool" "$@" 2>&1); rc=$?
   if [ "$rc" != "$code" ] || [ "$out" != "$want" ]; then
