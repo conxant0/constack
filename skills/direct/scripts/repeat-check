@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # repeat-check <index.md> <review.md>: one line for each criterion the review grades no that a fix line
-# under the index's Parts already went into. Exit 0 none, 1 any.
+# under the index's Parts already went into. Exit 0 none, 1 any, 2 when an input is missing.
 set -u
+PASS="Fix: pass the feature's index and its review: repeat-check docs/work/<feature>/index.md docs/work/<feature>/review.md."
+[ $# -ge 2 ] || { echo "FAIL repeat-check: no index and review given. $PASS"; exit 2; }
 idx=$1 rev=$2
+for f in "$idx" "$rev"; do [ -r "$f" ] && [ -f "$f" ] || { echo "FAIL repeat-check: cannot read $f. $PASS"; exit 2; }; done
+grep -q '^## Parts *$' "$idx" || { echo "FAIL repeat-check: $idx has no ## Parts section. $PASS"; exit 2; }
 OWNER='Fix: it failed again after it was moved to the Manual check; write no fix line, and ask the owner.'
 USED='Fix: the one extra tightening is used; write no fix line, and the decision agent moves what the test cannot see to the Manual check and Out of Scope.'
 CHOOSE='Fix: write no fix line for it yet; send it to the decision agent to choose between tightening the test once more and moving what the test cannot see to the Manual check and Out of Scope, and name the Manual check step that already covers it, or say that none does.'
