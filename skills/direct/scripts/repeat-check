@@ -3,11 +3,12 @@
 # under the index's Parts already went into. Exit 0 none, 1 any.
 set -u
 idx=$1 rev=$2
+OWNER='Fix: it failed again after it was moved to the Manual check; write no fix line, and ask the owner.'
 USED='Fix: the one extra tightening is used; write no fix line, and the decision agent moves what the test cannot see to the Manual check and Out of Scope.'
 CHOOSE='Fix: write no fix line for it yet; send it to the decision agent to choose between tightening the test once more and moving what the test cannot see to the Manual check and Out of Scope, and name the Manual check step that already covers it, or say that none does.'
 nos=$(awk -F'|' '/^## / { sec = substr($0, 4); next }
   sec ~ /^Acceptance criteria/ && /^\| *US-/ { for (i = 2; i <= 4; i++) gsub(/^ +| +$/, "", $i); if (tolower($4) == "no") print $2 }' "$rev")
-state() { # state <AC id>: "<decision> <counted fix lines> <lowest counted fix line>", decision none, tighten or manual
+state() { # state <AC id>: "<decision> <counted fix lines> <lowest counted fix line>", decision none, tighten or manual (manual wins)
   awk -v ac="$1" 'function has(t, id) { while (match(t, /US-[0-9]+[.]AC[0-9]+[a-z]?/)) { if (substr(t, RSTART, RLENGTH) == id) return 1; t = substr(t, RSTART + RLENGTH) } return 0 }
     /^## / { sec = substr($0, 4); next }
     sec == "Parts" && /^- [^:]*:/ && index($0, "; fixes:") {
@@ -19,13 +20,14 @@ state() { # state <AC id>: "<decision> <counted fix lines> <lowest counted fix l
       while (match(t, /US-[0-9]+[.]AC[0-9]+[a-z]? \(fable\): repeat, chose: [^;]*/)) {
         r = substr(t, RSTART, RLENGTH); t = substr(t, RSTART + RLENGTH)
         id = r; sub(/ .*/, "", id); c = r; sub(/.*chose: /, "", c); sub(/ +$/, "", c)
-        if (id == ac && c == "tighten") tighten = 1 } }
-    END { print (tighten ? "tighten" : "none"), n + 0, last }' "$idx"
+        if (id == ac && c == "tighten") tighten = 1; if (id == ac && c == "manual check") manual = 1 } }
+    END { print (manual ? "manual" : tighten ? "tighten" : "none"), n + 0, last }' "$idx"
 }
 bad=0
 for ac in $nos; do
   read -r decision n f <<<"$(state "$ac")"
   case $decision in
+    manual) echo "FAIL repeat $ac: graded no again after the manual check decision${f:+ and fix line $f}. $OWNER" ;;
     tighten) [ "$n" -gt 1 ] || continue; echo "FAIL repeat $ac: graded no again after fix line $f. $USED" ;;
     none) [ "$n" -gt 0 ] || continue; echo "FAIL repeat $ac: graded no again after fix line $f. $CHOOSE" ;;
   esac
