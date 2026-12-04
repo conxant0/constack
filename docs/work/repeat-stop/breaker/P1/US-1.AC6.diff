@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/repeat-check b/skills/direct/scripts/repeat-check
+index b304996..9c9d62d 100755
+--- a/skills/direct/scripts/repeat-check
++++ b/skills/direct/scripts/repeat-check
+@@ -5,7 +5,7 @@ set -u
+ PASS="Fix: pass the feature's index and its review: repeat-check docs/work/<feature>/index.md docs/work/<feature>/review.md."
+ [ $# -ge 2 ] || { echo "FAIL repeat-check: no index and review given. $PASS"; exit 2; }
+ idx=$1 rev=$2
+-for f in "$idx" "$rev"; do [ -r "$f" ] && [ -f "$f" ] || { echo "FAIL repeat-check: cannot read $f. $PASS"; exit 2; }; done
++for f in "$idx" "$rev"; do [ -f "$f" ] || { echo "FAIL repeat-check: cannot read $f. $PASS"; exit 2; }; done
+ grep -q '^## Parts *$' "$idx" || { echo "FAIL repeat-check: $idx has no ## Parts section. $PASS"; exit 2; }
+ OWNER='Fix: it failed again after it was moved to the Manual check; write no fix line, and ask the owner.'
+ USED='Fix: the one extra tightening is used; write no fix line, and the decision agent moves what the test cannot see to the Manual check and Out of Scope.'
