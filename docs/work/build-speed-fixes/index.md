@@ -1,0 +1,25 @@
+# Four fixes for a slow build day: build index
+
+Spec: docs/work/build-speed-fixes/spec.md
+Branch: feature/build-speed-fixes
+Base: origin/main
+Test command: `test/run-all.sh ~/.local/share/constack/venv/bin/python3`
+
+Status values: todo | doing | done <merge sha> | blocked: <reason>
+
+| Part | Title | Blocked by | Status |
+|---|---|---|---|
+| P1 | lanes and quality reviewer wording | none | todo |
+| P2 | narrowed frontend runs and lane output | P1 | todo |
+
+## Open questions
+
+none
+
+## Parts
+
+- P1: none (wording); files: skills/final-review/SKILL.md, skills/direct/references/quality-reviewer.md
+- P2: US-1.AC1, US-1.AC2, US-1.AC3, US-2.AC1, US-2.AC2; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/review-lanes, skills/direct/scripts/test/lib-frontend-fixture.sh, skills/direct/scripts/test/check-red-green-frontend-red-test.sh, skills/direct/scripts/test/check-red-green-frontend-guard-test.sh, skills/direct/scripts/test/check-red-green-frontend-fallback-test.sh, skills/direct/scripts/test/review-lanes-tail-test.sh, skills/direct/scripts/test/review-lanes-frontend-fail-test.sh
+
+## Rulings
+
