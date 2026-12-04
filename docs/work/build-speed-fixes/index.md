@@ -23,5 +23,5 @@ none
 
 ## Rulings
 - 2026-12-04, P2 (afk): resumed after an interrupted breaker run; its uncommitted mutation of review-lanes and its partial result folder were discarded, and a fresh breaker runs from start 0ba3e28
-- 2026-12-04, P2 (afk): the interrupted first breaker run had left two surviving patches: US-1.AC1 (.tsx/.jsx no longer frontend tests), which the fresh breaker found again and 4e1c14c now catches, and US-1.AC3 (frontend file pattern without its end anchor), which the fresh breaker did not retry; de65d421 adds a snapshot-file test that fails on it
+- 2026-12-04, P2 (afk): the interrupted first breaker run had left two surviving patches: US-1.AC1 (.tsx/.jsx no longer frontend tests), which the fresh breaker found again and 4e1c14c now catches, and US-1.AC3 (frontend file pattern without its end anchor), which the fresh breaker did not retry; e65d421 adds a snapshot-file test that fails on it
 
