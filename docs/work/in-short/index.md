@@ -23,3 +23,4 @@ none
 
 ## Rulings
 - 2026-12-04, P1 (direct): Test command kept as test/run-all.sh ${PYTEST_PYTHON:-python3} per the 2026-11-28 fable ruling; this session runs it with PYTEST_PYTHON=~/.local/share/constack/venv/bin/python3 (bare python3 here has no pytest)
+- 2026-12-04, final-review (fable): structure, in-short-plain-lines-test.sh copies the limits test's setup and review helper; decided: decline, no change; why: a refactor no criterion needs is declined (preference 2), and each test file in that folder builds its own review
