@@ -29,4 +29,5 @@ none
 - 2026-12-04, US-1.AC4 (fable): final-review behaviour finding at check-red-green.sh:96, mixed frontend+backend commit under a PY= grouped Test command gives a syntax error; reproduced: p1 head OK red with syntax error, base FAIL red; p3 head FAIL guard, base OK guard; decided: new US-1.AC4 pinning the printed verdicts and one full run for HEAD only, mechanism left to the builder; why: a fallback or Out of Scope line would leave US-1's so-that false under the product Test command (preference 2), and a new AC keeps AC1 and its tests as they are (preference 3)
 - 2026-12-04, final-review (fable): behaviour finding check-red-green.sh:96; decided: new US-1.AC4 and fix line F01; why: preference 2, the story's promise holds
 - 2026-12-04, P2 (direct): skills/direct/scripts/test/check-red-green-frontend-red-test.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
+- 2026-12-04, P2 (direct): skills/direct/scripts/test/lib-frontend-fixture.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
 
