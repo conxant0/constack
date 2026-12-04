@@ -86,5 +86,33 @@ suite_end "$d/w1"
 rc=$(suite_rc "$d/w1")
 [ "$rc" = 0 ] || bad "US-1.AC3 the waiting run exited '$rc', want 0" "exit with the Test command's exit code unchanged."
 
+t0=$(now); suite_start "$d/r1"
+suite_holding "$d/r1" || bad "US-1.AC4 the first full run did not start its Test command: $(cat "$o/r1.out" "$o/r1.err" 2>&1)" \
+  "make skills/direct/scripts/suite run the index's Test command from the worktree's top folder."
+t1=$(now)
+SUITE_LOCK_LIMIT_SECONDS=2 suite_start "$d/w1"
+rc=$(suite_rc "$d/w1")
+[ "$rc" = 2 ] || bad "US-1.AC4 the waiting run exited '$rc' within 10 s of a 2 s limit, want 2: $(cat "$o/w1.out" "$o/w1.err" 2>&1)" \
+  "after waiting SUITE_LOCK_LIMIT_SECONDS (3600 by default), print the ERROR and Fix: lines and return 2 from suite_lock_take; suite exits 2."
+[ ! -e "$o/w1.start" ] || bad "US-1.AC4 the run that gave up started its Test command" "on the limit, stop without running the Test command."
+err=$(grep '^ERROR suite: ' "$o/w1.out")
+case $err in
+  "ERROR suite: waited "*" for the full run in $top1 started "*"; it is still going.")
+    at=${err##*" started "}; at=${at%"; it is still going."}
+    in_window "$at" "$t0" "$t1" || bad "US-1.AC4 the ERROR line's time '$at' is not the first run's start ($t0 to $t1, YYYY-MM-DD HH:MM:SS)" \
+      "print the start time the holder stored when it took the turn." ;;
+  *) bad "US-1.AC4 no ERROR line naming the folder $top1 of the run it waited for: $(cat "$o/w1.out")" \
+      "print: ERROR suite: waited <limit> for the full run in <holder's top folder> started <its start time>; it is still going." ;;
+esac
+fixl=$(grep -A1 '^ERROR suite: ' "$o/w1.out" | sed -n 2p)
+[ "$fixl" = "Fix: look at that run (it may be stuck) and end it yourself if so; this script never stops another session's run. Then run this again." ] ||
+  bad "US-1.AC4 the line after the ERROR line is not the Fix: line: '$fixl'" \
+    "print right after the ERROR line: Fix: look at that run (it may be stuck) and end it yourself if so; this script never stops another session's run. Then run this again."
+[ ! -e "$o/r1.end" ] && kill -0 "$(cat "$o/r1.spid")" 2> /dev/null || bad "US-1.AC4 the run it waited for is no longer going after the other gave up" \
+  "on the limit, leave the holder and its lock folder alone."
+suite_end "$d/r1"
+rc=$(suite_rc "$d/r1")
+[ "$rc" = 0 ] || bad "US-1.AC4 the first run exited '$rc', want 0" "exit with the Test command's exit code unchanged."
+
 [ $fail = 0 ] && echo "OK suite-wait-test"
 exit $fail
