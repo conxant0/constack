@@ -31,5 +31,23 @@ suite_end "$d/r1"
 rc=$(suite_rc "$d/r1")
 [ "$rc" = 0 ] || bad "US-1.AC1 the run in the main checkout exited '$rc', want 0" "exit with the Test command's exit code unchanged."
 
+same=same-$$
+suite_repo "$d/a/$same" "$d/wa"
+suite_repo "$d/b/$same" "$d/wb"
+suite_start "$d/wa"
+suite_holding "$d/wa" || bad "US-1.AC2 the full run of $d/a/$same did not start its Test command: $(cat "$o/wa.out" "$o/wa.err" 2>&1)" \
+  "make skills/direct/scripts/suite run the index's Test command from the worktree's top folder."
+suite_start "$d/wb"
+suite_wait 3 test -s "$o/wb.start" || bad "US-1.AC2 a full run of $d/b/$same did not start its Test command within 3 s while a run of $d/a/$same, another repo whose folder has the same name, was going: $(cat "$o/wb.out")" \
+  "key the turn by the repo's git common dir itself (git rev-parse --git-common-dir), never by its folder's name."
+! grep -q '^WAIT suite: ' "$o/wb.out" || bad "US-1.AC2 the run of $d/b/$same waited for the run of $d/a/$same, another repo with the same folder name: $(cat "$o/wb.out")" \
+  "wait only for a full run of the same repo (same git common dir), not one whose folder has the same name."
+suite_end "$d/wb"
+rc=$(suite_rc "$d/wb")
+[ "$rc" = 0 ] || bad "US-1.AC2 the run of $d/b/$same exited '$rc', want 0" "exit with the Test command's exit code unchanged."
+suite_end "$d/wa"
+rc=$(suite_rc "$d/wa")
+[ "$rc" = 0 ] || bad "US-1.AC2 the run of $d/a/$same exited '$rc', want 0" "exit with the Test command's exit code unchanged."
+
 [ $fail = 0 ] && echo "OK suite-edge-test"
 exit $fail
