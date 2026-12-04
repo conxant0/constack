@@ -32,7 +32,6 @@ ids='Fix: say in plain words what that criterion covers, without its ID.'
 tick='Fix: write the command or name as plain text, without backticks.'
 W26="- $(words 26)"
 
-# case name | the line the flag names | its message | the section's lines
 check() {
   local name=$1 at=$2 msg=$3; shift 3
   review "$@"

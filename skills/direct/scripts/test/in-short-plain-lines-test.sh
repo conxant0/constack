@@ -24,7 +24,6 @@ review() {
   } > "$F"
 }
 
-# a plain line with no "- " in front is a bullet too: each limit still applies to it
 P26=$(printf 'word %.0s' $(seq 26)); P26=${P26% }
 for row in \
   "26 words|$P26|In short bullet has 26 words, limit 25. Fix: cut this bullet to 25 words or fewer." \
