@@ -1,11 +1,27 @@
 #!/usr/bin/env bash
 # suite <index.md>: run the index's Test command from the top folder of the worktree holding the index, waiting while
-# another full run of the same repo is going. Exits with the Test command's exit code.
+# another full run of the same repo is going. Exits with the Test command's exit code; its own stops (a bad index,
+# the wait limit) exit 2 with a Fix:.
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/suite-lock.sh"
-index=$1
-root=$(git -C "$(dirname "$index")" rev-parse --show-toplevel)
-cmd=$(sed -n 's/^Test command:[[:space:]]*//p' "$index" | head -1 | tr -d '`')
+index=${1:-}
+[ -f "$index" ] || { echo "ERROR ${index:-suite}: no such index file. Fix: pass the path of an existing index.md: suite <index.md>."; exit 2; }
+root=$(git -C "$(dirname "$index")" rev-parse --show-toplevel 2>/dev/null) || {
+  echo "ERROR $index: not inside a git repo. Fix: pass the index.md of the branch under review."; exit 2; }
+cmd=$(sed -n 's/^Test command:[[:space:]]*//p' "$index" | head -1)
+case $cmd in
+  '`'*'`'*[![:space:]]*)
+    after=${cmd#?}; after=${after#*'`'}
+    case $after in *[![:space:]]*)
+      echo "ERROR $index: the \"Test command:\" line has text after the closing backtick. Fix: keep only the command on that line."
+      exit 2 ;;
+    esac ;;
+esac
+cmd=$(printf '%s' "$cmd" | tr -d '`')
+if [ -z "$cmd" ]; then
+  echo "ERROR $index: no \"Test command:\" line. Fix: add the full suite command to the index (skills/direct/assets/index-template.md)."
+  exit 2
+fi
 suite_lock_take "$root" || exit 2
 cd "$root" && bash -c "$cmd"
 rc=$?
