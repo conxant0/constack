@@ -40,5 +40,18 @@ check "US-1.AC1: fixes cites the rows of two criteria" 1 "$(choose US-1.AC2 F03)
 index '- F03: US-1.AC2; files: a.test.tsx; fixes: review.md Acceptance criteria, US-1.AC2 row'
 check "US-1.AC1: fixes cites the row after the section" 1 "$(choose US-1.AC2 F03)"
 
+review US-1.AC1=yes US-1.AC2=no
+index '- F05: US-1.AC3; files: a.test.tsx; fixes: review.md Acceptance criteria row US-1.AC3'
+check "US-1.AC2: no fix line lists the criterion" 0 ""
+index '- F07: US-1.AC2; files: a.tsx; fixes: pull request comment on a.tsx:12 about US-1.AC2'
+check "US-1.AC2: the only fix line cites a pull request comment" 0 ""
+index '- F08: US-1.AC21; files: a.test.tsx; fixes: review.md Acceptance criteria row US-1.AC21'
+check "US-1.AC2: the only fix line is for US-1.AC21" 0 ""
+index '- F04: US-1.AC2, US-1.AC3; files: a.test.tsx; fixes: review.md Acceptance criteria row US-1.AC3'
+check "US-1.AC2: a fix line lists two criteria but cites only the other's row" 0 ""
+index "$F03" '- 2026-12-04, US-1.AC2 (fable): repeat, chose: manual check; step: 2; why: the test cannot see the colour'
+review US-1.AC1=yes US-1.AC2=yes US-1.AC6=yes
+check "US-1.AC2: the review grades no criterion no" 0 ""
+
 [ $fail = 0 ] && echo "OK repeat-check-test"
 exit $fail
