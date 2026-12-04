@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# suite <index.md>: run the index's Test command from the top folder of the worktree holding the index, waiting while
+# another full run of the same repo is going. Exits with the Test command's exit code.
+set -u
+. "$(cd "$(dirname "$0")" && pwd)/suite-lock.sh"
+index=$1
+root=$(git -C "$(dirname "$index")" rev-parse --show-toplevel)
+cmd=$(sed -n 's/^Test command:[[:space:]]*//p' "$index" | head -1 | tr -d '`')
+suite_lock_take "$root" || exit 2
+cd "$root" && bash -c "$cmd"
+rc=$?
+suite_lock_release
+exit $rc
