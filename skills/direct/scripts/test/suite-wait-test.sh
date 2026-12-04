@@ -67,5 +67,24 @@ suite_end "$d/r1"
 rc=$(suite_rc "$d/r1")
 [ "$rc" = 0 ] || bad "US-1.AC2 the first repo's run exited '$rc', want 0" "exit with the Test command's exit code unchanged."
 
+suite_start "$d/r1"
+suite_holding "$d/r1" || bad "US-1.AC3 the first full run did not start its Test command: $(cat "$o/r1.out" "$o/r1.err" 2>&1)" \
+  "make skills/direct/scripts/suite run the index's Test command from the worktree's top folder."
+suite_start "$d/w1"
+suite_wait 10 grep -q '^WAIT suite: ' "$o/w1.out" || bad "US-1.AC3 the second run printed no WAIT line within 10 s: $(cat "$o/w1.out" "$o/w1.err" 2>&1)" \
+  "while another full run of the repo holds the turn, print the WAIT line (suite-lock.sh suite_lock_take)."
+suite_kill "$d/r1"
+killed=$(date +%s)
+if suite_wait 6 test -s "$o/w1.start"; then
+  [ $(($(cat "$o/w1.start") - killed)) -le 5 ] || bad "US-1.AC3 the waiting run started its Test command $(($(cat "$o/w1.start") - killed)) s after the first run was killed, want at most 5" \
+    "check the holder about once a second while waiting."
+else
+  bad "US-1.AC3 the waiting run did not start its Test command within 6 s of the first run being killed with all its processes" \
+    "treat the turn as free when the holder's pid is no longer alive (kill -0 fails): remove its lock folder and take the turn."
+fi
+suite_end "$d/w1"
+rc=$(suite_rc "$d/w1")
+[ "$rc" = 0 ] || bad "US-1.AC3 the waiting run exited '$rc', want 0" "exit with the Test command's exit code unchanged."
+
 [ $fail = 0 ] && echo "OK suite-wait-test"
 exit $fail
