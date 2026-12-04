@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# repeat-check <index.md> <review.md>: one line for each criterion the review grades no that a fix line
+# under the index's Parts already went into. Exit 0 none, 1 any.
+set -u
+idx=$1 rev=$2
+CHOOSE='Fix: write no fix line for it yet; send it to the decision agent to choose between tightening the test once more and moving what the test cannot see to the Manual check and Out of Scope, and name the Manual check step that already covers it, or say that none does.'
+nos=$(awk -F'|' '/^## / { sec = substr($0, 4); next }
+  sec ~ /^Acceptance criteria/ && /^\| *US-/ { for (i = 2; i <= 4; i++) gsub(/^ +| +$/, "", $i); if (tolower($4) == "no") print $2 }' "$rev")
+last_fix() {
+  awk -v ac="$1" '/^## / { sec = substr($0, 4); next }
+    sec == "Parts" && /^- [^:]*:/ && index($0, "; fixes:") {
+      id = $0; sub(/^- /, "", id); sub(/:.*/, "", id)
+      listed = $0; sub(/^- [^:]*:/, "", listed); sub(/; *files:.*/, "", listed)
+      fixes = $0; sub(/.*; *fixes:/, "", fixes)
+      if (index(listed, ac) && index(fixes, "Acceptance criteria") && index(fixes, ac)) last = id }
+    END { print last }' "$idx"
+}
+bad=0
+for ac in $nos; do
+  f=$(last_fix "$ac")
+  [ -n "$f" ] || continue
+  echo "FAIL repeat $ac: graded no again after fix line $f. $CHOOSE"; bad=1
+done
+exit $bad
