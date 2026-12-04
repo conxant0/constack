@@ -25,5 +25,12 @@ F03='- F03: US-1.AC2; files: a.test.tsx; fixes: review.md Acceptance criteria ro
 write_index "$F03" 'US-1.AC2 (fable): repeat, chose: tighten'
 run_case "US-1.AC3: the ruling line exactly as the criterion writes it" 0 "" "$IDX" "$REV"
 
+PASS="Fix: pass the feature's index and its review: repeat-check docs/work/<feature>/index.md docs/work/<feature>/review.md."
+write_index "$F03"; chmod 000 "$IDX"
+if [ ! -r "$IDX" ]; then
+  run_case "US-1.AC6: an index that exists but cannot be read" 2 "FAIL repeat-check: cannot read $IDX. $PASS" "$IDX" "$REV"
+fi
+chmod 644 "$IDX"
+
 [ $fail = 0 ] && echo "OK repeat-check-breaker-test"
 exit $fail
