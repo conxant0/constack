@@ -75,6 +75,7 @@ As the owner, I want the check that runs when a helper reports done, or after it
 - Any agent killing another session's stuck run.
 - Fixing the product repo's tests that time out under load.
 - Making the final review's mutation re-runs wait: they re-run the command a breaker or grader Note names, which the briefs ask to be a run of a few test files.
+- Two waiting runs both taking over the turn of a run that died (both see the dead pid within the same moment and both start), and a dead run's pid reused by another process (the waiter then stops at the 60-minute limit): rare, and the result is no worse than today's overlap.
 
 ## Manual check
 
