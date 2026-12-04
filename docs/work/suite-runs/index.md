@@ -25,8 +25,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 ## Parts
 
-- P1: US-1.AC1, US-1.AC2, US-1.AC3, US-1.AC4, US-1.AC5, US-1.AC6; files: skills/direct/scripts/suite, skills/direct/scripts/suite-lock.sh, install.sh, skills/direct/scripts/test/lib-suite.sh, skills/direct/scripts/test/suite-wait-test.sh, skills/direct/scripts/test/suite-no-flock-test.sh, skills/direct/scripts/test/suite-index-test.sh
-- P2: US-2.AC1; files: skills/direct/scripts/review-lanes, skills/direct/scripts/test/review-lanes-test.sh, skills/direct/scripts/test/review-lanes-turn-test.sh
+- P1: US-1.AC1, US-1.AC2, US-1.AC3, US-1.AC4, US-1.AC5, US-1.AC6; files: skills/direct/scripts/suite, skills/direct/scripts/suite-lock.sh, install.sh, skills/direct/scripts/test/lib-suite.sh, skills/direct/scripts/test/suite-wait-test.sh, skills/direct/scripts/test/suite-no-flock-test.sh, skills/direct/scripts/test/suite-index-test.sh, skills/direct/scripts/test/suite-edge-test.sh, test/install-chmod-test.sh
+- P2: US-2.AC1; files: skills/direct/scripts/review-lanes, skills/direct/scripts/suite, skills/direct/scripts/suite-lock.sh, skills/direct/scripts/test/review-lanes-test.sh, skills/direct/scripts/test/review-lanes-turn-test.sh
 - P3: US-2.AC2, US-3.AC1, US-3.AC2; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-turn-test.sh, skills/direct/scripts/test/check-red-green-part-tests-test.sh
 - P4: none (wording); files: skills/direct/SKILL.md, skills/direct/references/helper.md, skills/direct/references/breaker.md, skills/final-review/SKILL.md, skills/final-review/references/grader.md, skills/encode-comments/SKILL.md, TODOS.md
 
