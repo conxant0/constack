@@ -101,9 +101,7 @@ for l in $lanes; do
   [ "$l" = clean ] && h="$h unset=$(printf '%s\n' "$names" | grep -c .)"
   echo "$h"
   if [ "$r" = FAIL ] && [ -f "$tmp/$l.out" ]; then
-    body=$(grep -E '^(FAILED|ERROR|FAIL)[ :]' "$tmp/$l.out" | head -40)
-    [ -n "$body" ] || body=$(tail -20 "$tmp/$l.out")
-    printf '%s\n' "$body" | sed 's/^/  /'
+    { grep -E '^(FAILED|ERROR|FAIL)[ :]' "$tmp/$l.out" | head -40; tail -20 "$tmp/$l.out"; } | sed 's/^/  /'
   fi
 done
 exit $status
