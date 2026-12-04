@@ -8,7 +8,7 @@ printf 'guard-patch=warn\n' > "$d/c.conf"; export CHECKS_CONF=$d/c.conf
 fail=0
 bad() { printf 'FAIL check-red-green-frontend-guard-test %s\n%s\n' "$1" "$out"; fail=1; }
 
-guard() { # guard <name> <file the Mutation patch changes> <its broken content>: sets out, rc, sha
+guard() {
   local r=$d/r
   fe_repo "$r"
   fx_commit "$r" 'chore: other' pkg/web/other.txt a >/dev/null; base=$(git -C "$r" rev-parse HEAD)

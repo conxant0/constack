@@ -7,7 +7,7 @@ py=$(fe_python "${1:-}" check-red-green-frontend-fallback-test) || { echo "$py";
 fail=0
 bad() { printf 'FAIL check-red-green-frontend-fallback-test %s\n%s\n' "$1" "$out"; fail=1; }
 
-full() { # full <name> <runner> <frontend steps, FE_BIN written as @BIN@> <want runner log> <green pairs> -- <red pairs>
+full() {
   local name=$1 runner=$2 steps=$3 log=$4 green=() r=$d/r; shift 4
   while [ "$1" != -- ]; do green+=("$1" "$2"); shift 2; done; shift
   fe_repo "$r" "$runner"

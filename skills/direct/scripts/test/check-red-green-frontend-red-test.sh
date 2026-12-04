@@ -7,7 +7,7 @@ py=$(fe_python "${1:-}" check-red-green-frontend-red-test) || { echo "$py"; exit
 fail=0
 bad() { printf 'FAIL check-red-green-frontend-red-test %s\n%s\n' "$1" "$out"; fail=1; }
 
-red() { # red <name> <runner> <want OK red text> <want runner log> <want backend runs> <green pairs: file content ...> -- <red pairs>
+red() {
   local name=$1 runner=$2 text=$3 log=$4 be=$5 green=() r=$d/r; shift 5
   while [ "$1" != -- ]; do green+=("$1" "$2"); shift 2; done; shift
   fe_repo "$r" "$runner"

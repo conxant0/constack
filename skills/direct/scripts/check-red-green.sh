@@ -83,9 +83,6 @@ frontend_cmd() {
   while IFS= read -r f; do printf ' %q' "${f#"$pkg"/}"; done <<<"$1"
 }
 
-# The command a red/guard commit runs: only the test files it added or changed. Backend
-# test_*.py files run serially from their package root, frontend test files with the verify's
-# own "<runner> run test" step from their package. The full verify when either cannot be narrowed.
 narrowed() {
   local all fe rest be fc cmd=
   all=$(git diff-tree --no-commit-id --name-only -r --diff-filter=AMR "$1")
