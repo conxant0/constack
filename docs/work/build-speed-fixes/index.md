@@ -12,7 +12,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P1 | lanes and quality reviewer wording | none | done e707239a |
 | P2 | narrowed frontend runs and lane output | P1 | done 16d67be6 |
 | F01 | mixed frontend and backend commit under a grouped PY= Test command | none | done 0f99022b |
-| F02 | narrowed frontend run gets only the commit's frontend file, tested beside an older one | none | todo |
+| F02 | narrowed frontend run gets only the commit's frontend file, tested beside an older one | none | doing |
 
 ## Open questions
 
