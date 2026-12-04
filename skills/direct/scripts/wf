@@ -328,6 +328,16 @@ check_review() {
     /^### / { if (sec == "Verify" && $0 ~ "^### US-") {} else next }
     sec != "" && /[^ ]/ && !(sec in body) { body[sec]=$0; bln[sec]=FNR }
     sec == "Check warnings" && /^- / { cw[++ncw]=substr($0, 3); cwln[ncw]=FNR }
+    sec == "In short" && NF {
+      if (++nis == 4) isln=FNR
+      t=$0; sub(/^- /, "", t); nw=split(t, ws, " ")
+      if (nw > 25) p(FNR, "In short bullet has " nw " words, limit 25. Fix: cut this bullet to 25 words or fewer.")
+      if (match(t, AC)) id=substr(t, RSTART, RLENGTH)
+      else if (match(" " t " ", /[^A-Za-z0-9.]AC[0-9]+[a-z]?[^A-Za-z0-9]/)) id=substr(" " t " ", RSTART + 1, RLENGTH - 2)
+      else id=""
+      if (id != "") p(FNR, "In short bullet names " id ". Fix: say in plain words what that criterion covers, without its ID.")
+      if (index(t, "`")) p(FNR, "In short bullet has a backtick. Fix: write the command or name as plain text, without backticks.")
+    }
     sec == "Behaviour" && /^- / && $0 !~ /Common: (yes|no) \(measured: [^)]*[0-9]+ of [0-9]+/ { p(FNR, "Behaviour line has no measured count. Fix: count the real rows, folders or callers it affects and write \"Common: yes|no (measured: <n> of <m> <what>)\" on this bullet line.") }
     sec == "Acceptance criteria" && /^\| *US-/ {
       split($0, cell, "|"); gsub(/-AC/, " to AC", cell[2]); n=split(cell[2], tk, /[ ,]+/); story=""; last=""
@@ -355,6 +365,7 @@ check_review() {
       p(FNR, "Verify says the verify skill did not run (\"" $0 "\"), but Verdict is PASS. Fix: put that line under OPEN and set Verdict: FAIL; the user decides (step 6b). Only \"not run: no verify skill\" leaves a PASS standing.")
     }
     END {
+      if (nis > 3) p(isln, "In short has " nis " bullets, limit 3. Fix: keep the verdict, the owner'"'"'s next step and one thing worth a look, and delete the rest.")
       if (!vln) { p(1, "missing \"Verdict:\" line. Fix: write review.md from assets/review-template.md."); exit }
       if (verdict == "PASS") {
         for (i=1; i<=ns; i++) { id=sids[i]; nm=id; sub(/.*AC/, "", nm); st=id; sub(/[.].*/, "", st)
