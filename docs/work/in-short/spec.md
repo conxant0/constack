@@ -48,6 +48,6 @@ As the owner reading a final review, I want a few plain lines at the top saying 
 
 ## Manual check
 
-1. In a copy of a passing review, add an In short section after the Date line with four short bullets; run this worktree's wf check-review on it and see a line naming the fourth bullet's line number with a Fix, and exit 1.
+1. Write a sample review beside the spec: Verdict PASS, a Range that ends at the branch's current commit, a row for each criterion, Fix lines and OPEN both none, and an In short section after the Date line with four short bullets. Run this worktree's wf check-review on it and see a line naming the fourth bullet's line number with a Fix, and exit 1. An old review copied from another feature fails for other reasons: its Range no longer matches the branch.
 2. Cut it to three plain bullets of 25 words or fewer, with no criterion ID and no backtick; run it again and see it pass.
 3. Open the review template and see the In short section after the Date line, the plain Full suite sentence and the new note endings.
