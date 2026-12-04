@@ -22,4 +22,5 @@ none
 - P2: US-1.AC1, US-1.AC2, US-1.AC3, US-2.AC1, US-2.AC2; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/review-lanes, skills/direct/scripts/test/lib-frontend-fixture.sh, skills/direct/scripts/test/check-red-green-frontend-red-test.sh, skills/direct/scripts/test/check-red-green-frontend-guard-test.sh, skills/direct/scripts/test/check-red-green-frontend-fallback-test.sh, skills/direct/scripts/test/review-lanes-tail-test.sh, skills/direct/scripts/test/review-lanes-frontend-fail-test.sh
 
 ## Rulings
+- 2026-12-04, P2 (afk): resumed after an interrupted breaker run; its uncommitted mutation of review-lanes and its partial result folder were discarded, and a fresh breaker runs from start 0ba3e28
 
