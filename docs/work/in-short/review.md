@@ -10,7 +10,7 @@ Date: 2026-12-04
 
 - Verdict: pass. Both criteria are tested, both test runs pass, and the security and behaviour checks found nothing to fix.
 - Next: do the spec's three-step manual check, then open the pull request against origin/main.
-- Worth a look: four rare edge cases in the In short check are listed under Behaviour notes; none needs a fix now.
+- Worth a look: four rare edge cases in the new check, listed under Behaviour notes; none needs a fix now.
 
 ## Acceptance criteria
 
@@ -21,10 +21,7 @@ Date: 2026-12-04
 
 ## Full suite
 
-`test/run-all.sh ${PYTEST_PYTHON:-python3}`: pass in both lanes (run with PYTEST_PYTHON set to the constack venv's python3, per the index's ruling).
-
-LANE full: PASS start=1796393535 end=1796393594
-LANE clean: PASS start=1796393535 end=1796393594 unset=2
+The full suite passed both in this worktree and in a fresh checkout with no env file (run with PYTEST_PYTHON set to the constack venv's python3, per the index's ruling).
 
 ## Out of Scope
 
@@ -35,7 +32,7 @@ Changes without a test: all four happened. The template has the In short section
 ## Structure
 
 `wf size`: none
-none
+- skills/direct/scripts/test/in-short-plain-lines-test.sh:1: its temp repo setup and review helper copy skills/direct/scripts/test/in-short-limits-test.sh:1-25 line for line, apart from the test name; the smaller structure is four more check calls in the limits test and no plain-lines file. declined. Decided (fable): decline, no change; a refactor no criterion needs is declined, and each of the 9 test files in that folder builds its own review.
 
 ## Security
 
@@ -51,10 +48,10 @@ none
 
 ### Notes
 
-- skills/direct/scripts/wf:328: a "### " line inside In short is skipped by the older sub-heading rule, so it is neither counted as a bullet nor checked for words, criterion IDs or backticks; check-review passes it. Common: no (measured: 0 of 0 reviews with an In short section; normal path: the template asks for "- " bullets, and 0 of 26 reviews have a "### " line outside Behaviour and Verify). neither
-- skills/direct/scripts/wf:327: a review with no In short section that quotes a "## In short" line inside a code block gets In short limit failures pointing into the code block. Common: no (measured: 0 of 26 reviews with a "## " line inside a code block). neither
-- skills/direct/scripts/wf:333: an indented "  - " bullet or a "-" followed by a tab counts its dash as a word, so 25 words are reported as 26. Common: no (measured: 0 of 0 reviews with an In short section; normal path: the template asks for top-level "- " bullets, and 0 of 26 reviews have such a line anywhere). neither
-- skills/direct/scripts/wf:327: a heading written "##  In short" with two spaces, or with a trailing tab, is not read as In short, so no limit runs on it. Common: no (measured: 0 of 0 reviews with an In short section; normal path: the template heading is "## In short", and 0 of 26 reviews have such a heading). neither
+- skills/direct/scripts/wf:328: a "### " line inside In short is skipped by the older sub-heading rule, so it is neither counted as a bullet nor checked for words, criterion IDs or backticks; check-review passes it. Common: no (measured: 0 of 0 reviews with an In short section; normal path: the template asks for "- " bullets, and 0 of 26 reviews have a "### " line outside Behaviour and Verify). caused by this branch
+- skills/direct/scripts/wf:327: a review with no In short section that quotes a "## In short" line inside a code block gets In short limit failures pointing into the code block. Common: no (measured: 0 of 0 reviews quoting an In short heading in a code block; normal path: a review quotes a sample review only when testing this check, and 0 of 26 reviews have any "## " line inside a code block). caused by this branch
+- skills/direct/scripts/wf:333: an indented "  - " bullet or a "-" followed by a tab counts its dash as a word, so 25 words are reported as 26. Common: no (measured: 0 of 0 reviews with an In short section; normal path: the template asks for top-level "- " bullets, and 0 of 26 reviews have such a line anywhere). caused by this branch
+- skills/direct/scripts/wf:327: a heading written "##  In short" with two spaces, or with a trailing tab, is not read as In short, so no limit runs on it. Common: no (measured: 0 of 0 reviews with an In short section; normal path: the template heading is "## In short", and 0 of 26 reviews have such a heading). caused by this branch
 
 ## Verify
 
