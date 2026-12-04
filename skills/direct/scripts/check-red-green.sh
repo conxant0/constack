@@ -51,21 +51,50 @@ pytest_cmd() {
   tests=$(printf '%s\n' "$2" | grep -E '(^|/)tests(_unit)?/(.*/)?test_[^/]*\.py$')
   roots=$(printf '%s\n' "$2" | sed -nE 's#^(.*/)?tests(_unit)?/.*#\1#p' | sort -u)
   [ -n "$tests" ] && [ "$(printf '%s\n' "$roots" | wc -l)" -eq 1 ] || return 0
-  py=$(printf '%s' "$verify" | grep -oE '"\$\([^)]*\)[^" ]*/python3?"|[^ ]*/python3?' | head -n 1)
+  py=$(printf '%s' "$verify" | grep -oE '"\$\([^)]*\)[^" ]*/python3?"|[^ =]*/python3?' | head -n 1)
   case $verify in *' -m pytest'*)
-    pre=$(printf '%s' "$verify" | sed -E 's/ -m pytest.*//; s/.*(&&|;) *//; s/ *("[^"]*"|[^ "]+)$//') ;;
+    pre=$(printf '%s' "$verify" | sed -E 's/ -m pytest.*//; s/.*(&&|;) *//; s/^[{(] *//; s/ *("[^"]*"|[^ "]+)$//') ;;
   esac
   printf 'cd %q && %s%s -m pytest -q%s -p no:cacheprovider -p no:xdist' "${roots:-.}" "${pre:+$pre }" "${py:-python3}" "$1"
   printf ' %q' $(printf '%s\n' "$tests" | sed "s#^${roots}##")
 }
 
-# The command a red/guard commit runs: only the test_*.py files it added or changed,
-# serially from their package root. The full verify when it touched anything outside a
-# tests/ or tests_unit/ dir (e.g. a frontend test) or spans two package roots.
+frontend_re='\.(test|spec)\.(ts|tsx|js|jsx)$'
+
+package_of() {
+  local p; p=$(dirname "$1")
+  while [ "$p" != . ] && [ ! -f "$p/package.json" ]; do p=$(dirname "$p"); done
+  [ -f "$p/package.json" ] && printf '%s' "$p"
+}
+
+frontend_cmd() {
+  local steps step pkg path f
+  steps=$(printf '%s\n' "$verify" | grep -oE '[^ (;&|]+ run test([ );&|]|$)' | sed -E 's/ run test.*//')
+  [ -n "$steps" ] && [ "$(printf '%s\n' "$steps" | wc -l)" -eq 1 ] || return 0
+  [ "$(basename "$steps")" != npm ] || return 0
+  step="$steps run test"
+  pkg=$(while IFS= read -r f; do package_of "$f"; echo; done <<<"$1" | sort -u)
+  [ -n "$pkg" ] && [ "$(printf '%s\n' "$pkg" | wc -l)" -eq 1 ] || return 0
+  printf 'cd %q' "$pkg"
+  while IFS= read -r path; do
+    [ -z "$path" ] || printf ' && %s' "$path"
+  done <<<"$(printf '%s\n' "$verify" | grep -oE 'export PATH=("[^"]*"|[^ ;&|)]*)')"
+  printf ' && %s' "$step"
+  while IFS= read -r f; do printf ' %q' "${f#"$pkg"/}"; done <<<"$1"
+}
+
 narrowed() {
-  local all cmd
+  local all fe rest be fc cmd=
   all=$(git diff-tree --no-commit-id --name-only -r --diff-filter=AMR "$1")
-  [ "$(printf '%s\n' "$all" | grep -cvE '(^|/)tests(_unit)?/')" -eq 0 ] && cmd=$(pytest_cmd "" "$all")
+  fe=$(printf '%s\n' "$all" | grep -E "$frontend_re")
+  rest=$(printf '%s\n' "$all" | grep -vE "$frontend_re")
+  [ -z "$rest" ] || [ "$(printf '%s\n' "$rest" | grep -cvE '(^|/)tests(_unit)?/')" -ne 0 ] || be=$(pytest_cmd "" "$rest")
+  [ -z "$fe" ] || fc=$(frontend_cmd "$fe")
+  case ${fe:+f}${rest:+b} in
+    b) cmd=${be:-} ;;
+    f) cmd=${fc:-} ;;
+    fb) [ -z "${be:-}" ] || [ -z "${fc:-}" ] || cmd="($be); b=\$?; ($fc) && [ \$b = 0 ]" ;;
+  esac
   printf '%s' "${cmd:-$verify}"
 }
 
