@@ -53,5 +53,9 @@ index "$F03" '- 2026-12-04, US-1.AC2 (fable): repeat, chose: manual check; step:
 review US-1.AC1=yes US-1.AC2=yes US-1.AC6=yes
 check "US-1.AC2: the review grades no criterion no" 0 ""
 
+TIGHTEN='- 2026-12-04, US-1.AC2 (fable): repeat, chose: tighten; step: Manual check 2 covers the colour; why: a builder could drop the border by accident'
+index "$F03" "$TIGHTEN"; review US-1.AC1=yes US-1.AC2=no
+check "US-1.AC3: a tighten decision and one fix line" 0 ""
+
 [ $fail = 0 ] && echo "OK repeat-check-test"
 exit $fail
