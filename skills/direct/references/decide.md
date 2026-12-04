@@ -10,6 +10,9 @@ These stay the user's, whoever is asked. Each one weakens a check:
 - raising a size or character limit (a `*_CHARS_MAX` constant, a description cap)
 - a Verify row `not run`, or a branch that changes its own verify skill
 - proving an AC through a stand-in (the rule text in a prompt, a scripted or fake model) instead of the behaviour its Then states
+- an AC that fails the final review again after a repeat decision moved it to the Manual check (`repeat-check`'s ask-the-owner line)
+
+A repeat decision (/final-review step 8, Repeats: `tighten` or `manual check` for an AC that failed the review again) is Fable's, not an escalation. Moving what a test cannot see to the Manual check and Out of Scope is allowed there; a repeat decision never deletes or loosens a test that exists.
 
 Escalating: in AFK, follow `afk.md`'s blocked line. Otherwise, AskUserQuestion, with Fable's decision as the first option marked "(Recommended)". Log the answer with `pick: <Fable's decision>; chose: <their answer, or "pick">`.
 
