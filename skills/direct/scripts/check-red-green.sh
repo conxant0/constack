@@ -3,8 +3,8 @@
 #   DELIVERS: every `- US-n.ACm:` line under the ticket's ## Delivers (for a /direct part: every AC on its
 #           "- <part>:" line under the index's ## Parts) has a red or guard
 #           commit in <ticket-start>..HEAD (start defaults to base; fix rounds pass the dispatch BASE)
-#   RED:   every `test(US-n.ACm): red` commit in base..HEAD fails its own test files (see narrowed)
-#   GUARD:  every `test(US-n.ACm): guard` commit passes them and names a `Mutation:` in its body
+#   RED:   every `test(US-n.ACm): red` commit in base..HEAD that is also after <ticket-start> fails its own test files (see narrowed)
+#   GUARD:  every such `test(US-n.ACm): guard` commit passes them and names a `Mutation:` in its body
 #   GREEN:  HEAD passes the verify command
 #   FROZEN: no later non-red/guard commit touches a file a red or guard commit touched
 #   TESTS:  a red or guard commit touches test files only (see test_re)
@@ -92,46 +92,49 @@ fi
 fail=0
 reds=$(git log --reverse --format='%H %s' "$base..$head" | grep -E "^[0-9a-f]+ ${red_re#^}" | cut -d' ' -f1)
 [ -n "$reds" ] || echo "INFO no red commits in $base..$head"
+fresh=$(git rev-list "$start..$head")
 
 for r in $reds; do
   ac=$(git log -1 --format=%s "$r" | sed -E 's/^test\((.*)\): (red|guard)$/\1/')
   kind=$(git log -1 --format=%s "$r" | sed -E 's/.*: //')
   nontest=$(git diff-tree --no-commit-id --name-only -r "$r" | grep -vE "$test_re" | head -n 5 | tr '\n' ' ')
   [ -z "$nontest" ] || { echo "FAIL $kind $ac ${r:0:8}: touches non-test files: ${nontest% }. Fix: move those changes out of the $kind commit into the next commit, so it holds test files only."; fail=1; }
-  git checkout -q --detach "$r"
-  run=$(narrowed "$r")
-  if [ "$kind" = guard ]; then
-    mut=$(git log -1 --format=%b "$r" | grep -m1 '^Mutation: ' | cut -c1-200)
-    if ! out=$(bash -o pipefail -c "$run" 2>&1); then
-      echo "FAIL guard $ac ${r:0:8}: verify failed at the guard commit: $(last_line "$out"). Fix: a guard must pass on arrival; if the code is missing, make it a red commit and add a green one."; fail=1
-    elif [ -z "$mut" ]; then
-      echo "FAIL guard $ac ${r:0:8}: no \"Mutation: \" line in the commit body. Fix: break the code the way the AC forbids, see the test fail, restore, and add \"Mutation: <change> -> <failure>\" to the guard commit body."; fail=1
-    else
-      echo "OK   guard $ac ${r:0:8}: $mut"
-      git log -1 --format=%b "$r" | sed -n '/^Mutation: /,$p' | awk 'f && /^```$/ {exit} f {print} /^```diff$/ {f=1}' > "$patch"
-      testpath=$(git apply --numstat "$patch" 2>/dev/null | cut -f3- | grep -E "$test_re" | head -n 1)
-      if [ ! -s "$patch" ]; then
-        finding "$guard_patch_mode" guard-patch "$ac ${r:0:8}" "Mutation has no patch" \
-          "re-do the break, save git diff -- <file>, and put it in the guard commit body in a diff fence under the Mutation: line (git commit --amend --cleanup=verbatim -F <file>)."
-      elif [ -n "$testpath" ]; then
-        finding "$guard_patch_mode" guard-patch "$ac ${r:0:8}" "Mutation patch changes a test file ($testpath)" \
-          "the patch must change production code only; break the code, not the test."
-      elif ! git apply --check "$patch" 2>/dev/null; then
-        finding "$guard_patch_mode" guard-patch "$ac ${r:0:8}" "Mutation patch does not apply at the guard commit" \
-          "regenerate it with git diff at that commit and commit with --cleanup=verbatim (the default cleanup strips blank lines and trailing spaces)."
+  if printf '%s\n' "$fresh" | grep -qx "$r"; then
+    git checkout -q --detach "$r"
+    run=$(narrowed "$r")
+    if [ "$kind" = guard ]; then
+      mut=$(git log -1 --format=%b "$r" | grep -m1 '^Mutation: ' | cut -c1-200)
+      if ! out=$(bash -o pipefail -c "$run" 2>&1); then
+        echo "FAIL guard $ac ${r:0:8}: verify failed at the guard commit: $(last_line "$out"). Fix: a guard must pass on arrival; if the code is missing, make it a red commit and add a green one."; fail=1
+      elif [ -z "$mut" ]; then
+        echo "FAIL guard $ac ${r:0:8}: no \"Mutation: \" line in the commit body. Fix: break the code the way the AC forbids, see the test fail, restore, and add \"Mutation: <change> -> <failure>\" to the guard commit body."; fail=1
       else
-        git apply "$patch"
-        if bash -o pipefail -c "$run" >/dev/null 2>&1; then
-          finding "$guard_patch_mode" guard-patch "$ac ${r:0:8}" "tests still pass with the Mutation patch applied" \
-            "strengthen the test until this patch makes it fail, or pick the break the AC forbids."
+        echo "OK   guard $ac ${r:0:8}: $mut"
+        git log -1 --format=%b "$r" | sed -n '/^Mutation: /,$p' | awk 'f && /^```$/ {exit} f {print} /^```diff$/ {f=1}' > "$patch"
+        testpath=$(git apply --numstat "$patch" 2>/dev/null | cut -f3- | grep -E "$test_re" | head -n 1)
+        if [ ! -s "$patch" ]; then
+          finding "$guard_patch_mode" guard-patch "$ac ${r:0:8}" "Mutation has no patch" \
+            "re-do the break, save git diff -- <file>, and put it in the guard commit body in a diff fence under the Mutation: line (git commit --amend --cleanup=verbatim -F <file>)."
+        elif [ -n "$testpath" ]; then
+          finding "$guard_patch_mode" guard-patch "$ac ${r:0:8}" "Mutation patch changes a test file ($testpath)" \
+            "the patch must change production code only; break the code, not the test."
+        elif ! git apply --check "$patch" 2>/dev/null; then
+          finding "$guard_patch_mode" guard-patch "$ac ${r:0:8}" "Mutation patch does not apply at the guard commit" \
+            "regenerate it with git diff at that commit and commit with --cleanup=verbatim (the default cleanup strips blank lines and trailing spaces)."
+        else
+          git apply "$patch"
+          if bash -o pipefail -c "$run" >/dev/null 2>&1; then
+            finding "$guard_patch_mode" guard-patch "$ac ${r:0:8}" "tests still pass with the Mutation patch applied" \
+              "strengthen the test until this patch makes it fail, or pick the break the AC forbids."
+          fi
+          git apply -R "$patch"
         fi
-        git apply -R "$patch"
       fi
+    elif out=$(bash -o pipefail -c "$run" 2>&1); then
+      echo "FAIL red $ac ${r:0:8}: verify passed at the red commit. Fix: strengthen the test until it fails without the code; if the code already did this, make it a guard commit with a Mutation: line."; fail=1
+    else
+      echo "OK   red $ac ${r:0:8}: $(last_line "$out")"
     fi
-  elif out=$(bash -o pipefail -c "$run" 2>&1); then
-    echo "FAIL red $ac ${r:0:8}: verify passed at the red commit. Fix: strengthen the test until it fails without the code; if the code already did this, make it a guard commit with a Mutation: line."; fail=1
-  else
-    echo "OK   red $ac ${r:0:8}: $(last_line "$out")"
   fi
   files=$(git diff-tree --no-commit-id --name-only -r "$r")
   for c in $(git rev-list --reverse "$r..$head"); do

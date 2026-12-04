@@ -40,4 +40,23 @@ out=$("$s/check-red-green.sh" "$r" "$base" "$FX_VERIFY" "$d/f4/index.md:F01" "$s
 grep -qxF "FAIL delivers US-1.AC2: no \"test(US-1.AC2): red\" or guard commit in ${start:0:8}..${head:0:8}. Fix: add the red commit for US-1.AC2 (or a guard with a Mutation patch if the code already does it); a prefactor's Delivers says none." <<<"$out" \
   || bad "US-2.AC4 no FAIL delivers line for US-1.AC2 since the start: $out"
 
+r=$d/r5; fx_repo "$r"; export COUNT=$d/count
+base=$(fx_commit "$r" 'chore: count runs' tests/a-count.sh 'echo x >> "$COUNT"')
+fx_commit "$r" 'test(US-1.AC1): red' tests/t.sh 'grep -qx 2 app.txt' >/dev/null
+start=$(fx_commit "$r" 'feat(US-1.AC1): green' app.txt 2 tests/t.sh 'grep -qE "^[23]$" app.txt')
+new=$(fx_commit "$r" 'test(US-1.AC3): red' tests/t3.sh 'grep -qx 3 app.txt')
+fx_commit "$r" 'feat(US-1.AC3): green' app.txt 3 >/dev/null
+index "$d/f5/index.md" '- F01: US-1.AC3; files: app.txt; fixes: review.md US-1.AC3' '- 2026-12-04, F01 (final-review): tests/t.sh may change: 2 or 3'
+rm -f "$COUNT"
+out=$("$s/check-red-green.sh" "$r" "$base" "$FX_VERIFY" "$d/f5/index.md:F01" "$start"); rc=$?
+runs=$(wc -l < "$COUNT" | tr -d ' ')
+[ $rc = 0 ] && [ "$runs" = 2 ] || bad "start: exit $rc (want 0), test runs $runs (want 2: the red commit after the start, and HEAD): $out"
+grep -q "^OK   red US-1.AC3 ${new:0:8}: " <<<"$out" || bad "start: no OK red line for the commit after the start: $out"
+! grep -qE '^(OK  |FAIL) red US-1.AC1 ' <<<"$out" || bad "start: the red commit before the start was run again: $out"
+grep -q '^OK   frozen US-1.AC1: ' <<<"$out" || bad "start: the red commit before the start lost its frozen check: $out"
+rm -f "$COUNT"
+out=$("$s/check-red-green.sh" "$r" "$base" "$FX_VERIFY"); rc=$?
+runs=$(wc -l < "$COUNT" | tr -d ' ')
+[ "$runs" = 3 ] && grep -q '^OK   red US-1.AC1 ' <<<"$out" || bad "no start: test runs $runs (want 3: both red commits and HEAD), exit $rc: $out"
+
 [ $fail = 0 ] && echo "OK fix-lines-red-green-test"; exit $fail
