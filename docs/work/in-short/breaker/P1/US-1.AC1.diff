@@ -1,0 +1,12 @@
+diff --git a/skills/direct/scripts/wf b/skills/direct/scripts/wf
+index 36fbb4d..0632d0c 100755
+--- a/skills/direct/scripts/wf
++++ b/skills/direct/scripts/wf
+@@ -330,6 +330,7 @@ check_review() {
+     sec == "Check warnings" && /^- / { cw[++ncw]=substr($0, 3); cwln[ncw]=FNR }
+     sec == "In short" && NF {
+       if (++nis == 4) isln=FNR
++      if ($0 !~ /^- /) next
+       t=$0; sub(/^- /, "", t); nw=split(t, ws, " ")
+       if (nw > 25) p(FNR, "In short bullet has " nw " words, limit 25. Fix: cut this bullet to 25 words or fewer.")
+       if (match(t, AC)) id=substr(t, RSTART, RLENGTH)
