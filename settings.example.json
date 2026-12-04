@@ -22,7 +22,8 @@
       {
         "matcher": "startup",
         "hooks": [
-          { "type": "command", "command": "bash ~/.claude/hooks/prune-merged-worktrees.sh", "timeout": 20 }
+          { "type": "command", "command": "bash ~/.claude/hooks/prune-merged-worktrees.sh", "timeout": 20 },
+          { "type": "command", "command": "h=~/.claude/hooks/update-constack.sh; if [ -f \"$h\" ]; then bash \"$h\"; else printf '%s\\n' '{\"systemMessage\": \"~/.claude/hooks/update-constack.sh is missing, so constack was not updated and sessions may run an old workflow. Fix: git -C ~/Developer/constack checkout main && git -C ~/Developer/constack pull --ff-only, then run ./install.sh there.\"}'; fi", "timeout": 20 }
         ]
       }
     ]
