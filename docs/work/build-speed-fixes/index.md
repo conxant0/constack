@@ -31,4 +31,5 @@ none
 - 2026-12-04, P2 (direct): skills/direct/scripts/test/check-red-green-frontend-red-test.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
 - 2026-12-04, P2 (direct): skills/direct/scripts/test/lib-frontend-fixture.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
 - 2026-12-04, P2 (direct): skills/direct/scripts/test/check-red-green-frontend-guard-test.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
+- 2026-12-04, P2 (direct): skills/direct/scripts/test/check-red-green-frontend-fallback-test.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
 
