@@ -51,9 +51,9 @@ pytest_cmd() {
   tests=$(printf '%s\n' "$2" | grep -E '(^|/)tests(_unit)?/(.*/)?test_[^/]*\.py$')
   roots=$(printf '%s\n' "$2" | sed -nE 's#^(.*/)?tests(_unit)?/.*#\1#p' | sort -u)
   [ -n "$tests" ] && [ "$(printf '%s\n' "$roots" | wc -l)" -eq 1 ] || return 0
-  py=$(printf '%s' "$verify" | grep -oE '"\$\([^)]*\)[^" ]*/python3?"|[^ ]*/python3?' | head -n 1)
+  py=$(printf '%s' "$verify" | grep -oE '"\$\([^)]*\)[^" ]*/python3?"|[^ =]*/python3?' | head -n 1)
   case $verify in *' -m pytest'*)
-    pre=$(printf '%s' "$verify" | sed -E 's/ -m pytest.*//; s/.*(&&|;) *//; s/ *("[^"]*"|[^ "]+)$//') ;;
+    pre=$(printf '%s' "$verify" | sed -E 's/ -m pytest.*//; s/.*(&&|;) *//; s/^[{(] *//; s/ *("[^"]*"|[^ "]+)$//') ;;
   esac
   printf 'cd %q && %s%s -m pytest -q%s -p no:cacheprovider -p no:xdist' "${roots:-.}" "${pre:+$pre }" "${py:-python3}" "$1"
   printf ' %q' $(printf '%s\n' "$tests" | sed "s#^${roots}##")
