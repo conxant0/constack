@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/suite-lock.sh b/skills/direct/scripts/suite-lock.sh
+index 1ea8e4e..3ab3472 100644
+--- a/skills/direct/scripts/suite-lock.sh
++++ b/skills/direct/scripts/suite-lock.sh
+@@ -3,7 +3,7 @@
+ #   suite_lock_take <folder inside a worktree>: wait for the turn of that folder's repo and take it.
+ #   suite_lock_release: give the turn back if this process holds it.
+ suite_lock_take() {
+-  local common top lock pid holder at said= span start=$SECONDS limit=${SUITE_LOCK_LIMIT_SECONDS:-3600}
++  local common top lock pid holder at said= span start=$SECONDS limit=${SUITE_LOCK_LIMIT_SECONDS:-60}
+   common=$(cd "$1" 2> /dev/null && cd "$(git rev-parse --git-common-dir 2> /dev/null)" && pwd -P) &&
+     top=$(git -C "$1" rev-parse --show-toplevel 2> /dev/null) || {
+     echo "ERROR suite: $1 is not inside a git worktree. Fix: pass a folder inside a worktree of the repo whose full run this is."
