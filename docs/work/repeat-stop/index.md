@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | repeat-stop | none | todo |
+| P1 | repeat-stop | none | doing |
 | P2 | final review and decision rules use the repeat check | P1 | todo |
 
 ## Open questions
