@@ -50,6 +50,8 @@ Safe because: every file path from a commit that reaches the narrowed frontend c
 
 ### Notes
 
+The probes' `head` argument runs a frozen copy of b88b4fc under /tmp/bsf-probe.JZya/head: refresh it from the new HEAD (`git archive HEAD skills | tar -x -C /tmp/bsf-probe.JZya/head`) before re-running a probe after F01.
+
 - skills/direct/scripts/check-red-green.sh:54-56 (F01 may repair this as a side effect; nothing forbids it): a backend-only red commit under the ai-agent-pr7b Test command shape gets `OK   red ...: bash: -c: line 2: syntax error: unexpected end of file` instead of its own test's result (probe `bash /tmp/bsf-probe.JZya/probes/p8-real-cmd-controls.sh head|base`, case C, same on both). Common: yes (measured: 89 of 155 red or guard commits on feature/ai-agent-pr7b are backend-only). older
 - skills/direct/scripts/check-red-green.sh:72-75: a frontend step with a runner flag before `run test` (`bun --cwd packages/frontend run test`, `npm --prefix packages/frontend run test`) takes the flag's argument as the runner; a red whose test passes is `OK red` with `command not found`, exit 0 (probe `bash /tmp/bsf-probe.JZya/probes/p4-runner-flags.sh head|base`). Common: no (measured: 0 of 5 product index Test commands with a `run test` step put a flag before it). neither
 - skills/direct/scripts/check-red-green.sh:81: a Test command with `export PATH=$(pwd)/bin:$PATH` copies `export PATH=$(pwd` into the narrowed command, which cannot parse; a red whose test passes is `OK red`, exit 0 (probe `bash /tmp/bsf-probe.JZya/probes/p7-path-subst.sh head|base`). Common: no (measured: 0 of 5 product index Test commands with a `run test` step use `export PATH=$(`). neither
