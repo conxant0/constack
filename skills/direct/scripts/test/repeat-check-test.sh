@@ -57,5 +57,10 @@ TIGHTEN='- 2026-12-04, US-1.AC2 (fable): repeat, chose: tighten; step: Manual ch
 index "$F03" "$TIGHTEN"; review US-1.AC1=yes US-1.AC2=no
 check "US-1.AC3: a tighten decision and one fix line" 0 ""
 
+USED='Fix: the one extra tightening is used; write no fix line, and the decision agent moves what the test cannot see to the Manual check and Out of Scope.'
+index "$F03
+- F09: US-1.AC2; files: a.test.tsx; fixes: review.md Acceptance criteria row US-1.AC2" "$TIGHTEN"
+check "US-1.AC4: a tighten decision and a second fix line" 1 "FAIL repeat US-1.AC2: graded no again after fix line F09. $USED"
+
 [ $fail = 0 ] && echo "OK repeat-check-test"
 exit $fail
