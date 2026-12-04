@@ -6,20 +6,28 @@ idx=$1 rev=$2
 CHOOSE='Fix: write no fix line for it yet; send it to the decision agent to choose between tightening the test once more and moving what the test cannot see to the Manual check and Out of Scope, and name the Manual check step that already covers it, or say that none does.'
 nos=$(awk -F'|' '/^## / { sec = substr($0, 4); next }
   sec ~ /^Acceptance criteria/ && /^\| *US-/ { for (i = 2; i <= 4; i++) gsub(/^ +| +$/, "", $i); if (tolower($4) == "no") print $2 }' "$rev")
-last_fix() {
+state() { # state <AC id>: "<decision> <counted fix lines> <lowest counted fix line>", decision none, tighten or manual
   awk -v ac="$1" 'function has(t, id) { while (match(t, /US-[0-9]+[.]AC[0-9]+[a-z]?/)) { if (substr(t, RSTART, RLENGTH) == id) return 1; t = substr(t, RSTART + RLENGTH) } return 0 }
     /^## / { sec = substr($0, 4); next }
     sec == "Parts" && /^- [^:]*:/ && index($0, "; fixes:") {
       id = $0; sub(/^- /, "", id); sub(/:.*/, "", id)
       listed = $0; sub(/^- [^:]*:/, "", listed); sub(/; *files:.*/, "", listed)
       fixes = $0; sub(/.*; *fixes:/, "", fixes)
-      if (has(listed, ac) && index(fixes, "Acceptance criteria") && has(fixes, ac)) last = id }
-    END { print last }' "$idx"
+      if (has(listed, ac) && index(fixes, "Acceptance criteria") && has(fixes, ac)) { n++; last = id } }
+    sec == "Rulings" { t = $0
+      while (match(t, /US-[0-9]+[.]AC[0-9]+[a-z]? \(fable\): repeat, chose: [^;]*/)) {
+        r = substr(t, RSTART, RLENGTH); t = substr(t, RSTART + RLENGTH)
+        id = r; sub(/ .*/, "", id); c = r; sub(/.*chose: /, "", c); sub(/ +$/, "", c)
+        if (id == ac && c == "tighten") tighten = 1 } }
+    END { print (tighten ? "tighten" : "none"), n + 0, last }' "$idx"
 }
 bad=0
 for ac in $nos; do
-  f=$(last_fix "$ac")
-  [ -n "$f" ] || continue
-  echo "FAIL repeat $ac: graded no again after fix line $f. $CHOOSE"; bad=1
+  read -r decision n f <<<"$(state "$ac")"
+  case $decision in
+    tighten) continue ;;
+    none) [ "$n" -gt 0 ] || continue; echo "FAIL repeat $ac: graded no again after fix line $f. $CHOOSE" ;;
+  esac
+  bad=1
 done
 exit $bad
