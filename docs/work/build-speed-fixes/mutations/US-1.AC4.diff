@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/check-red-green.sh b/skills/direct/scripts/check-red-green.sh
+index 853fafd..14fbc3c 100755
+--- a/skills/direct/scripts/check-red-green.sh
++++ b/skills/direct/scripts/check-red-green.sh
+@@ -86,7 +86,7 @@ frontend_cmd() {
+ narrowed() {
+   local all fe rest be fc cmd=
+   all=$(git diff-tree --no-commit-id --name-only -r --diff-filter=AMR "$1")
+-  fe=$(printf '%s\n' "$all" | grep -E "$frontend_re")
++  fe=$(git ls-files | grep -E "$frontend_re")
+   rest=$(printf '%s\n' "$all" | grep -vE "$frontend_re")
+   [ -z "$rest" ] || [ "$(printf '%s\n' "$rest" | grep -cvE '(^|/)tests(_unit)?/')" -ne 0 ] || be=$(pytest_cmd "" "$rest")
+   [ -z "$fe" ] || fc=$(frontend_cmd "$fe")
