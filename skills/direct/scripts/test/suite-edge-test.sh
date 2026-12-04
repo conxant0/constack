@@ -94,5 +94,19 @@ suite_end "$d/r1"
 rc=$(suite_rc "$d/r1")
 [ "$rc" = 0 ] || bad "US-1.AC4 the first run exited '$rc', want 0" "exit with the Test command's exit code unchanged."
 
+idx=$d/w1/docs/work/g/index.md
+mkdir -p "$(dirname "$idx")"
+printf '# G: build index\n\nBase: HEAD\nTest command:\nTest command: `touch %s; exit 7`\n' "'$d/marker'" > "$idx"
+out=$("$suite_bin" "$idx" 2>&1); rc=$?
+[ "$rc" = 2 ] || bad "US-1.AC6 an empty first \"Test command:\" line followed by a second one: exit $rc, want 2: $out" \
+  "take only the first \"Test command:\" line, and stop with exit 2 when it is empty."
+[ ! -e "$d/marker" ] || bad "US-1.AC6 an empty first \"Test command:\" line followed by a second one: the second line's command ran" \
+  "take only the first \"Test command:\" line (sed ... | head -1, empty or not), and run nothing when it is empty."
+case $out in
+  "ERROR $idx: "*". Fix: add the full suite command to the index (skills/direct/assets/index-template.md).") ;;
+  *) bad "US-1.AC6 an empty first \"Test command:\" line followed by a second one: want the line 'ERROR $idx: <problem>. Fix: add the full suite command to the index (skills/direct/assets/index-template.md).', got: $out" \
+      "print that one line when the first \"Test command:\" line is empty." ;;
+esac
+
 [ $fail = 0 ] && echo "OK suite-edge-test"
 exit $fail
