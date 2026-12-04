@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | lanes and quality reviewer wording | none | done e707239a |
-| P2 | narrowed frontend runs and lane output | P1 | doing |
+| P2 | narrowed frontend runs and lane output | P1 | done a4bf972a |
 
 ## Open questions
 
