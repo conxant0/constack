@@ -32,4 +32,5 @@ none
 - 2026-12-04, P2 (direct): skills/direct/scripts/test/lib-frontend-fixture.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
 - 2026-12-04, P2 (direct): skills/direct/scripts/test/check-red-green-frontend-guard-test.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
 - 2026-12-04, P2 (direct): skills/direct/scripts/test/check-red-green-frontend-fallback-test.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
+- 2026-12-04, F01 (fable): fix-line check printed FAIL frozen for 4 test files changed by 9fe453b before the F01 start; reproduced: same 4 FAIL frozen lines, each file only lost trailing usage comments; decided: no code change, one P2 (direct) may-change ruling per file; why: preference 3, tests and the /encode-comments result stay as they are
 
