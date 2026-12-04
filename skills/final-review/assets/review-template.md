@@ -6,6 +6,10 @@ Range: <BASE>...<HEAD sha>
 Mode: full | delta since <PREV sha>
 Date: <YYYY-MM-DD>
 
+## In short
+
+<At most 3 "- " bullets of at most 25 words each, for the owner: the verdict in plain words, what the owner does next, and anything worth a look. No criterion IDs and no backticks.>
+
 ## Acceptance criteria
 
 | AC | Red commit | Test checks the AC | Note |
@@ -15,7 +19,7 @@ Date: <YYYY-MM-DD>
 
 ## Full suite
 
-`<test command>`: pass | fail (<failing test names>)
+<One plain sentence saying whether the full suite passed, in both lanes. Only for a lane that fails, then copy its LANE header and indented body.>
 
 ## Out of Scope
 
@@ -38,7 +42,7 @@ Safe because: <the one fact>. Proof: `<command>` -> <output, or "unproven">.
 
 ### Notes
 
-<One "- " line each: file:line, the state, "Common: yes|no (measured: <n> of <m> <what>)", and `older` or `neither`; a copied note ends "carried from <sha>". "none" if none.>
+<One "- " line each: file:line, the state, "Common: yes|no (measured: <n> of <m> <what>)", ending "older than this branch" or "caused by this branch"; a copied note then ends "carried from <sha>". "none" if none.>
 
 ## Verify
 
