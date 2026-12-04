@@ -3,6 +3,7 @@
 # under the index's Parts already went into. Exit 0 none, 1 any.
 set -u
 idx=$1 rev=$2
+USED='Fix: the one extra tightening is used; write no fix line, and the decision agent moves what the test cannot see to the Manual check and Out of Scope.'
 CHOOSE='Fix: write no fix line for it yet; send it to the decision agent to choose between tightening the test once more and moving what the test cannot see to the Manual check and Out of Scope, and name the Manual check step that already covers it, or say that none does.'
 nos=$(awk -F'|' '/^## / { sec = substr($0, 4); next }
   sec ~ /^Acceptance criteria/ && /^\| *US-/ { for (i = 2; i <= 4; i++) gsub(/^ +| +$/, "", $i); if (tolower($4) == "no") print $2 }' "$rev")
@@ -25,7 +26,7 @@ bad=0
 for ac in $nos; do
   read -r decision n f <<<"$(state "$ac")"
   case $decision in
-    tighten) continue ;;
+    tighten) [ "$n" -gt 1 ] || continue; echo "FAIL repeat $ac: graded no again after fix line $f. $USED" ;;
     none) [ "$n" -gt 0 ] || continue; echo "FAIL repeat $ac: graded no again after fix line $f. $CHOOSE" ;;
   esac
   bad=1
