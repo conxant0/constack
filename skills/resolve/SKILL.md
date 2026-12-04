@@ -22,14 +22,14 @@ The reviewer's comments are the input; the user's answers fill only the gaps the
 3. **Check the facts.** Where an item claims something about the code ("this test passes when X", "line 242 still does Y"), check it yourself by reading or running it, and record measured / inferred / guess. The user never gets a check you could run.
    **Final review.** Answer two questions per item yourself from `docs/work/<feature>/review.md` (missing: `no final review`, skip both), labeled measured / inferred / guess:
    - **Flagged?** Yes: its review.md line and its outcome (`Decided (fable)`, `declined`, a fix line). No: why, one of: no AC covers it; its row was `carried from` an earlier review; out of scope (final review reports only spec, test and security failures and bugs it reproduced, no style); or the /final-review step that should have caught it and didn't.
-   - **Right call?** Flagging is right for a spec, test or security failure or a reproducible bug; silence is right for style, taste or an ask beyond the spec. When wrong, name the /final-review step to change.
+   - **Right call?** Judge by the outcome, not by final review's own rules: should this have been caught before a human reviewer saw it? Silence was right only for taste or a reviewer's preference. A real problem final review missed is `wrong`, and says what failed: `spec` (no AC asked for it), `scope` (final review skips this kind of problem by design), or `step <n>` (a /final-review step that should have caught it). A flagged item is `wrong` when its outcome (`declined`, a Fable decision) is what the reviewer is now overturning.
 4. **Classify** each item:
    - **directive** (the reviewer said what to do): decided by `reviewer`. Not asked.
    - **options**: the reviewer offered choices or asked a question. Ask.
    - **conflict**: a directive that contradicts a spec AC or an Out of Scope line. Ask, quoting both.
    - **vague** ("this feels off"): ask, offering 2-3 concrete readings.
    Then size it: **small** changes no behaviour and touches no AC (wording, naming, a comment, a tightened assertion); **big** changes behaviour or needs a new or changed AC.
-5. **Summary.** At most 5 lines (group items past 5), each `R#: <ask, under 15 words> · <class>, <size> · <measured|inferred|guess> · final review: <flagged|missed: why>, <right|wrong: step>`. Cut filler, never precision.
+5. **Summary.** At most 5 lines (group items past 5), each `R#: <ask, under 15 words> · <class>, <size> · <measured|inferred|guess> · final review: <flagged|missed: why>, <right|wrong: spec|scope|step n>`. Cut filler, never precision.
 6. **Ask.** Every options, conflict and vague item goes to AskUserQuestion, at most 4 questions per call, the reviewer's options as the choices with your recommendation first. Those items are now decided by `you`.
 7. **Plan.** A table: `R#`, decision, `[reviewer]` or `[you]`, small or big, what changes (file and a few words). No text before or after it but the next-step line. One AskUserQuestion: go, or change something. Go covers the whole run, including the push in step 10 (replies still get their own confirm). Nothing is edited before go.
 8. **Small items**, one commit each: make the change, run the test files covering the touched code (`2>&1 | tail -40`), commit `fix(review): <what>` with body lines `Review: <comment url> R#` and `Decided by: reviewer|you`. A red test you cannot fix in two tries turns the item big.
@@ -39,4 +39,4 @@ The reviewer's comments are the input; the user's answers fill only the gaps the
     - fix line: `Tracked as F<nn>, lands before merge`; thread stays open
     - user chose against the reviewer: the choice and a one-line reason; thread stays open
     Threads get `PR reply <id> <body>` (+ `PR resolve <id>` for fixed). Review-body items get one `PR comment $N <body>`, numbered like the reviewer's list. Show every draft; post only after the user confirms.
-11. **Hand off.** Fix lines: `/clear`, then `/direct <spec path>`, then `/final-review <spec path>`. No fix lines: ready for re-review. Name the posted comment urls. If final review got any item wrong, one line each: `R#: /final-review step <n> should <change>`.
+11. **Hand off.** Fix lines: `/clear`, then `/direct <spec path>`, then `/final-review <spec path>`. No fix lines: ready for re-review. Name the posted comment urls. If final review got any item wrong, one line each: `R#: <spec|scope|step n>: <the change to /spec or /final-review that would have caught it>`.
