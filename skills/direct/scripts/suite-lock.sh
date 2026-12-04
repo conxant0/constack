@@ -3,7 +3,7 @@
 #   suite_lock_take <folder inside a worktree>: wait for the turn of that folder's repo and take it.
 #   suite_lock_release: give the turn back if this process holds it.
 suite_lock_take() {
-  local common top lock holder at said=
+  local common top lock pid holder at said=
   common=$(cd "$1" 2> /dev/null && cd "$(git rev-parse --git-common-dir 2> /dev/null)" && pwd -P) &&
     top=$(git -C "$1" rev-parse --show-toplevel 2> /dev/null) || {
     echo "ERROR suite: $1 is not inside a git worktree. Fix: pass a folder inside a worktree of the repo whose full run this is."
@@ -11,6 +11,11 @@ suite_lock_take() {
   }
   lock=$common/suite-lock
   until mkdir "$lock" 2> /dev/null; do
+    pid=$(cat "$lock/pid" 2> /dev/null)
+    case $pid in
+      '' | *[!0-9]*) ;;
+      *) kill -0 "$pid" 2> /dev/null || { rm -rf "$lock"; continue; } ;;
+    esac
     holder=$(cat "$lock/top" 2> /dev/null) at=$(cat "$lock/since" 2> /dev/null)
     if [ -z "$said" ] && [ -n "$holder" ] && [ -n "$at" ]; then
       echo "WAIT suite: a full run of this repo is going in $holder since $at; this run starts when it ends."
