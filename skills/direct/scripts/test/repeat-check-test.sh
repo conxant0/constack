@@ -62,5 +62,14 @@ index "$F03
 - F09: US-1.AC2; files: a.test.tsx; fixes: review.md Acceptance criteria row US-1.AC2" "$TIGHTEN"
 check "US-1.AC4: a tighten decision and a second fix line" 1 "FAIL repeat US-1.AC2: graded no again after fix line F09. $USED"
 
+OWNER='Fix: it failed again after it was moved to the Manual check; write no fix line, and ask the owner.'
+MANUAL='- 2026-12-05, US-1.AC2 (fable): repeat, chose: manual check; step: 2; why: the test cannot see the border; spec commit abc1234'
+index "$F03" "$MANUAL"
+check "US-1.AC5: graded no after a manual check decision" 1 "FAIL repeat US-1.AC2: graded no again after the manual check decision and fix line F03. $OWNER"
+index "$F03
+- F09: US-1.AC2; files: a.test.tsx; fixes: review.md Acceptance criteria row US-1.AC2" "$TIGHTEN
+$MANUAL"
+check "US-1.AC5: a manual check decision after a tighten decision" 1 "FAIL repeat US-1.AC2: graded no again after the manual check decision and fix line F09. $OWNER"
+
 [ $fail = 0 ] && echo "OK repeat-check-test"
 exit $fail
