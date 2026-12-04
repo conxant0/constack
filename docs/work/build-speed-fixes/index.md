@@ -11,6 +11,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | lanes and quality reviewer wording | none | done e707239a |
 | P2 | narrowed frontend runs and lane output | P1 | done 16d67be6 |
+| F01 | mixed frontend and backend commit under a grouped PY= Test command | none | todo |
 
 ## Open questions
 
@@ -19,9 +20,11 @@ none
 ## Parts
 
 - P1: none (wording); files: skills/final-review/SKILL.md, skills/direct/references/quality-reviewer.md
-- P2: US-1.AC1, US-1.AC2, US-1.AC3, US-2.AC1, US-2.AC2; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/review-lanes, skills/direct/scripts/test/lib-frontend-fixture.sh, skills/direct/scripts/test/check-red-green-frontend-red-test.sh, skills/direct/scripts/test/check-red-green-frontend-guard-test.sh, skills/direct/scripts/test/check-red-green-frontend-fallback-test.sh, skills/direct/scripts/test/review-lanes-tail-test.sh, skills/direct/scripts/test/review-lanes-frontend-fail-test.sh
+- P2: US-1.AC1, US-1.AC2, US-1.AC3, US-2.AC1, US-2.AC2; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/review-lanes, skills/direct/scripts/test/lib-frontend-fixture.sh, skills/direct/scripts/test/check-red-green-frontend-red-test.sh, skills/direct/scripts/test/check-red-green-frontend-guard-test.sh, skills/direct/scripts/test/check-red-green-frontend-fallback-test.sh, skills/direct/scripts/test/review-lanes-tail-test.sh, skills/direct/scripts/test/review-lanes-frontend-fail-test.sh, skills/direct/scripts/test/check-red-green-frontend-ext-test.sh, skills/direct/scripts/test/check-red-green-frontend-snapshot-test.sh
+- F01: US-1.AC4; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-frontend-mixed-group-test.sh; fixes: review.md Behaviour, check-red-green.sh:96 (under a Test command with PY=<python> set in an earlier step and the backend step inside { $PY -m pytest ...; }, pytest_cmd at :54-56 takes PY=<path> as the interpreter and keeps the open "{", so the narrowed mixed command is not valid shell; build a runnable narrowed backend command for this shape so both narrowed runs happen and the full Test command runs once)
 
 ## Rulings
 - 2026-12-04, P2 (afk): resumed after an interrupted breaker run; its uncommitted mutation of review-lanes and its partial result folder were discarded, and a fresh breaker runs from start 0ba3e28
 - 2026-12-04, P2 (afk): the interrupted first breaker run had left two surviving patches: US-1.AC1 (.tsx/.jsx no longer frontend tests), which the fresh breaker found again and 4e1c14c now catches, and US-1.AC3 (frontend file pattern without its end anchor), which the fresh breaker did not retry; e65d421 adds a snapshot-file test that fails on it
+- 2026-12-04, US-1.AC4 (fable): final-review behaviour finding at check-red-green.sh:96, mixed frontend+backend commit under a PY= grouped Test command gives a syntax error; reproduced: p1 head OK red with syntax error, base FAIL red; p3 head FAIL guard, base OK guard; decided: new US-1.AC4 pinning the printed verdicts and one full run for HEAD only, mechanism left to the builder; why: a fallback or Out of Scope line would leave US-1's so-that false under the product Test command (preference 2), and a new AC keeps AC1 and its tests as they are (preference 3)
 
