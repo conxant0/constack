@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | in-short | none | done eb43be43 |
-| P2 | plain wording in the review and CLAUDE.md | P1 | doing |
+| P2 | plain wording in the review and CLAUDE.md | P1 | done 891242e8 |
 
 ## Open questions
 
