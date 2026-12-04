@@ -18,7 +18,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 ## Parts
 
-- P1: US-1.AC1, US-1.AC2, US-1.AC3, US-1.AC4, US-1.AC5, US-1.AC6; files: skills/direct/scripts/repeat-check, skills/direct/scripts/test/repeat-check-test.sh
+- P1: US-1.AC1, US-1.AC2, US-1.AC3, US-1.AC4, US-1.AC5, US-1.AC6; files: skills/direct/scripts/repeat-check, skills/direct/scripts/test/repeat-check-test.sh, skills/direct/scripts/test/repeat-check-breaker-test.sh
 - P2: none (wording); files: skills/final-review/SKILL.md, skills/direct/references/decide.md
 
 ## Rulings
