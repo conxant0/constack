@@ -30,4 +30,5 @@ none
 - 2026-12-04, final-review (fable): behaviour finding check-red-green.sh:96; decided: new US-1.AC4 and fix line F01; why: preference 2, the story's promise holds
 - 2026-12-04, P2 (direct): skills/direct/scripts/test/check-red-green-frontend-red-test.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
 - 2026-12-04, P2 (direct): skills/direct/scripts/test/lib-frontend-fixture.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
+- 2026-12-04, P2 (direct): skills/direct/scripts/test/check-red-green-frontend-guard-test.sh may change: comments stripped by /encode-comments in 9fe453b, no assertion changed
 
