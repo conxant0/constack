@@ -50,5 +50,22 @@ rc=$(suite_rc "$d/r1")
 ! grep -q '^WAIT suite: ' "$o/r1.out" || bad "US-1.AC1 a run with no other run going printed a WAIT line: $(cat "$o/r1.out")" \
   "free the turn when a run ends, so the next run takes it at once."
 
+suite_repo "$d/r2" "$d/w2"
+suite_start "$d/r1"
+suite_holding "$d/r1" || bad "US-1.AC2 the first repo's full run did not start its Test command: $(cat "$o/r1.out" "$o/r1.err" 2>&1)" \
+  "make skills/direct/scripts/suite run the index's Test command from the worktree's top folder."
+suite_start "$d/r2"
+suite_wait 3 test -s "$o/r2.start" || bad "US-1.AC2 a full run of another repo did not start its Test command within 3 s while the first repo's run was going: $(cat "$o/r2.out")" \
+  "key the turn by repo: the lock folder lives under that repo's git rev-parse --git-common-dir, never in a place all repos share."
+[ ! -e "$o/r1.end" ] || bad "US-1.AC2 the first repo's run ended before the other repo's run started" "end the first run only after the check (suite_end)."
+! grep -q '^WAIT suite: ' "$o/r2.out" || bad "US-1.AC2 the other repo's run printed a WAIT line: $(cat "$o/r2.out")" \
+  "wait only for a full run of the same repo (same git common dir)."
+suite_end "$d/r2"
+rc=$(suite_rc "$d/r2")
+[ "$rc" = 0 ] || bad "US-1.AC2 the other repo's run exited '$rc', want 0" "exit with the Test command's exit code unchanged."
+suite_end "$d/r1"
+rc=$(suite_rc "$d/r1")
+[ "$rc" = 0 ] || bad "US-1.AC2 the first repo's run exited '$rc', want 0" "exit with the Test command's exit code unchanged."
+
 [ $fail = 0 ] && echo "OK suite-wait-test"
 exit $fail
