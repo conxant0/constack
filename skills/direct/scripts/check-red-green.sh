@@ -71,8 +71,10 @@ frontend_cmd() {
   local steps step pkg path f
   steps=$(printf '%s\n' "$verify" | grep -oE '[^ (;&|]+ run test([ );&|]|$)' | sed -E 's/ run test.*//')
   [ -n "$steps" ] && [ "$(printf '%s\n' "$steps" | wc -l)" -eq 1 ] || return 0
+  [ "$(basename "$steps")" != npm ] || return 0
   step="$steps run test"
-  pkg=$(package_of "$(printf '%s\n' "$1" | head -n 1)") || return 0
+  pkg=$(while IFS= read -r f; do package_of "$f"; echo; done <<<"$1" | sort -u)
+  [ -n "$pkg" ] && [ "$(printf '%s\n' "$pkg" | wc -l)" -eq 1 ] || return 0
   printf 'cd %q' "$pkg"
   while IFS= read -r path; do
     [ -z "$path" ] || printf ' && %s' "$path"
