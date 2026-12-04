@@ -21,5 +21,9 @@ run_case() { # run_case <case> <exit> <output> <args...>
 write_index '- F05: US-1.AC3; files: a.test.tsx; fixes: review.md Acceptance criteria rows US-1.AC2, US-1.AC3'
 run_case "US-1.AC2: a fix line cites the criterion's row but lists only another criterion" 0 "" "$IDX" "$REV"
 
+F03='- F03: US-1.AC2; files: a.test.tsx; fixes: review.md Acceptance criteria row US-1.AC2'
+write_index "$F03" 'US-1.AC2 (fable): repeat, chose: tighten'
+run_case "US-1.AC3: the ruling line exactly as the criterion writes it" 0 "" "$IDX" "$REV"
+
 [ $fail = 0 ] && echo "OK repeat-check-breaker-test"
 exit $fail
