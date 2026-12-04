@@ -71,5 +71,15 @@ index "$F03
 $MANUAL"
 check "US-1.AC5: a manual check decision after a tighten decision" 1 "FAIL repeat US-1.AC2: graded no again after the manual check decision and fix line F09. $OWNER"
 
+PASS="Fix: pass the feature's index and its review: repeat-check docs/work/<feature>/index.md docs/work/<feature>/review.md."
+index "$F03"; review US-1.AC2=no
+expect "US-1.AC6: no arguments" 2 "FAIL repeat-check: no index and review given. $PASS"
+expect "US-1.AC6: an index that cannot be read" 2 "FAIL repeat-check: cannot read $d/gone.md. $PASS" "$d/gone.md" "$REV"
+expect "US-1.AC6: a review that cannot be read" 2 "FAIL repeat-check: cannot read $d/gone.md. $PASS" "$IDX" "$d/gone.md"
+printf '# X: build index\n\n## Rulings\n%s\n' "$F03" > "$IDX"
+check "US-1.AC6: an index with no Parts section" 2 "FAIL repeat-check: $IDX has no ## Parts section. $PASS"
+review US-1.AC2=yes
+check "US-1.AC6: an index with no Parts section and no criterion graded no" 2 "FAIL repeat-check: $IDX has no ## Parts section. $PASS"
+
 [ $fail = 0 ] && echo "OK repeat-check-test"
 exit $fail
