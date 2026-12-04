@@ -12,10 +12,11 @@ Ticket: `<TICKET>`. Project rules: `CLAUDE.md` and `.claude/rules/`. Anything th
 2. **Stated behaviour with no test.** Something the ticket's Delivers, Tests or Approach says the code does (a branch, limit, ordering, tie-break, window, refusal, charge) that you could delete and every test would still pass. Name the deletion.
 3. **Duplicated logic.** New production code that repeats a rule or query already in the repo, or repeats itself within the diff, so the copies can drift. Name the existing path and the one helper that removes the copy.
 4. **Copy that says something the code does not do.** An added or changed sentence a person or the model reads (tool or field description, next-step text, refusal, quote note) that is false for some input: an unstated default window, nulls left out of a count, prefix vs exact match, a field described as names that takes ids, "results in this reply" for a background run, a question no input acts on. Name the sentence and the code line that contradicts it.
+5. **Code that breaks an acceptance criterion.** An input for which the new code does something an AC of the ticket's spec says it must not do, or does not do what the AC says it does. Name the AC, the input and the code line.
 
 ## LOG: report these, they do not fail the review
 
-5. Project-rule breaks from `CLAUDE.md`, structure (a file pushed past 1000 lines, a feature branch inside a shared flow).
+6. Project-rule breaks from `CLAUDE.md`, structure (a file pushed past 1000 lines, a feature branch inside a shared flow).
 
 Only findings you would defend with a file:line. No naming, formatting or taste. If unsure, leave it out.
 

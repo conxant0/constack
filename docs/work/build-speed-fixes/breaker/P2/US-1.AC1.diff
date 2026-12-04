@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/check-red-green.sh b/skills/direct/scripts/check-red-green.sh
+index c582047..4ec044e 100755
+--- a/skills/direct/scripts/check-red-green.sh
++++ b/skills/direct/scripts/check-red-green.sh
+@@ -59,7 +59,7 @@ pytest_cmd() {
+   printf ' %q' $(printf '%s\n' "$tests" | sed "s#^${roots}##")
+ }
+ 
+-frontend_re='\.(test|spec)\.(ts|tsx|js|jsx)$'
++frontend_re='\.(test|spec)\.(ts|js)$'
+ 
+ package_of() {
+   local p; p=$(dirname "$1")
