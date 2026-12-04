@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/repeat-check b/skills/direct/scripts/repeat-check
+index b304996..7f73338 100755
+--- a/skills/direct/scripts/repeat-check
++++ b/skills/direct/scripts/repeat-check
+@@ -19,7 +19,7 @@ state() { # state <AC id>: "<decision> <counted fix lines> <lowest counted fix l
+       id = $0; sub(/^- /, "", id); sub(/:.*/, "", id)
+       listed = $0; sub(/^- [^:]*:/, "", listed); sub(/; *files:.*/, "", listed)
+       fixes = $0; sub(/.*; *fixes:/, "", fixes)
+-      if (has(listed, ac) && index(fixes, "Acceptance criteria") && has(fixes, ac)) { n++; last = id } }
++      if (index(fixes, "Acceptance criteria") && has(fixes, ac)) { n++; last = id } }
+     sec == "Rulings" { t = $0
+       while (match(t, /US-[0-9]+[.]AC[0-9]+[a-z]? \(fable\): repeat, chose: [^;]*/)) {
+         r = substr(t, RSTART, RLENGTH); t = substr(t, RSTART + RLENGTH)
