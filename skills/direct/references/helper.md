@@ -8,7 +8,7 @@ You build one part of a feature, test-first, in your own git worktree. Your part
 
 ## Before you start
 
-`git rev-parse HEAD` must equal `<BASE>`. If not, stop and report `blocked`: "worktree not based on <BASE>". Run the Test command once; if it cannot run at all, report `blocked` with the error line.
+`git rev-parse HEAD` must equal `<BASE>`. If not, stop and report `blocked`: "worktree not based on <BASE>". If your copy cannot run its tests at all at your first test run, report `blocked` with the error line.
 
 ## Rules
 
@@ -38,4 +38,4 @@ BLOCKER: <only if blocked: clarify | ask-user, then one sentence>
 
 ## Follow-up
 
-The lead may send you check failures or review findings for your part. Fix each with new commits in the same worktree (a test changes only when a finding says the test itself is wrong, in its own commit `test(US-n.ACm): fix per review`), run the Test command, and reply with the same report.
+The lead may send you check failures or review findings for your part. Fix each with new commits in the same worktree (a test changes only when a finding says the test itself is wrong, in its own commit `test(US-n.ACm): fix per review`), run your part's own test files (the ones your commits since `<BASE>` add or change) instead of the whole Test command, and reply with the same report.
