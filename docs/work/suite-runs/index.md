@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | suite script waits for the repo's other full run | none | done 35c7fb20 |
-| P2 | final-review suites wait once and run one after the other | P1 | doing |
+| P2 | final-review suites wait once and run one after the other | P1 | done 5323d0db |
 | P3 | commit check waits for its full runs and gains the part-tests option | P1 | doing |
 | P4 | skills run full suites through the suite script | P1 | done 938df1b3 |
 
