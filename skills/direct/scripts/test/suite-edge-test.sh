@@ -52,7 +52,7 @@ rc=$(suite_rc "$d/wa")
 now() { date '+%Y-%m-%d %H:%M:%S'; }
 time_re='^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'
 in_window() { [[ $1 =~ $time_re ]] && [ "${1//[!0-9]/}" -ge "${2//[!0-9]/}" ] && [ "${1//[!0-9]/}" -le "${3//[!0-9]/}" ]; }
-start_fast_clock() { # start_fast_clock <worktree>: suite_start with every sleep in the suite script 10 minutes long on bash's SECONDS clock (and 0.1 s real), logging SECONDS at each call to <name>.sleeps
+start_fast_clock() {
   (
     export SUITE_SLEEPS=$o/$(basename "$1").sleeps
     sleep() { echo "$SECONDS" >> "$SUITE_SLEEPS"; SECONDS=$((SECONDS + 600)); command sleep 0.1; }

@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# suite <index.md>: run the index's Test command from the top folder of the worktree holding the index, waiting while
-# another full run of the same repo is going. Exits with the Test command's exit code; its own stops (a bad index,
-# the wait limit) exit 2 with a Fix:.
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/suite-lock.sh"
 index=${1:-}

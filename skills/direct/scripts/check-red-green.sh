@@ -10,7 +10,6 @@
 #           or they cannot be narrowed)
 #   FROZEN: no later non-red/guard commit touches a file a red or guard commit touched
 #   TESTS:  a red or guard commit touches test files only (see test_re)
-# A run of the whole verify command first waits for the repo's turn (suite-lock.sh), a narrowed run never does.
 # One line per check. Exit 0 all OK, 1 any FAIL, 2 could not run.
 set -u
 export PYTHONDONTWRITEBYTECODE=1
@@ -52,7 +51,7 @@ last_line() { # most telling line of a test run's output
   printf '%s' "$l" | cut -c1-200
 }
 
-run_tests() { # run_tests <command>: its output in $out; the whole verify command holds the repo's turn while it runs
+run_tests() {
   local rc
   [ "$1" != "$verify" ] || suite_lock_take "$PWD" || exit 2
   out=$(bash -o pipefail -c "$1" 2>&1); rc=$?
@@ -99,7 +98,7 @@ frontend_cmd() {
   while IFS= read -r f; do printf ' %q' "${f#"$pkg"/}"; done <<<"$1"
 }
 
-narrowed() { # narrowed <files, one per line>
+narrowed() {
   local all=$1 fe rest be fc cmd=
   fe=$(printf '%s\n' "$all" | grep -E "$frontend_re")
   rest=$(printf '%s\n' "$all" | grep -vE "$frontend_re")

@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# check-red-green-review-test.sh [<python>]: cases the P3 reviews found untested. A guard commit whose test file the
-# check cannot narrow runs the whole verify command only while it holds the repo's turn; with --part-tests, a test file
-# the part only changes counts as its own, and a part test file the narrowed command would not run means a full run.
 set -u
 s=$(cd "$(dirname "$0")/.." && pwd)
 d=$(cd "$(mktemp -d)" && pwd -P)
@@ -14,8 +11,6 @@ fail=0
 bad() { echo "FAIL check-red-green-review-test: $1"; echo "Fix: $2"; fail=1; }
 o=$SUITE_CTL log=$d/full.log
 
-# full.sh <log> <suite-lock.sh>: the fake whole Test command; logs "start <commit> <epoch s> <folder of the run holding
-# the repo's turn, or nobody>" (asked of suite_lock_take with a 0 s limit) and "end <commit> <epoch s>", runs tests/*.sh
 cat > "$d/full.sh" <<'EOF'
 held=$(bash -c '. "$1"; SUITE_LOCK_LIMIT_SECONDS=0 suite_lock_take . && suite_lock_release' _ "$2" 2>&1 |
   sed -n 's/^WAIT suite: a full run of this repo is going in \(.*\) since .*/\1/p')

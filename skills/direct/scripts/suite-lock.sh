@@ -1,9 +1,3 @@
-# suite-lock.sh: source it. One full run per repo at a time: every worktree sharing one git common dir shares the turn,
-# a folder suite-lock in that dir holding the holder's pid, top folder and start time.
-#   suite_lock_take <folder inside a worktree>: wait for the turn of that folder's repo and take it.
-#   suite_lock_release: give the turn back if this process holds it.
-#   suite_test_command <index.md>: set root (top folder of the worktree holding the index) and cmd (its first
-#     "Test command:" line, backticks stripped); on a bad index print the ERROR line and return 2.
 suite_test_command() {
   local after
   root=$(git -C "$(dirname "$1")" rev-parse --show-toplevel 2> /dev/null) || {

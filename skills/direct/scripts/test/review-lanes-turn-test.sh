@@ -10,7 +10,7 @@ bad() { echo "FAIL review-lanes-turn-test: $1"; echo "Fix: $2"; fail=1; }
 o=$SUITE_CTL
 lanes_bin=$(dirname "$suite_bin")/review-lanes
 
-lanes_start() { # lanes_start <worktree>: start review-lanes on <worktree>'s index in the background: lanes.out (its output), lanes.spid, lanes.rc; its full lane's Test command writes <worktree name>.*, its clean lane's clean.*
+lanes_start() {
   rm -f "$o"/lanes.* "$o/$(basename "$1")".* "$o"/clean.*
   ( "$lanes_bin" "$1/docs/work/f/index.md" HEAD > "$o/lanes.out" 2>&1 & echo $! > "$o/lanes.spid"; wait $!; echo $? > "$o/lanes.rc" ) > /dev/null 2>&1 &
 }

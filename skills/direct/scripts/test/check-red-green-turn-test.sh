@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# check-red-green-turn-test.sh [<python>]: while a full run of the repo goes through the suite script, the commit check
-# judges a red commit it can narrow at once, starts each of its full runs (HEAD's, a red commit's it cannot narrow) only
-# after that run ends, and a full run started through the suite script waits while one of the check's full runs goes.
 set -u
 s=$(cd "$(dirname "$0")/.." && pwd)
 d=$(cd "$(mktemp -d)" && pwd -P)
@@ -30,13 +27,13 @@ EOF
 verify="sh $d/full.sh $log $py"
 base=$(fx_commit "$d/w" 'chore: app' pkg/src.py 'X = 1' app.txt 1)
 
-check_start() { # check_start [<VAR=value>...]: run check-red-green.sh on the worktree w in the background; $d/check.out, .pid, .rc
+check_start() {
   rm -f "$d"/check.*
   ( env "$@" "$s/check-red-green.sh" "$d/w" "$base" "$verify" > "$d/check.out" 2>&1 & echo $! > "$d/check.pid"; wait $!; echo $? > "$d/check.rc" ) > /dev/null 2>&1 &
 }
 check_rc() { suite_wait 30 test -s "$d/check.rc" && cat "$d/check.rc"; }
 
-row() { # row <name> <commit of the check's first full run> <want full runs>
+row() {
   local name=$1 head rc sha at rs re s1 e1
   head=$(git -C "$d/w" rev-parse HEAD)
   rm -f "$log" "$log.pause"

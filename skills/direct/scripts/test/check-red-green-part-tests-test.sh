@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# check-red-green-part-tests-test.sh [<python>]: with --part-tests, HEAD runs only the test files the part's commits
-# since its start add or change, so an older failing test outside the part does not fail it. When it cannot narrow
-# them, HEAD runs the whole verify command once, waiting for the repo's turn.
 set -u
 s=$(cd "$(dirname "$0")/.." && pwd)
 d=$(cd "$(mktemp -d)" && pwd -P)
@@ -15,16 +12,16 @@ bad() { echo "FAIL check-red-green-part-tests-test: $1"; echo "Fix: $2"; fail=1;
 r=$d/r
 verify() { fe_verify "$py" "$(fe_step 'bun run test')"; }
 
-index() { # index <part's ACs, or "none (wording)">: $d/index.md, whose part P1 holds them
+index() {
   printf '# X: build index\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | doing |\n\n## Parts\n\n- P1: %s; files: pkg\n\n## Rulings\n' "$1" > "$d/index.md"
 }
 
-check() { # check: run the check with the part-tests option on the part P1 of $r, from $start; sets out, rc, head
+check() {
   head=$(git -C "$r" rev-parse HEAD)
   out=$("$s/check-red-green.sh" --part-tests "$r" "$base" "$(verify)" "$d/index.md:P1" "$start" 2>&1); rc=$?
 }
 
-narrow() { # narrow <name> <file> <value that breaks a part test> <text of that test's failure> <red file> <text>... -- <green file> <text>...
+narrow() {
   local name=$1 brk=$2 val=$3 want=$4 red=(); shift 4
   while [ "$1" != -- ]; do red+=("$1" "$2"); shift 2; done; shift
   fe_repo "$r"; index US-1.AC1
@@ -52,12 +49,12 @@ narrow "one backend test file" pkg/src.py 'X = 3' 'test_new.py::test_new' \
 narrow "one backend and one frontend test file" pkg/web/app.txt 3 'expected 2 in app.txt (a.test.ts)' \
   pkg/tests/test_new.py "$(be_test 2)" pkg/web/a.test.ts "$(fe_test a.test.ts 2)" -- pkg/src.py 'X = 2' pkg/web/app.txt 2
 
-check_start() { # check_start: the check of check() in the background; $d/check.out, .pid, .rc
+check_start() {
   rm -f "$d"/check.*
   ( "$s/check-red-green.sh" --part-tests "$r" "$base" "$(verify)" "$d/index.md:P1" "$start" > "$d/check.out" 2>&1 & echo $! > "$d/check.pid"; wait $!; echo $? > "$d/check.rc" ) > /dev/null 2>&1 &
 }
 
-full() { # full <name> <file> <text>...: the part's one commit adds them while a full run of the repo goes in worktree w
+full() {
   local name=$1 head rc; shift
   fe_repo "$r"; index 'none (wording)'
   rm -rf "$d/w"; suite_repo "$r" "$d/w"

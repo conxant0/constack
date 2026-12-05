@@ -12,7 +12,7 @@ mkdir -p "$d/w/docs/work/f"
 top=$(git -C "$d/w" rev-parse --show-toplevel)
 idx=$d/w/docs/work/f/index.md
 
-runs() { # runs <label> <exit code> <Test command line>
+runs() {
   printf '# F: build index\n\nBase: HEAD\n%s\nTest command: `exit 9`\n' "$3" > "$idx"
   rm -f "$d/ran"
   out=$("$suite" "$idx" 2>&1); rc=$?
@@ -24,7 +24,7 @@ runs() { # runs <label> <exit code> <Test command line>
 runs 'in backticks' 3 "Test command: \`pwd -P > '$d/ran'; exit 3\`"
 runs 'with no backticks' 4 "Test command: pwd -P > '$d/ran'; exit 4"
 
-refuses() { # refuses <label> <index path> <Fix text>
+refuses() {
   rm -f "$d/ran"
   out=$("$suite" "$2" 2>&1); rc=$?
   [ "$rc" = 2 ] || bad "US-1.AC6 $1: exit $rc, want 2: $out" "stop with exit 2 when the index cannot give a Test command."

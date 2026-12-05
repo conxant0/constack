@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# install-chmod-test.sh: install.sh makes the scripts it lists and every hook executable again. Runs a copy of this
-# checkout against a throwaway HOME, never the real ones. Prints FAIL lines, exit 1 on any.
 set -u
 repo=$(cd "$(dirname "$0")/.." && pwd)
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
