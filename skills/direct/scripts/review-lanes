@@ -76,8 +76,10 @@ lane_clean() {
 }
 
 lanes="full clean"
-lane_full & lane_clean &
-wait
+suite_lock_take "$root" || exit 2
+lane_full & wait
+lane_clean & wait
+suite_lock_release
 
 status=0
 for l in $lanes; do
