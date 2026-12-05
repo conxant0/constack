@@ -42,7 +42,7 @@ As the owner, I want the check that runs when a helper reports done, or after it
 - wording: /direct with helpers runs the full suite once through the suite script before it starts the first wave; a later wave gets no new start run, because its start commit already passed the full suite at its merge. Tests that fail in that start run are logged by name with one ruling line and the build goes on; it stops only when the suite cannot run at all.
 - wording: the helper brief no longer runs the Test command before it starts; a helper whose copy cannot run its tests at its first test run reports blocked, as today; after a check failure or review finding it runs its part's own test files, not the whole Test command.
 - wording: /direct's done check for a helper and its fix-line check (solo and with helpers) pass the part-tests option.
-- wording: /encode-comments' suite step, the breaker brief and the grader brief run the whole Test command through the suite script whenever they run all of it.
+- wording: /encode-comments' suite step runs the whole Test command through the suite script, in the background, when docs/work holds an index whose `Branch:` line is the current branch (the newest by last commit when several do); the breaker brief and the grader brief run the whole Test command through the suite script whenever they run all of it.
 - wording: /final-review's step that starts the suites says the two suites run one after the other and wait for any other full run of the same repo.
 - wording: when the suite script gives up after 60 minutes, /direct, /final-review and /encode-comments stop that step and tell the owner which run they waited for; no agent kills another session's run.
 - wording: TODOS.md has an entry: on or after 2026-12-18, scan the session logs of agents in the product repo for Bash commands that run a whole test folder, `bun run test` with no files, or the whole Test command, without the suite script; the baseline before this change was 13 agents and 28 such runs outside the steps that ask for a full run (measured 2026-12-04). If any such run happens after this change, build a hook that refuses a full run typed without the suite script.
@@ -76,6 +76,7 @@ As the owner, I want the check that runs when a helper reports done, or after it
 - Fixing the product repo's tests that time out under load.
 - Making the final review's mutation re-runs wait: they re-run the command a breaker or grader Note names, which the briefs ask to be a run of a few test files.
 - Two waiting runs both taking over the turn of a run that died (both see the dead pid within the same moment and both start), and a dead run's pid reused by another process (the waiter then stops at the 60-minute limit): rare, and the result is no worse than today's overlap.
+- /encode-comments' suite step on a branch with no index (a path-mode cleanup, or a branch built without /direct): it runs the project's test command directly, as today, and does not wait for its turn (the suite script takes only an index; the TODOS.md scan counts these runs).
 
 ## Manual check
 
