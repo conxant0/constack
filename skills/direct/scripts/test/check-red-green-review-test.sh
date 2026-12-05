@@ -103,5 +103,12 @@ rc=$(suite_wait 30 test -s "$d/check.rc" && cat "$d/check.rc")
 rc=$(suite_rc "$d/qw")
 [ "$rc" = 0 ] || bad "$name: the suite script's run exited '$rc', want 0" "exit with the Test command's exit code."
 
+name="US-2.AC2 a folder outside any git worktree"
+mkdir "$d/nogit"
+out=$(GIT_CEILING_DIRECTORIES=$d "$s/check-red-green.sh" "$d/nogit" HEAD true 2>&1); rc=$?
+[ $rc = 2 ] && grep -qxF "ERROR suite: $d/nogit is not inside a git worktree. Fix: pass a folder inside a worktree of the repo whose full run this is." <<<"$out" ||
+  bad "$name: exit $rc, want 2 and the ERROR suite: line saying $d/nogit is not inside a git worktree, with its Fix: $out" \
+    "exit 2 when suite_lock_take cannot find the folder's repo, keeping its line: ERROR suite: <folder> is not inside a git worktree. Fix: pass a folder inside a worktree of the repo whose full run this is."
+
 [ $fail = 0 ] && echo "OK check-red-green-review-test"
 exit $fail
