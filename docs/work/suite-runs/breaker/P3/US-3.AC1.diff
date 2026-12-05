@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/check-red-green.sh b/skills/direct/scripts/check-red-green.sh
+index fc952b1..1a548d1 100755
+--- a/skills/direct/scripts/check-red-green.sh
++++ b/skills/direct/scripts/check-red-green.sh
+@@ -211,7 +211,7 @@ fi
+ git checkout -q "$branch"
+ run=$verify note=
+ if [ -n "$part_tests" ]; then
+-  files=$(git diff --name-only --diff-filter=AMR "$start" "$head" | grep -E "$test_re")
++  files=$(git diff --name-only --diff-filter=A "$start" "$head" | grep -E "$test_re")
+   grep -q '\.sh$' <<<"$files" || run=$(narrowed "$files")
+   [ "$run" = "$verify" ] || note=': part tests only'
+ fi
