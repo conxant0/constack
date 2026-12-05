@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# check-red-green-review-test.sh [<python>]: cases the P3 breaker found untested. A guard commit whose test file the
+# check-red-green-review-test.sh [<python>]: cases the P3 reviews found untested. A guard commit whose test file the
 # check cannot narrow runs the whole verify command only while it holds the repo's turn; with --part-tests, a test file
-# the part only changes counts as its own.
+# the part only changes counts as its own, and a part test file the narrowed command would not run means a full run.
 set -u
 s=$(cd "$(dirname "$0")/.." && pwd)
 d=$(cd "$(mktemp -d)" && pwd -P)
@@ -74,6 +74,41 @@ out=$("$s/check-red-green.sh" --part-tests "$r" "$base" "$(fe_verify "$py" "$(fe
     "count as the part's own test files every test file its commits in <start>..HEAD add or change (git diff --diff-filter=AMR), not only the added ones."
 [ "$(fe_lines "$FE_COUNT")" = 0 ] || bad "$name: the full Test command ran $(fe_lines "$FE_COUNT") times, want 0" \
   "with --part-tests and a changed test file it can narrow, run only that file at HEAD."
+
+name="US-3.AC2 a test_*.py and a *_test.py in one tests root"
+r=$d/q; fe_repo "$r"
+suite_repo "$r" "$d/qw"
+base=$(git -C "$r" rev-parse HEAD)
+printf '# X: build index\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | doing |\n\n## Parts\n\n- P1: none (wording); files: pkg\n\n## Rulings\n' > "$d/index.md"
+head=$(fx_commit "$r" 'chore: the part' pkg/tests/test_a.py "$(printf 'def test_a():\n    assert True')" \
+  pkg/tests/b_test.py "$(printf 'def test_b():\n    assert True')")
+suite_start "$d/qw"
+suite_holding "$d/qw" || bad "$name: the suite script's full run did not start its Test command: $(cat "$o/qw.out" "$o/qw.err" 2>&1)" \
+  "make skills/direct/scripts/suite run the index's Test command."
+rm -f "$d"/check.*
+( "$s/check-red-green.sh" --part-tests "$r" "$base" "$(fe_verify "$py" "$(fe_step 'bun run test')")" "$d/index.md:P1" "$base" > "$d/check.out" 2>&1 &
+  echo $! > "$d/check.pid"; wait $!; echo $? > "$d/check.rc" ) > /dev/null 2>&1 &
+suite_wait 5 grep -q '^WAIT suite: ' "$d/check.out" ||
+  bad "$name: the check printed no WAIT line while a full run of the repo was going: $(cat "$d/check.out")" \
+    "with --part-tests, run the whole verify command at HEAD (taking the repo's turn) unless the narrowed command runs every part test file; pytest_cmd passes only test_*.py files."
+[ "$(fe_lines "$FE_COUNT")" = 0 ] || bad "$name: the full Test command ran while another full run of the repo was going" \
+  "take the repo's turn before running the whole verify command at HEAD."
+suite_end "$d/qw"
+rc=$(suite_wait 30 test -s "$d/check.rc" && cat "$d/check.rc")
+[ "$rc" = 0 ] && grep -qxF "OK   green HEAD ${head:0:8}" "$d/check.out" ||
+  bad "$name: exit '$rc', want 0 and the line OK   green HEAD ${head:0:8}: $(cat "$d/check.out")" \
+    "fall back to the whole verify command, with today's OK green HEAD line, when a part test file is one the narrowed command does not name."
+[ "$(fe_lines "$FE_COUNT")" = 1 ] || bad "$name: the full Test command ran $(fe_lines "$FE_COUNT") times, want 1 (HEAD)" \
+  "run the whole verify command once at HEAD when a part test file is one the narrowed command does not name."
+rc=$(suite_rc "$d/qw")
+[ "$rc" = 0 ] || bad "$name: the suite script's run exited '$rc', want 0" "exit with the Test command's exit code."
+
+name="US-2.AC2 a folder outside any git worktree"
+mkdir "$d/nogit"
+out=$(GIT_CEILING_DIRECTORIES=$d "$s/check-red-green.sh" "$d/nogit" HEAD true 2>&1); rc=$?
+[ $rc = 2 ] && grep -qxF "ERROR suite: $d/nogit is not inside a git worktree. Fix: pass a folder inside a worktree of the repo whose full run this is." <<<"$out" ||
+  bad "$name: exit $rc, want 2 and the ERROR suite: line saying $d/nogit is not inside a git worktree, with its Fix: $out" \
+    "exit 2 when suite_lock_take cannot find the folder's repo, keeping its line: ERROR suite: <folder> is not inside a git worktree. Fix: pass a folder inside a worktree of the repo whose full run this is."
 
 [ $fail = 0 ] && echo "OK check-red-green-review-test"
 exit $fail
