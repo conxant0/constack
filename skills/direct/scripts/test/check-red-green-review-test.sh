@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# check-red-green-review-test.sh [<python>]: cases the P3 breaker found untested. A guard commit whose test file the
+# check cannot narrow runs the whole verify command only while it holds the repo's turn.
+set -u
+s=$(cd "$(dirname "$0")/.." && pwd)
+d=$(cd "$(mktemp -d)" && pwd -P)
+SUITE_CTL=$d/ctl; mkdir -p "$SUITE_CTL"
+. "$s/test/lib-suite.sh"
+. "$s/test/lib-frontend-fixture.sh"
+py=$(fe_python "${1:-}" check-red-green-review-test) || { echo "$py"; exit 1; }
+trap 'kill -9 $(cat "$d/check.pid" 2> /dev/null) 2> /dev/null; suite_kill_all; rm -rf "$d"' EXIT
+fail=0
+bad() { echo "FAIL check-red-green-review-test: $1"; echo "Fix: $2"; fail=1; }
+o=$SUITE_CTL log=$d/full.log
+
+# full.sh <log> <suite-lock.sh>: the fake whole Test command; logs "start <commit> <epoch s> <folder of the run holding
+# the repo's turn, or nobody>" (asked of suite_lock_take with a 0 s limit) and "end <commit> <epoch s>", runs tests/*.sh
+cat > "$d/full.sh" <<'EOF'
+held=$(bash -c '. "$1"; SUITE_LOCK_LIMIT_SECONDS=0 suite_lock_take . && suite_lock_release' _ "$2" 2>&1 |
+  sed -n 's/^WAIT suite: a full run of this repo is going in \(.*\) since .*/\1/p')
+echo "start $(git rev-parse HEAD) $(date +%s) ${held:-nobody}" >> "$1"
+rc=0
+for t in tests/*.sh; do [ ! -f "$t" ] || bash "$t" || rc=1; done
+echo "end $(git rev-parse HEAD) $(date +%s)" >> "$1"
+exit $rc
+EOF
+
+name="US-2.AC2 a guard commit it cannot narrow"
+suite_repo "$d/r" "$d/w"
+topr=$(git -C "$d/r" rev-parse --show-toplevel) topw=$(git -C "$d/w" rev-parse --show-toplevel)
+base=$(fx_commit "$d/w" 'chore: app' app.txt 1)
+{ echo 'Mutation: app.txt: 1 -> 3 -> tests/g1.sh fails'; echo '```diff'; patch_of "$d/w" app.txt 3; echo '```'; } > "$d/body"
+guard=$(fx_guard "$d/w" US-1.AC1 tests/g1.sh 'grep -qx 1 app.txt' "$d/body")
+suite_start "$d/r"
+suite_holding "$d/r" || bad "$name: the suite script's full run did not start its Test command: $(cat "$o/r.out" "$o/r.err" 2>&1)" \
+  "make skills/direct/scripts/suite run the index's Test command."
+( "$s/check-red-green.sh" "$d/w" "$base" "sh $d/full.sh $log $s/suite-lock.sh" > "$d/check.out" 2>&1 & echo $! > "$d/check.pid"; wait $!; echo $? > "$d/check.rc" ) > /dev/null 2>&1 &
+suite_wait 10 grep -qF "WAIT suite: a full run of this repo is going in $topr since " "$d/check.out" ||
+  bad "$name: the check printed no WAIT line naming $topr: $(cat "$d/check.out")" \
+    "run the guard commit's tests through run_tests, which takes the repo's turn before the whole verify command."
+sleep 1
+[ ! -s "$log" ] || bad "$name: the check ran the whole verify command while the other full run was going: $(cat "$log")" \
+  "run the guard commit's tests, and its Mutation re-run, through run_tests, which waits for the repo's turn."
+suite_end "$d/r"
+rc=$(suite_rc "$d/r")
+[ "$rc" = 0 ] || bad "$name: the suite script's run exited '$rc', want 0" "exit with the Test command's exit code."
+rc=$(suite_wait 30 test -s "$d/check.rc" && cat "$d/check.rc")
+[ "$rc" = 0 ] && grep -qxF "OK   guard US-1.AC1 ${guard:0:8}: Mutation: app.txt: 1 -> 3 -> tests/g1.sh fails" "$d/check.out" &&
+  grep -qxF "OK   green HEAD ${guard:0:8}" "$d/check.out" ||
+  bad "$name: the check exited '$rc', want 0, an OK guard line and OK   green HEAD ${guard:0:8}: $(cat "$d/check.out")" \
+    "release the turn after each full run (suite_lock_release), so the check's next full run can take it."
+[ "$(grep -c '^start ' "$log")" = 3 ] || bad "$name: the check ran the whole verify command $(grep -c '^start ' "$log") times, want 3 (the guard, its Mutation, HEAD): $(cat "$log")" \
+  "run the whole verify command for a guard commit whose test files cannot be narrowed, with and without its Mutation patch."
+end=$(cat "$o/r.end" 2> /dev/null)
+while read -r _ sha at holder; do
+  [ -n "$end" ] && [ "$at" -ge "$end" ] || bad "$name: the check's full run at ${sha:0:8} started at $at, before the other run ended at $end" \
+    "start the whole verify command only once the check holds the repo's turn."
+  [ "$holder" = "$topw" ] || bad "$name: the check's full run at ${sha:0:8} ran while '$holder' held the repo's turn, want the check ($topw)" \
+    "hold the repo's turn (run_tests) for every run of the whole verify command: the guard's, its Mutation re-run, a red commit's, HEAD's."
+done < <(grep '^start ' "$log")
+
+[ $fail = 0 ] && echo "OK check-red-green-review-test"
+exit $fail
