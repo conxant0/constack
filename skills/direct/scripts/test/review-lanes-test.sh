@@ -33,7 +33,7 @@ grep -q '^LANE full: PASS start=[0-9]* end=[0-9]*$' <<<"$out" || bad "AC1 full h
 grep -q '^LANE clean: FAIL start=[0-9]* end=[0-9]* unset=1$' <<<"$out" || bad "AC1 clean header: $out"
 grep -qx '  FAILED tests/env.sh' <<<"$out" || bad "AC1 failing test not named: $out"
 fs=$(field "$out" full start) fe=$(field "$out" full end) cs=$(field "$out" clean start) ce=$(field "$out" clean end)
-[ "$fs" -lt "$ce" ] && [ "$cs" -lt "$fe" ] || bad "AC1 windows do not overlap: full $fs-$fe, clean $cs-$ce"
+[ "$fe" -le "$cs" ] || bad "AC1 the full suite did not end at or before the clean suite's start: full $fs-$fe, clean $cs-$ce"
 mkrepo "$d/f" no; echo false > "$d/f/tests/bad.sh"; git -C "$d/f" add -A; git -C "$d/f" commit -qm bad
 out2=$("$s/review-lanes" "$d/f/docs/work/f/index.md" "$(git -C "$d/f" rev-parse HEAD)"); rc=$?
 [ $rc = 1 ] && grep -q '^LANE full: FAIL ' <<<"$out2" || bad "AC1 full lane FAIL not recorded (exit $rc): $out2"
