@@ -8,6 +8,7 @@
 #   GREEN:  HEAD passes the verify command
 #   FROZEN: no later non-red/guard commit touches a file a red or guard commit touched
 #   TESTS:  a red or guard commit touches test files only (see test_re)
+# A run of the whole verify command first waits for the repo's turn (suite-lock.sh), a narrowed run never does.
 # One line per check. Exit 0 all OK, 1 any FAIL, 2 could not run.
 set -u
 export PYTHONDONTWRITEBYTECODE=1
@@ -16,6 +17,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 red_re='^test\(US-[0-9]+\.AC[0-9]+[a-z]?\): (red|guard)$'
 . "$here/test-re.sh"
 . "$here/ac-covered.sh"
+. "$here/suite-lock.sh"
 part=
 if [ -n "$ticket" ]; then
   case $ticket in *.md:[A-Z]*) part=${ticket##*:}; ticket=${ticket%:*} ;; esac
@@ -35,7 +37,7 @@ cd "$wt" || { echo "ERROR cannot cd to $wt. Fix: pass the worktree path from the
 head=$(git rev-parse HEAD)
 branch=$(git symbolic-ref -q --short HEAD || echo "$head")
 patch=$(mktemp) rulings=$(mktemp)
-trap 'git checkout -q -f "$branch" 2>/dev/null; rm -f "$patch" "$rulings"' EXIT
+trap 'suite_lock_release; git checkout -q -f "$branch" 2>/dev/null; rm -f "$patch" "$rulings"' EXIT
 [ -z "$ticket" ] || cp "$ticket" "$rulings"
 [ -z "$ticket" ] || git merge-base --is-ancestor "$start" "$head" 2>/dev/null || { echo "ERROR ticket start $start is not an ancestor of HEAD. Fix: pass the BASE the ticket was dispatched from."; exit 2; }
 
@@ -44,6 +46,14 @@ last_line() { # most telling line of a test run's output
   l=$(printf '%s\n' "$1" | grep -E 'Error|FAIL|assert|[Ee]xpected' | tail -n 1)
   [ -n "$l" ] || l=$(printf '%s\n' "$1" | tail -n 1)
   printf '%s' "$l" | cut -c1-200
+}
+
+run_tests() { # run_tests <command>: its output in $out; the whole verify command holds the repo's turn while it runs
+  local rc
+  [ "$1" != "$verify" ] || suite_lock_take "$PWD" || exit 2
+  out=$(bash -o pipefail -c "$1" 2>&1); rc=$?
+  suite_lock_release
+  return $rc
 }
 
 pytest_cmd() {
@@ -133,7 +143,7 @@ for r in $reds; do
     run=$(narrowed "$r")
     if [ "$kind" = guard ]; then
       mut=$(git log -1 --format=%b "$r" | grep -m1 '^Mutation: ' | cut -c1-200)
-      if ! out=$(bash -o pipefail -c "$run" 2>&1); then
+      if ! run_tests "$run"; then
         echo "FAIL guard $ac ${r:0:8}: verify failed at the guard commit: $(last_line "$out"). Fix: a guard must pass on arrival; if the code is missing, make it a red commit and add a green one."; fail=1
       elif [ -z "$mut" ]; then
         echo "FAIL guard $ac ${r:0:8}: no \"Mutation: \" line in the commit body. Fix: break the code the way the AC forbids, see the test fail, restore, and add \"Mutation: <change> -> <failure>\" to the guard commit body."; fail=1
@@ -152,14 +162,14 @@ for r in $reds; do
             "regenerate it with git diff at that commit and commit with --cleanup=verbatim (the default cleanup strips blank lines and trailing spaces)."
         else
           git apply "$patch"
-          if bash -o pipefail -c "$run" >/dev/null 2>&1; then
+          if run_tests "$run"; then
             finding "$guard_patch_mode" guard-patch "$ac ${r:0:8}" "tests still pass with the Mutation patch applied" \
               "strengthen the test until this patch makes it fail, or pick the break the AC forbids."
           fi
           git apply -R "$patch"
         fi
       fi
-    elif out=$(bash -o pipefail -c "$run" 2>&1); then
+    elif run_tests "$run"; then
       echo "FAIL red $ac ${r:0:8}: verify passed at the red commit. Fix: strengthen the test until it fails without the code; if the code already did this, make it a guard commit with a Mutation: line."; fail=1
     else
       echo "OK   red $ac ${r:0:8}: $(last_line "$out")"
@@ -197,7 +207,7 @@ if [ -n "$ticket" ]; then
 fi
 
 git checkout -q "$branch"
-if out=$(bash -o pipefail -c "$verify" 2>&1); then
+if run_tests "$verify"; then
   echo "OK   green HEAD ${head:0:8}"
 else
   echo "FAIL green HEAD ${head:0:8}: $(last_line "$out"). Fix: make HEAD pass the verify command without editing a frozen test."; fail=1
