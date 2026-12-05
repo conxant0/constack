@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # check-red-green-review-test.sh [<python>]: cases the P3 breaker found untested. A guard commit whose test file the
-# check cannot narrow runs the whole verify command only while it holds the repo's turn.
+# check cannot narrow runs the whole verify command only while it holds the repo's turn; with --part-tests, a test file
+# the part only changes counts as its own.
 set -u
 s=$(cd "$(dirname "$0")/.." && pwd)
 d=$(cd "$(mktemp -d)" && pwd -P)
@@ -58,6 +59,21 @@ while read -r _ sha at holder; do
   [ "$holder" = "$topw" ] || bad "$name: the check's full run at ${sha:0:8} ran while '$holder' held the repo's turn, want the check ($topw)" \
     "hold the repo's turn (run_tests) for every run of the whole verify command: the guard's, its Mutation re-run, a red commit's, HEAD's."
 done < <(grep '^start ' "$log")
+
+name="US-3.AC1 a part that only changes an existing backend test file"
+r=$d/p; fe_repo "$r"
+fx_commit "$r" 'chore: older tests' pkg/tests/test_new.py "$(be_test 1)" \
+  pkg/tests/test_old.py "$(printf 'def test_old():\n    assert False')" pkg/web/old.test.ts 'exit 1' > /dev/null
+start=$(git -C "$r" rev-parse HEAD)
+printf '# X: build index\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | doing |\n\n## Parts\n\n- P1: US-1.AC1; files: pkg\n\n## Rulings\n' > "$d/index.md"
+fx_commit "$r" 'test(US-1.AC1): red' pkg/tests/test_new.py "$(be_test 2)" > /dev/null
+head=$(fx_commit "$r" 'feat(US-1.AC1): green' pkg/src.py 'X = 2')
+out=$("$s/check-red-green.sh" --part-tests "$r" "$base" "$(fe_verify "$py" "$(fe_step 'bun run test')")" "$d/index.md:P1" "$start" 2>&1); rc=$?
+[ $rc = 0 ] && grep -qxF "OK   green HEAD ${head:0:8}: part tests only" <<<"$out" ||
+  bad "$name: exit $rc, want 0 and the line OK   green HEAD ${head:0:8}: part tests only: $out" \
+    "count as the part's own test files every test file its commits in <start>..HEAD add or change (git diff --diff-filter=AMR), not only the added ones."
+[ "$(fe_lines "$FE_COUNT")" = 0 ] || bad "$name: the full Test command ran $(fe_lines "$FE_COUNT") times, want 0" \
+  "with --part-tests and a changed test file it can narrow, run only that file at HEAD."
 
 [ $fail = 0 ] && echo "OK check-red-green-review-test"
 exit $fail
