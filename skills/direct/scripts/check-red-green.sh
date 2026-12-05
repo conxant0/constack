@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-# check-red-green.sh <worktree> <base-sha> "<verify command>" [<ticket.md> | <index.md>:<part id> [<ticket-start-sha>]]
+# check-red-green.sh [--part-tests] <worktree> <base-sha> "<verify command>" [<ticket.md> | <index.md>:<part id> [<ticket-start-sha>]]
 #   DELIVERS: every `- US-n.ACm:` line under the ticket's ## Delivers (for a /direct part: every AC on its
 #           "- <part>:" line under the index's ## Parts) has a red or guard
 #           commit in <ticket-start>..HEAD (start defaults to base; fix rounds pass the dispatch BASE)
 #   RED:   every `test(US-n.ACm): red` commit in base..HEAD that is also after <ticket-start> fails its own test files (see narrowed)
 #   GUARD:  every such `test(US-n.ACm): guard` commit passes them and names a `Mutation:` in its body
-#   GREEN:  HEAD passes the verify command
+#   GREEN:  HEAD passes the verify command; with --part-tests, the test files <ticket-start>..HEAD adds or changes
+#           (narrowed as a red commit's)
 #   FROZEN: no later non-red/guard commit touches a file a red or guard commit touched
 #   TESTS:  a red or guard commit touches test files only (see test_re)
 # A run of the whole verify command first waits for the repo's turn (suite-lock.sh), a narrowed run never does.
 # One line per check. Exit 0 all OK, 1 any FAIL, 2 could not run.
 set -u
 export PYTHONDONTWRITEBYTECODE=1
+part_tests=
+[ "${1:-}" != --part-tests ] || { part_tests=1; shift; }
 wt=$1 base=$2 verify=$3 ticket=${4:-} start=${5:-$2}
 here=$(cd "$(dirname "$0")" && pwd)
 red_re='^test\(US-[0-9]+\.AC[0-9]+[a-z]?\): (red|guard)$'
@@ -93,9 +96,8 @@ frontend_cmd() {
   while IFS= read -r f; do printf ' %q' "${f#"$pkg"/}"; done <<<"$1"
 }
 
-narrowed() {
-  local all fe rest be fc cmd=
-  all=$(git diff-tree --no-commit-id --name-only -r --diff-filter=AMR "$1")
+narrowed() { # narrowed <files, one per line>
+  local all=$1 fe rest be fc cmd=
   fe=$(printf '%s\n' "$all" | grep -E "$frontend_re")
   rest=$(printf '%s\n' "$all" | grep -vE "$frontend_re")
   [ -z "$rest" ] || [ "$(printf '%s\n' "$rest" | grep -cvE '(^|/)tests(_unit)?/')" -ne 0 ] || be=$(pytest_cmd "" "$rest")
@@ -140,7 +142,7 @@ for r in $reds; do
   [ -z "$nontest" ] || { echo "FAIL $kind $ac ${r:0:8}: touches non-test files: ${nontest% }. Fix: move those changes out of the $kind commit into the next commit, so it holds test files only."; fail=1; }
   if printf '%s\n' "$fresh" | grep -qx "$r"; then
     git checkout -q --detach "$r"
-    run=$(narrowed "$r")
+    run=$(narrowed "$(git diff-tree --no-commit-id --name-only -r --diff-filter=AMR "$r")")
     if [ "$kind" = guard ]; then
       mut=$(git log -1 --format=%b "$r" | grep -m1 '^Mutation: ' | cut -c1-200)
       if ! run_tests "$run"; then
@@ -207,8 +209,12 @@ if [ -n "$ticket" ]; then
 fi
 
 git checkout -q "$branch"
-if run_tests "$verify"; then
-  echo "OK   green HEAD ${head:0:8}"
+run=$verify note=
+if [ -n "$part_tests" ]; then
+  run=$(narrowed "$(git diff --name-only --diff-filter=AMR "$start" "$head" | grep -E "$test_re")") note=': part tests only'
+fi
+if run_tests "$run"; then
+  echo "OK   green HEAD ${head:0:8}$note"
 else
   echo "FAIL green HEAD ${head:0:8}: $(last_line "$out"). Fix: make HEAD pass the verify command without editing a frozen test."; fail=1
 fi
