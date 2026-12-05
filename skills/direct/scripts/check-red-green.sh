@@ -6,7 +6,8 @@
 #   RED:   every `test(US-n.ACm): red` commit in base..HEAD that is also after <ticket-start> fails its own test files (see narrowed)
 #   GUARD:  every such `test(US-n.ACm): guard` commit passes them and names a `Mutation:` in its body
 #   GREEN:  HEAD passes the verify command; with --part-tests, the test files <ticket-start>..HEAD adds or changes
-#           (narrowed as a red commit's; the whole verify command when one is a shell test or they cannot be narrowed)
+#           (narrowed as a red commit's; the whole verify command when one is not a test_*.py or frontend test file,
+#           or they cannot be narrowed)
 #   FROZEN: no later non-red/guard commit touches a file a red or guard commit touched
 #   TESTS:  a red or guard commit touches test files only (see test_re)
 # A run of the whole verify command first waits for the repo's turn (suite-lock.sh), a narrowed run never does.
@@ -59,9 +60,11 @@ run_tests() { # run_tests <command>: its output in $out; the whole verify comman
   return $rc
 }
 
+pytest_re='(^|/)tests(_unit)?/(.*/)?test_[^/]*\.py$'
+
 pytest_cmd() {
   local tests roots py pre=
-  tests=$(printf '%s\n' "$2" | grep -E '(^|/)tests(_unit)?/(.*/)?test_[^/]*\.py$')
+  tests=$(printf '%s\n' "$2" | grep -E "$pytest_re")
   roots=$(printf '%s\n' "$2" | sed -nE 's#^(.*/)?tests(_unit)?/.*#\1#p' | sort -u)
   [ -n "$tests" ] && [ "$(printf '%s\n' "$roots" | wc -l)" -eq 1 ] || return 0
   py=$(printf '%s' "$verify" | grep -oE '"\$\([^)]*\)[^" ]*/python3?"|[^ =]*/python3?' | head -n 1)
@@ -212,7 +215,7 @@ git checkout -q "$branch"
 run=$verify note=
 if [ -n "$part_tests" ]; then
   files=$(git diff --name-only --diff-filter=AMR "$start" "$head" | grep -E "$test_re")
-  grep -q '\.sh$' <<<"$files" || run=$(narrowed "$files")
+  grep -qvE "$pytest_re|$frontend_re" <<<"$files" || run=$(narrowed "$files")
   [ "$run" = "$verify" ] || note=': part tests only'
 fi
 if run_tests "$run"; then
