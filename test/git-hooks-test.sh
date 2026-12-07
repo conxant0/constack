@@ -38,26 +38,22 @@ git worktree add -q "$d/wt" -b wt; cd "$d/wt"
 printf '#!/bin/sh\nexit 1\n' > "$r/.git/hooks/pre-commit"; chmod +x "$r/.git/hooks/pre-commit"
 commit "in worktree"; [ $rc != 0 ] || f "worktree: main repo's pre-commit did not run"
 
-# home folder paths are built from parts so this file holds none itself
 U=/Users H=/home
 fresh() { git init -q "$d/$1"; cd "$d/$1"; }
 try() { out=$(git commit -q -m "$1" 2>&1); rc=$?; }
 
-# a staged added line holding a personal home folder path is blocked, naming file:line, with a Fix
 fresh p1
 printf 'a\nb\nsee %s/pat/notes.md\n' "$U" > n.md; printf '%s/sam/x\n' "$H" > a.txt; git add n.md a.txt
 try paths; [ $rc != 0 ] || f "home path: commit went through"
 for w in "  n.md:3" "  a.txt:1" '  Fix: write a repo-relative path or $HOME instead; use git commit --no-verify only for a file that must hold one.'; do
   grep -qxF -- "$w" <<<"$out" || f "home path: no line '$w' in: $out"; done
 
-# a placeholder name, a web address and a removed home folder line pass
 fresh p2
 printf '%s/pat/old\n' "$U" > old.txt; git add old.txt; git commit -q --no-verify -m seed
 git rm -q old.txt
 printf 'use %s/<user>/ here\nsee https://example.com%s/page/\n' "$H" "$H" > ok.md; git add ok.md
 try clean; [ $rc = 0 ] || f "no personal path: blocked: $out"
 
-# after the home folder check passes, the repo's own pre-commit still runs
 fresh p3
 printf '#!/bin/sh\necho own-pre-commit-ran >&2\n' > .git/hooks/pre-commit; chmod +x .git/hooks/pre-commit
 echo plain > c.txt; git add c.txt
