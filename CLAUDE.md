@@ -16,3 +16,4 @@
 ## Writing for me
 
 - I cannot ask what you meant. In specs, reviews, PRs and replies: one name for each thing, explain or drop any internal term or raw tool line, and say first what I should do.
+- In any file that gets committed (specs, reviews, docs, code, commit messages, PR descriptions), write a repo-relative path or `$HOME`, never a home folder path. The global pre-commit hook refuses one.
