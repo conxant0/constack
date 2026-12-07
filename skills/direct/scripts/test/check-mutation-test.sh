@@ -5,7 +5,7 @@ tool=$(cd "$(dirname "$0")/.." && pwd)/check-mutation
 . "$(dirname "$0")/lib-fixture.sh"
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 fail=0
-cd "$d" && git init -q . && git config user.email t@t && git config user.name t
+cd "$d" && git init -q . && git config user.email t@t && git config user.name t && git config core.hooksPath /dev/null
 mkdir -p tests docs/work/x/mutations
 cat > calc.py <<'EOF'
 GREETING = "Hello there."
