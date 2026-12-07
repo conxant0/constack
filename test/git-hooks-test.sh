@@ -38,20 +38,20 @@ git worktree add -q "$d/wt" -b wt; cd "$d/wt"
 printf '#!/bin/sh\nexit 1\n' > "$r/.git/hooks/pre-commit"; chmod +x "$r/.git/hooks/pre-commit"
 commit "in worktree"; [ $rc != 0 ] || f "worktree: main repo's pre-commit did not run"
 
-U=/Users H=/home
+users_dir=/Users home_dir=/home
 fresh() { git init -q "$d/$1"; cd "$d/$1"; }
 try() { out=$(git commit -q -m "$1" 2>&1); rc=$?; }
 
 fresh p1
-printf 'a\nb\nsee %s/pat/notes.md\n' "$U" > n.md; printf '%s/sam/x\n' "$H" > a.txt; git add n.md a.txt
+printf 'a\nb\nsee %s/pat/notes.md\n' "$users_dir" > n.md; printf '%s/sam/x\n' "$home_dir" > a.txt; git add n.md a.txt
 try paths; [ $rc != 0 ] || f "home path: commit went through"
 for w in "  n.md:3" "  a.txt:1" '  Fix: write a repo-relative path or $HOME instead; use git commit --no-verify only for a file that must hold one.'; do
   grep -qxF -- "$w" <<<"$out" || f "home path: no line '$w' in: $out"; done
 
 fresh p2
-printf '%s/pat/old\n' "$U" > old.txt; git add old.txt; git commit -q --no-verify -m seed
+printf '%s/pat/old\n' "$users_dir" > old.txt; git add old.txt; git commit -q --no-verify -m seed
 git rm -q old.txt
-printf 'use %s/<user>/ here\nsee https://example.com%s/page/\n' "$H" "$H" > ok.md; git add ok.md
+printf 'use %s/<user>/ here\nsee https://example.com%s/page/\n' "$home_dir" "$home_dir" > ok.md; git add ok.md
 try clean; [ $rc = 0 ] || f "no personal path: blocked: $out"
 
 fresh p3
