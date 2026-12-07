@@ -23,4 +23,5 @@ none
 
 ## Rulings
 - 2026-12-07, final-review (fable): conflicted merge refused for a home path the other branch already committed (git-hooks/dispatch:14); decided: Out of Scope breach of 'Scanning lines already committed', new AC US-1.AC4 and fix line F01; why: Preference 3, origin/main lets this merge through and no AC asks for the refusal; an Out of Scope line would contradict the existing one
+- 2026-12-07, F01 (final-review): test/git-hooks-test.sh may change: add a conflicted-merge block for US-1.AC4, building home folder paths from users_dir and home_dir
 
