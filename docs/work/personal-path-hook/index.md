@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | personal-path-hook | none | done d9990995 |
-| F01 | conflicted merge flags only lines the commit itself adds | none | todo |
+| F01 | conflicted merge flags only lines the commit itself adds | none | doing |
 
 ## Open questions
 
