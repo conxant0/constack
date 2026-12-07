@@ -47,7 +47,7 @@ $d/bad.md:16: \"No other features\" without the search that found 0. Fix: put th
 $d/bad.md:17: \"No other features\" must say nothing in What changes for it. Fix: write nothing, or replace this row with one row per affected feature." "$d/bad.md"
 
 body ask 'naming.' "$OPEN" '| Step 3 quote | side effect: one more credit | snapshot diff |'
-expect "side effect missing from review ask" 1 "$d/ask.md: side effect on \"Step 3 quote\" is not in the Review ask. Fix: name Step 3 quote and its side effect in the **Review ask:** line." "$d/ask.md"
+expect "side effect missing from review ask" 1 "$d/ask.md: side effect on \"Step 3 quote\" is not in What I need from you. Fix: name Step 3 quote and its side effect in a question under ## What I need from you." "$d/ask.md"
 
 body noopen 'x' '' '| A | nothing | ran it |'
 expect "no open PRs line" 1 "$d/noopen.md: no \"**Open PRs:**\" line. Fix: run /pr step 2's open-PR pass and write its result on an **Open PRs:** line inside the Details fold." "$d/noopen.md"
