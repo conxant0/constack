@@ -13,7 +13,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P2 | final-review suites wait once and run one after the other | P1 | done 5323d0db |
 | P3 | commit check waits for its full runs and gains the part-tests option | P1 | done 3ccd6cd5 |
 | P4 | skills run full suites through the suite script | P1 | done 938df1b3 |
-| F01 | background full runs pass the 2-hour time limit | none | doing |
+| F01 | background full runs pass the 2-hour time limit | none | done 5632d19c |
 
 ## Open questions
 
