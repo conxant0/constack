@@ -46,10 +46,11 @@ As the owner, I want the check that runs when a helper reports done, or after it
 - wording: /final-review's step that starts the suites says the two suites run one after the other and wait for any other full run of the same repo.
 - wording: when the suite script gives up after 60 minutes, /direct, /final-review and /encode-comments stop that step and tell the owner which run they waited for; no agent kills another session's run.
 - wording: TODOS.md has an entry: on or after 2026-12-18, scan the session logs of agents in the product repo for Bash commands that run a whole test folder, `bun run test` with no files, or the whole Test command, without the suite script; the baseline before this change was 13 agents and 28 such runs outside the steps that ask for a full run (measured 2026-12-04). If any such run happens after this change, build a hook that refuses a full run typed without the suite script.
+- wording: every skill line that runs the suite script or the final review's suite script in the background also passes the Bash tool's longest time limit (`timeout: 7200000`, 2 hours), because a background command given no time limit is stopped after 10 minutes; /direct's Hard rule 6 says to run the commit check the same way.
 
 ## Decisions
 
-- The suite script is a new script that runs an index's Test command, waiting while another full run of the same repo is going. Agents run it with `run_in_background`, because waiting plus running can pass the 10-minute limit of a foreground command.
+- The suite script is a new script that runs an index's Test command, waiting while another full run of the same repo is going. Agents run it with `run_in_background` and the Bash tool's longest time limit (`timeout: 7200000`), because waiting plus running can pass both the 10-minute limit of a foreground command and the 10-minute default limit of a background command.
 - A full run is a run of the whole Test command. A run of chosen test files (a commit's or a part's own) is not a full run and never waits.
 - The same repo means every worktree that shares one git folder. A full run of another repo never waits for it (only the product repo has a suite that fills the cores: measured by the decision agent on 2026-12-04).
 - The final review's suite script waits once and runs both suites inside that one turn. The commit check waits for each of its full runs. No run waits inside another run: this repo's own tests run the scripts on throwaway repos, which have their own git folders and wait on their own.
@@ -77,6 +78,7 @@ As the owner, I want the check that runs when a helper reports done, or after it
 - Making the final review's mutation re-runs wait: they re-run the command a breaker or grader Note names, which the briefs ask to be a run of a few test files.
 - Two waiting runs both taking over the turn of a run that died (both see the dead pid within the same moment and both start), and a dead run's pid reused by another process (the waiter then stops at the 60-minute limit): rare, and the result is no worse than today's overlap.
 - /encode-comments' suite step on a branch with no index (a path-mode cleanup, or a branch built without /direct): it runs the project's test command directly, as today, and does not wait for its turn (the suite script takes only an index; the TODOS.md scan counts these runs).
+- A full run whose script alone is stopped (TERM to the suite script or the final review's suite script, not to its Test command, as the Bash tool does at its time limit): its Test command keeps running, the turn is freed, and the next waiting run overlaps it. The 2-hour time limit makes this rare, and the result is no worse than today's overlap.
 
 ## Manual check
 
