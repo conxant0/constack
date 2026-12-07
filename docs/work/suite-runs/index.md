@@ -13,6 +13,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P2 | final-review suites wait once and run one after the other | P1 | done 5323d0db |
 | P3 | commit check waits for its full runs and gains the part-tests option | P1 | done 3ccd6cd5 |
 | P4 | skills run full suites through the suite script | P1 | done 938df1b3 |
+| F01 | background full runs pass the 2-hour time limit | none | todo |
 
 ## Open questions
 
@@ -30,6 +31,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - P2: US-2.AC1; files: skills/direct/scripts/review-lanes, skills/direct/scripts/suite, skills/direct/scripts/suite-lock.sh, skills/direct/scripts/test/review-lanes-test.sh, skills/direct/scripts/test/review-lanes-turn-test.sh
 - P3: US-2.AC2, US-3.AC1, US-3.AC2; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-turn-test.sh, skills/direct/scripts/test/check-red-green-part-tests-test.sh
 - P4: none (wording); files: skills/direct/SKILL.md, skills/direct/references/helper.md, skills/direct/references/breaker.md, skills/final-review/SKILL.md, skills/final-review/references/grader.md, skills/encode-comments/SKILL.md, TODOS.md
+- F01: none (wording); files: skills/direct/SKILL.md, skills/encode-comments/SKILL.md, skills/direct/references/breaker.md, skills/final-review/references/grader.md, skills/final-review/SKILL.md; fixes: review.md Fix lines, F01
 
 ## Rulings
 - 2026-12-04, P2 (direct): skills/direct/scripts/test/review-lanes-test.sh may change: the overlap assertion (line 36, full and clean windows overlap) becomes full end <= clean start, per the spec's Decisions (US-2.AC1 changes that contract); nothing else in that file
@@ -46,3 +48,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-05, Q7 (fable): what /encode-comments' suite step passes to the suite script; reproduced: suite takes one index inside a git worktree, /encode-comments gets a base ref or paths, Branch: lookup can match two indexes (feature/self-improve); decided: the index whose Branch: is the current branch, newest by last commit when several match, else the test command directly as today, plus an Out of Scope line and a TODOS.md entry (on 2026-12-18, if the scan finds an /encode-comments full run with no index in the product repo, give the suite script a way to run without an index); why: preference 2
 - 2026-12-05, quality-review (afk): finding 2 (guard commit's full run and Mutation re-run at check-red-green.sh:148 and :167 untested) does not happen: with either line swapped to bare bash, check-red-green-review-test.sh fails (US-2.AC2 a guard commit it cannot narrow); dropped. Finding 1 (with --part-tests HEAD narrows past a test file the narrowed command does not name, e.g. tests/test_a.py plus tests/b_test.py) reproduced from test-re.sh and pytest_cmd; sent to P3
 - 2026-12-05, quality-review LOG: skills/direct/scripts/suite-lock.sh:33 the ERROR suite: <folder> is not inside a git worktree line's Fix: text has no test (CLAUDE.md: a check's own test asserts the Fix: text); reachable through check-red-green.sh on a folder outside a repo; sent to P3 with finding 1
+- 2026-12-07, final-review (fable): skill lines run the suite script with run_in_background and no time limit, and a background command with no time limit is stopped after 10 minutes; reproduced: the nine cited lines name no limit, a background probe with timeout 5000 was stopped at its limit, probe-suite-term-orphan.sh showed the stopped run's Test command overlapping the next run; decided: fix line F01, wording only (timeout: 7200000 on every such line, Hard rule 6 covers the commit check), plus an Out of Scope line and a TODOS.md entry for a script stopped alone; why: preference 2, an Out of Scope line alone would leave US-1's so-that false
