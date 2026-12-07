@@ -23,6 +23,7 @@ As the owner reading a final review, I want a few plain lines at the top saying 
 - wording: the review template has an In short section right after its header lines, asking for at most 3 bullets of at most 25 words each: the verdict in plain words, what the owner does next, and anything worth a look, with no criterion IDs and no backticks.
 - wording: a behaviour note ends in "caused by this branch" or "older than this branch" where it used to end in the codes neither and older, in the review template and in the guide that sorts behaviour bugs. Each keeps its meaning: "older than this branch" only when the base can produce the note's input and gives the same reply to it.
 - wording: the Full suite section, in the final review's steps and in the review template, says in one plain sentence whether the suite passed, and copies the raw LANE lines only for a lane that fails.
+- wording: the final review's step 7 tells the agent to write the In short section from the Verdict line as it stands after the mutation check, and to rewrite it whenever step 8 changes the Verdict line.
 - wording: the project's CLAUDE.md gains, word for word, the heading "## Writing for me" and under it the line "- I cannot ask what you meant. In specs, reviews, PRs and replies: one name for each thing, explain or drop any internal term or raw tool line, and say first what I should do."
 
 ## Decisions
