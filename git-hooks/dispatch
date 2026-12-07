@@ -10,6 +10,24 @@ if [ "$name" = commit-msg ] && grep -qiE '^co-authored-by:.*(claude|anthropic)' 
   exit 1
 fi
 
+if [ "$name" = pre-commit ]; then
+  scan() { git diff --cached -U0 --no-color --no-ext-diff "$@" | awk -v re='(^|[^A-Za-z0-9./])/(home|Users)/[A-Za-z0-9._-]+' '
+    /^diff --git /{h=1; next}
+    h && /^\+\+\+ /{f=substr($0,7); next}
+    /^@@ /{h=0; split($3,a,","); n=substr(a[1],2)+0; next}
+    h{next}
+    /^\+/{if (substr($0,2) ~ re) print "  " f ":" n; n++}'; }
+  hits=$(scan)
+  mh=$(git rev-parse --git-path MERGE_HEAD)
+  [ -f "$mh" ] && for p in $(cat "$mh"); do [ -n "$hits" ] && hits=$(scan "$p" | grep -Fx -- "$hits"); done
+  if [ -n "$hits" ]; then
+    echo "pre-commit: blocked: staged lines add a personal home folder path:" >&2
+    echo "$hits" >&2
+    echo '  Fix: write a repo-relative path or $HOME instead; use git commit --no-verify only for a file that must hold one.' >&2
+    exit 1
+  fi
+fi
+
 own=$(git rev-parse --git-common-dir 2>/dev/null)/hooks/$name
 [ -x "$own" ] && exec "$own" "$@"
 exit 0

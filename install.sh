@@ -3,7 +3,7 @@
 #   skills/<name>, statusline.js, hooks/<file>  -> symlinks into this checkout
 #   CLAUDE.md                                   -> your ~/.claude/CLAUDE.md imports ours (@<path>), so your own rules stay
 #   settings.json                               -> copied from settings.example.json when missing, else merge by hand
-#   git config --global core.hooksPath          -> git-hooks/ (blocks Claude Co-Authored-By lines, then runs each repo's own hooks)
+#   git config --global core.hooksPath          -> git-hooks/ (blocks Claude Co-Authored-By lines and staged home folder paths, then runs each repo's own hooks)
 # A path that already exists and is not our link is left alone and reported (exit 1). --replace moves each one to
 # ~/.claude/backups/constack-<time>/ first, then links.
 set -u
