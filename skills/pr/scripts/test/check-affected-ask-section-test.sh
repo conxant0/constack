@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# check-affected-ask-section-test.sh: a side effect named only under What this does is still not asked.
 set -u
 t=$(cd "$(dirname "$0")" && pwd); c=$t/../check-affected
 . "$t/lib-body.sh"

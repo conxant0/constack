@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# check-affected-fold-test.sh: only What this does, How it works and What I need from you show outside the Details fold.
 set -u
 t=$(cd "$(dirname "$0")" && pwd); c=$t/../check-affected
 . "$t/lib-body.sh"
@@ -20,7 +19,7 @@ if [ "$rc" != 1 ] || ! printf '%s\n' "$out" | grep -qxF -- "$want"; then
   printf 'FAIL no Details fold: exit %s, got:\n%s\nwant a line (exit 1):\n%s\n' "$rc" "$out" "$want"; fail=1
 fi
 
-outside() { # outside <name> <line> <line number> <body file>
+outside() {
   expect "$1" 1 "$4:$3: \"$2\" $out_fix" "$4"
 }
 n=0

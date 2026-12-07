@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# check-affected-block-test.sh: a pseudocode block in the visible part holds at most 12 lines; blocks in the fold are not limited.
 set -u
 t=$(cd "$(dirname "$0")" && pwd); c=$t/../check-affected
 . "$t/lib-body.sh"

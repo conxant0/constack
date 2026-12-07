@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# check-affected-ask-test.sh: the feature table is still checked inside the Details fold, and each side effect is named under What I need from you.
 set -u
 t=$(cd "$(dirname "$0")" && pwd); c=$t/../check-affected
 . "$t/lib-body.sh"
