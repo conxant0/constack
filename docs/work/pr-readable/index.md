@@ -18,7 +18,7 @@ none
 
 ## Parts
 
-- P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/pr/scripts/check-affected, skills/pr/scripts/test/check-affected-test.sh, skills/pr/scripts/test/check-affected-fold-test.sh, skills/pr/scripts/test/check-affected-block-test.sh, skills/pr/scripts/test/check-affected-ask-test.sh
+- P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/pr/scripts/check-affected, skills/pr/scripts/test/check-affected-test.sh, skills/pr/scripts/test/check-affected-fold-test.sh, skills/pr/scripts/test/check-affected-block-test.sh, skills/pr/scripts/test/check-affected-ask-test.sh, skills/pr/scripts/test/check-affected-ask-section-test.sh
 - P2: none (wording); files: skills/pr/SKILL.md
 
 ## Rulings
