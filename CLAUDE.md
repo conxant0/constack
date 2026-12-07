@@ -12,3 +12,7 @@
 
 - No implicit state machines: when two or more booleans or nullable fields combine to mean a mode (`isLoading`, `error`, `data`), replace them with one explicit status (enum or discriminated union) changed in one named place.
 - Enforce with a check: a rule we want held is a test or a lint rule that fails when it breaks. A test must fail for something a user or caller would notice (what the code returns, prints, saves or refuses). Write no test for a removed thing staying removed, for the wording of a prompt, skill or doc, or for a constant equal to its own value. A code comment or an agent prompt line holding a rule is a gap to close with a check. Every check prints a `Fix:` saying how to repair what it flags, and the run that hits it routes the failure to the agent that owns it (at most 2 tries) before it reaches me. A check's own test asserts the `Fix:` text.
+
+## Writing for me
+
+- I cannot ask what you meant. In specs, reviews, PRs and replies: one name for each thing, explain or drop any internal term or raw tool line, and say first what I should do.
