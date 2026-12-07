@@ -8,9 +8,9 @@ OPEN='**Open PRs:** #469, #473 into staging: no conflicts (`git merge-tree --wri
 
 body() { # body <name> <review ask> <open line> <rows...>: a PR body whose Other features affected table holds those rows
   local f=$d/$1.md ask=$2 open=$3; shift 3
-  { printf '## Summary\nx\n\n**Review ask:** %s\n\n## Merge danger\n**Door:** Two-way.\n**Other features affected:**\n\n' "$ask"
+  { printf '## What this does\nx\n## What I need from you\n%s\n\n<details><summary>Details</summary>\n**Door:** Two-way.\n**Other features affected:**\n\n' "$ask"
     printf '| Feature | What changes for it | Proof |\n|---|---|---|\n'
-    printf '%s\n' "$@"; printf '\n%s\n**Touches:** none.\n' "$open"; } > "$f"
+    printf '%s\n' "$@"; printf '\n%s\n**Touches:** none.\n</details>\n' "$open"; } > "$f"
 }
 expect() { # expect <name> <exit> <output> <body file>
   local name=$1 want_rc=$2 want=$3 out rc
@@ -31,8 +31,8 @@ body nobody 'naming.' "$OPEN" \
   '| No other features | nothing | `git grep -nw decode_cursor`: 0 outside the diff; 1 on base |'
 expect "no other features row" 0 "" "$d/nobody.md"
 
-printf '## Summary\nx\n\n## Merge danger\n**Door:** Two-way.\n%s\n' "$OPEN" > "$d/none.md"
-expect "missing section" 1 "$d/none.md: no \"**Other features affected:**\" table. Fix: run /pr step 2's Other features affected pass and put its table under Merge danger." "$d/none.md"
+printf '## What this does\nx\n\n<details><summary>Details</summary>\n**Door:** Two-way.\n%s\n</details>\n' "$OPEN" > "$d/none.md"
+expect "missing section" 1 "$d/none.md: no \"**Other features affected:**\" table. Fix: run /pr step 2's Other features affected pass and put its table inside the Details fold." "$d/none.md"
 
 body empty 'x' "$OPEN"
 expect "header only" 1 "$d/empty.md: the Other features affected table has no rows. Fix: run /pr step 2's Other features affected pass; every feature outside the spec that uses changed code gets a row, or one No other features row showing the search." "$d/empty.md"
@@ -50,14 +50,15 @@ body ask 'naming.' "$OPEN" '| Step 3 quote | side effect: one more credit | snap
 expect "side effect missing from review ask" 1 "$d/ask.md: side effect on \"Step 3 quote\" is not in the Review ask. Fix: name Step 3 quote and its side effect in the **Review ask:** line." "$d/ask.md"
 
 body noopen 'x' '' '| A | nothing | ran it |'
-expect "no open PRs line" 1 "$d/noopen.md: no \"**Open PRs:**\" line. Fix: run /pr step 2's open-PR pass and write its result on an **Open PRs:** line under Merge danger." "$d/noopen.md"
+expect "no open PRs line" 1 "$d/noopen.md: no \"**Open PRs:**\" line. Fix: run /pr step 2's open-PR pass and write its result on an **Open PRs:** line inside the Details fold." "$d/noopen.md"
 
 body blankopen 'x' '**Open PRs:**' '| A | nothing | ran it |'
 expect "blank open PRs line" 1 "$d/blankopen.md: the **Open PRs:** line is empty. Fix: write no conflicts, conflicts: <files> per PR, or none open with the empty gh pr list." "$d/blankopen.md"
 
 # rows past the top six sit in a <details> fold and are checked the same way
 body fold 'x' "$OPEN" '| A | nothing | ran it |'
-printf '<details><summary>Other features affected: 1 more</summary>\n\n| Feature | What changes for it | Proof |\n|---|---|---|\n| Z | maybe | ran it |\n\n</details>\n' >> "$d/fold.md"
+grep -vxF '</details>' "$d/fold.md" > "$d/fold.tmp" && mv "$d/fold.tmp" "$d/fold.md"
+printf '<details><summary>Other features affected: 1 more</summary>\n\n| Feature | What changes for it | Proof |\n|---|---|---|\n| Z | maybe | ran it |\n\n</details>\n</details>\n' >> "$d/fold.md"
 expect "folded rows checked" 1 "$d/fold.md:20: \"maybe\" is not one of: nothing, intended: <change>, side effect: <change>, unknown: <why>. Fix: use one of those." "$d/fold.md"
 
 expect "unreadable" 2 "$d/missing.md: cannot read" "$d/missing.md"
