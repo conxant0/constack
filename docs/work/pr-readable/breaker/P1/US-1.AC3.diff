@@ -1,0 +1,13 @@
+diff --git a/skills/pr/scripts/check-affected b/skills/pr/scripts/check-affected
+index 8adbe16..1110e8c 100755
+--- a/skills/pr/scripts/check-affected
++++ b/skills/pr/scripts/check-affected
+@@ -30,7 +30,7 @@ awk -v f="$1" '
+     if (fold == 0 && !sec && $0 ~ /^> /) next
+     if (fold == 2 || !sec || $0 ~ /^#/ || $0 ~ /^\*\*[^*]+:\*\*/ || $0 ~ /^\|/ || $0 ~ /<details/) { outside(); next }
+     if ($0 ~ /^(```|~~~)/) { fence=substr($0, 1, 3); fstart=NR; flines=0 }
+-    else if (sec ~ /What I need from you/) ask=ask "\n" $0
++    else ask=ask "\n" $0
+     next
+   }
+   /^\*\*Open PRs:\*\*/ { open=1; rest=$0; sub(/^\*\*Open PRs:\*\*/, "", rest); if (trim(rest) == "") openblank=1; mode=0; next }
