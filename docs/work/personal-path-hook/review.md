@@ -2,8 +2,8 @@
 
 Verdict: PASS
 Spec: docs/work/personal-path-hook/spec.md
-Range: origin/main...09487ff985759426892d11ae589912dc58ee6482
-Mode: delta since 91d3f5c04b307098e6256562b84520035ba91614
+Range: origin/main...4330ba791840b3f0e18953a01e3a668e26091676
+Mode: delta since d2978a7b09c8e802d19e209f60e45d2c916d0a37
 Date: 2026-12-07
 
 ## In short
@@ -19,7 +19,7 @@ Date: 2026-12-07
 | US-1.AC1 | c7fc37e | yes | Tries: git-hooks/dispatch: hunk start line read one too high -> "home path: no line '  n.md:3'"; git-hooks/dispatch: pattern matches only /home/, not /Users/ -> "home path: no line '  n.md:3'" |
 | US-1.AC2 | 7a700c8 | yes | Tries: git-hooks/dispatch: dropped the check on the character before /home -> "no personal path: blocked"; git-hooks/dispatch: removed lines scanned too -> "no personal path: blocked". The guard commit's Mutation block holds only a diffstat, not a full diff, so it was graded on these two breaks. |
 | US-1.AC3 | bdc02e5 | yes | Tries: git-hooks/dispatch: exit 0 after a passing check -> "own pre-commit did not run after the path check"; git-hooks/dispatch: the repo hook's output thrown away after the check -> "own pre-commit did not run after the path check" |
-| US-1.AC4 | c78ee47 | yes | Tries: git-hooks/dispatch: the merge filter line removed -> "conflicted merge adding a home path: names the other branch's line"; git-hooks/dispatch: the merge filter keeps the lines the other branch brought instead of dropping them -> "conflicted merge adding a home path: commit went through" |
+| US-1.AC4 | 05050ca | yes | Tries: git-hooks/dispatch: the merge filter line removed -> "conflicted merge adding a home path: names the other branch's line"; git-hooks/dispatch: the merge filter keeps the lines the other branch brought instead of dropping them -> "conflicted merge adding a home path: commit went through" |
 
 ## Full suite
 
