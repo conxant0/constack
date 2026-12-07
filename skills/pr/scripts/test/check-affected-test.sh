@@ -2,6 +2,7 @@
 # check-affected-test.sh: runs check-affected against small PR body fixtures. Prints FAIL lines, exit 1 on any.
 set -u
 c=$(cd "$(dirname "$0")/.." && pwd)/check-affected
+. "$(dirname "$0")/lib-body.sh"
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 fail=0
 OPEN='**Open PRs:** #469, #473 into staging: no conflicts (`git merge-tree --write-tree` each).'
@@ -11,13 +12,6 @@ body() { # body <name> <review ask> <open line> <rows...>: a PR body whose Other
   { printf '## What this does\nx\n## What I need from you\n%s\n\n<details><summary>Details</summary>\n**Door:** Two-way.\n**Other features affected:**\n\n' "$ask"
     printf '| Feature | What changes for it | Proof |\n|---|---|---|\n'
     printf '%s\n' "$@"; printf '\n%s\n**Touches:** none.\n</details>\n' "$open"; } > "$f"
-}
-expect() { # expect <name> <exit> <output> <body file>
-  local name=$1 want_rc=$2 want=$3 out rc
-  out=$("$c" "$4" 2>&1); rc=$?
-  if [ "$rc" != "$want_rc" ] || [ "$out" != "$want" ]; then
-    printf 'FAIL %s: exit %s, got:\n%s\nwant (exit %s):\n%s\n' "$name" "$rc" "$out" "$want_rc" "$want"; fail=1
-  fi
 }
 
 body clean 'is the Step 3 quote change right? Open `quote.py` first.' "$OPEN" \
