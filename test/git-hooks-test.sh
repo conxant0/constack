@@ -59,6 +59,10 @@ printf '#!/bin/sh\necho own-pre-commit-ran >&2\n' > .git/hooks/pre-commit; chmod
 echo plain > c.txt; git add c.txt
 try own; grep -q own-pre-commit-ran <<<"$out" || f "own pre-commit did not run after the path check: $out"
 
+fresh p4
+cp "$repo/test/git-hooks-test.sh" .; git add git-hooks-test.sh
+try self; [ $rc = 0 ] || f "this test file holds a home folder path, so the hook blocks committing it: $out"
+
 # every hook file links to dispatch
 for h in "$repo"/git-hooks/*; do n=$(basename "$h"); [ "$n" = dispatch ] && continue
   [ "$(readlink "$h")" = dispatch ] || f "git-hooks/$n is not a link to dispatch"; done
