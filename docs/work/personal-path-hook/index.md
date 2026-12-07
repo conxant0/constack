@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | personal-path-hook | none | todo |
+| P1 | personal-path-hook | none | doing |
 
 ## Open questions
 
