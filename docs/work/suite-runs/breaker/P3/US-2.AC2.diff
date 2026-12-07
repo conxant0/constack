@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/check-red-green.sh b/skills/direct/scripts/check-red-green.sh
+index fc952b1..96f29ca 100755
+--- a/skills/direct/scripts/check-red-green.sh
++++ b/skills/direct/scripts/check-red-green.sh
+@@ -145,7 +145,7 @@ for r in $reds; do
+     run=$(narrowed "$(git diff-tree --no-commit-id --name-only -r --diff-filter=AMR "$r")")
+     if [ "$kind" = guard ]; then
+       mut=$(git log -1 --format=%b "$r" | grep -m1 '^Mutation: ' | cut -c1-200)
+-      if ! run_tests "$run"; then
++      if ! out=$(bash -o pipefail -c "$run" 2>&1); then
+         echo "FAIL guard $ac ${r:0:8}: verify failed at the guard commit: $(last_line "$out"). Fix: a guard must pass on arrival; if the code is missing, make it a red commit and add a green one."; fail=1
+       elif [ -z "$mut" ]; then
+         echo "FAIL guard $ac ${r:0:8}: no \"Mutation: \" line in the commit body. Fix: break the code the way the AC forbids, see the test fail, restore, and add \"Mutation: <change> -> <failure>\" to the guard commit body."; fail=1
