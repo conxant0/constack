@@ -78,7 +78,7 @@ As the owner, I want the check that runs when a helper reports done, or after it
 - Making the final review's mutation re-runs wait: they re-run the command a breaker or grader Note names, which the briefs ask to be a run of a few test files.
 - Two waiting runs both taking over the turn of a run that died (both see the dead pid within the same moment and both start), and a dead run's pid reused by another process (the waiter then stops at the 60-minute limit): rare, and the result is no worse than today's overlap.
 - /encode-comments' suite step on a branch with no index (a path-mode cleanup, or a branch built without /direct): it runs the project's test command directly, as today, and does not wait for its turn (the suite script takes only an index; the TODOS.md scan counts these runs).
-- A full run whose script alone is stopped (TERM to the suite script or the final review's suite script, not to its Test command, as the Bash tool does at its time limit): its Test command keeps running, the turn is freed, and the next waiting run overlaps it. The 2-hour time limit makes this rare, and the result is no worse than today's overlap.
+- A full run whose script alone is stopped (TERM to the suite script or the final review's suite script, not to its Test command): its Test command keeps running, the turn is freed, and the next waiting run overlaps it. Rare (nobody signals the script alone; the Bash tool's stop at its time limit ends the Test command too, measured 2026-12-07), and the result is no worse than today's overlap.
 
 ## Manual check
 
