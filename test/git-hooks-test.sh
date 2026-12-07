@@ -50,6 +50,13 @@ try paths; [ $rc != 0 ] || f "home path: commit went through"
 for w in "  n.md:3" "  a.txt:1" '  Fix: write a repo-relative path or $HOME instead; use git commit --no-verify only for a file that must hold one.'; do
   grep -qxF -- "$w" <<<"$out" || f "home path: no line '$w' in: $out"; done
 
+# a placeholder name, a web address and a removed home folder line pass
+fresh p2
+printf '%s/pat/old\n' "$U" > old.txt; git add old.txt; git commit -q --no-verify -m seed
+git rm -q old.txt
+printf 'use %s/<user>/ here\nsee https://example.com%s/page/\n' "$H" "$H" > ok.md; git add ok.md
+try clean; [ $rc = 0 ] || f "no personal path: blocked: $out"
+
 # every hook file links to dispatch
 for h in "$repo"/git-hooks/*; do n=$(basename "$h"); [ "$n" = dispatch ] && continue
   [ "$(readlink "$h")" = dispatch ] || f "git-hooks/$n is not a link to dispatch"; done
