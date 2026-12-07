@@ -36,6 +36,10 @@ As someone committing with the shared global git hooks installed, I want a commi
 - Any CI check in other repos.
 - Windows paths (C:\Users\<name>) and ~ paths.
 - Scanning lines already committed, or the commit message.
+- Telling a system or shared account's folder (/home/node, /home/runner, the macOS Shared folder) or a web route that starts with /home/ (such as '/home/dashboard') apart from a person's home folder: such a line is refused like any other.
+- Printing the exact file name when it holds a space or a non-ASCII character, or when the repo sets diff.noprefix or a custom diff prefix: the commit is still refused, the printed name may be off.
+- A way to skip only this check: the only way past it is git commit --no-verify, which also skips the repo's own pre-commit and commit-msg hooks.
+- Exempting lines brought in by a conflicted cherry-pick or revert finished with git commit: only a merge's other-branch lines are exempt (US-1.AC4); elsewhere such a line counts as a staged added line.
 
 ## Manual check
 
