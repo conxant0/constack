@@ -63,6 +63,22 @@ fresh p4
 cp "$repo/test/git-hooks-test.sh" .; git add git-hooks-test.sh
 try self; [ $rc = 0 ] || f "this test file holds a home folder path, so the hook blocks committing it: $out"
 
+conflicted() { fresh "$1"
+  printf '#!/bin/sh\necho own-pre-commit-ran >&2\n' > .git/hooks/pre-commit; chmod +x .git/hooks/pre-commit
+  echo base > c.txt; git add c.txt; git commit -q -m base 2>/dev/null
+  git checkout -q -b other; echo theirs > c.txt; printf '%s/sam/x\n' "$home_dir" > notes.md
+  git add c.txt notes.md; git commit -q --no-verify -m theirs
+  git checkout -q main; echo ours > c.txt; git commit -q -am ours 2>/dev/null
+  git merge -q other >/dev/null 2>&1 && f "$1: merge did not conflict"; }
+conflicted m1; echo resolved > c.txt; git add c.txt
+try merged; [ $rc = 0 ] || f "conflicted merge: blocked for the other branch's line: $out"
+grep -q own-pre-commit-ran <<<"$out" || f "conflicted merge: own pre-commit did not run: $out"
+conflicted m2; printf '%s/pat/y\n' "$users_dir" > c.txt; git add c.txt
+try merged; [ $rc != 0 ] || f "conflicted merge adding a home path: commit went through"
+for w in "  c.txt:1" '  Fix: write a repo-relative path or $HOME instead; use git commit --no-verify only for a file that must hold one.'; do
+  grep -qxF -- "$w" <<<"$out" || f "conflicted merge adding a home path: no line '$w' in: $out"; done
+grep -qxF "  notes.md:1" <<<"$out" && f "conflicted merge adding a home path: names the other branch's line: $out"
+
 # every hook file links to dispatch
 for h in "$repo"/git-hooks/*; do n=$(basename "$h"); [ "$n" = dispatch ] && continue
   [ "$(readlink "$h")" = dispatch ] || f "git-hooks/$n is not a link to dispatch"; done
