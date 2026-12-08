@@ -85,6 +85,7 @@ As the owner running /resolve with no one watching, I want the posting step to a
 - A reviewer's comment added to a thread between /resolve's fetch and its `Fixed in <sha>` reply: that reply resolves the thread and fetch reads only open threads, so the comment gets no row (later).
 - A run lock in afk-loop: two afk-loops started by hand on one index (two /babysit runs) still build the same fix line twice (later).
 - An afk-loop running in another repository on a feature of the same name: /resolve step 1 matches the process's command line, not its working folder, so it stops with the same BLOCKED line until that build ends (later).
+- A thread left open after its `Fixed in <sha>` reply when `gh` fails twice in a row: the resolve call fails, then the `pr resolve <thread id>` its Fix line names fails too. Every row of that thread already has a reply url, so the next `pr post` has nothing to send and exits 0, and the run can end `DONE` with that thread still open (later).
 
 ## Manual check
 
