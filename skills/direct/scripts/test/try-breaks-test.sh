@@ -46,5 +46,13 @@ missed ../brk/neg.diff" ] || { printf 'FAIL AC1: caught and missed lines in orde
 clean "$before" "AC1"
 grep -q '^LIMIT = 3$' calc.py && grep -q 'if n < 0:' calc.py || { echo "FAIL AC1: calc.py not put back"; fail=1; }
 
+mkpatch imp 's/^import os$/import nosuchmod/'
+tb "$d" "$TESTS" brk/imp.diff brk/limit.diff
+[ "$out" = "crashed brk/imp.diff: ModuleNotFoundError: No module named 'nosuchmod'
+caught brk/limit.diff: FAIL: test_limit" ] || { printf 'FAIL AC2: a break that stops the tests running is crashed, not caught, got:\n%s\n' "$out"; fail=1; }
+tb "$d" "grep -q '^LIMIT = 3' calc.py" brk/limit.diff
+[ "$out" = "crashed brk/limit.diff: (no output)" ] || { printf 'FAIL AC2: a crash with no output, got:\n%s\n' "$out"; fail=1; }
+rm brk/imp.diff
+
 [ $fail = 0 ] && echo "OK try-breaks-test"
 exit $fail
