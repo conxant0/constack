@@ -112,7 +112,7 @@ for i, r in todo:
     if r["thread id"]:
         save([(i, r)], send(lambda e: "%s: %s was not posted, reply failed: %s. Fix: check gh auth status, then run pr post again." % (path, r["R#"], e),
                             "reply", r["thread id"], text(r)))
-        if r["outcome"].startswith("fixed "):
+        if all(t["outcome"].startswith("fixed ") and t["reply url"] for _, t in rows if t["thread id"] == r["thread id"]):
             send(lambda e: "%s: %s got its reply but thread %s was not resolved: %s. Fix: run pr resolve %s, then run pr post again." % (path, r["R#"], r["thread id"], e, r["thread id"]),
                  "resolve", r["thread id"])
     else:
