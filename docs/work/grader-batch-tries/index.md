@@ -31,4 +31,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, final-review (fable): empty test command gives missed (try-breaks:3); decided: reword US-1.AC6 Given to include empty or only-whitespace command; why: the smaller change, the usage line already says what to pass
 - 2026-12-08, final-review (fable): corrupt patch says empty, outside a repo says does not apply (try-breaks:14, :5); decided: add US-1.AC9 with a 'not a valid diff' line and a 'not in a git repo' line; why: existing behaviour stays, the empty line and its tests stay as they are
 - 2026-12-08, F01 (final-review): skills/direct/scripts/test/try-breaks-test.sh may change: add a case where the command exits 0 and prints FAIL: x
+- 2026-12-08, F02 (final-review): skills/direct/scripts/test/try-breaks-test.sh may change: add a missed-then-caught exit-code case
 
