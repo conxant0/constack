@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+wf=$here/../wf
+d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+fail=0
+
+expect() {
+  local name=$1 want_rc=$2 want=$3 out rc; shift 3
+  out=$("$wf" "$@" 2>&1); rc=$?
+  if [ "$rc" != "$want_rc" ] || [ "$out" != "$want" ]; then
+    printf 'FAIL %s: exit %s, got:\n%s\nwant (exit %s):\n%s\n' "$name" "$rc" "$out" "$want_rc" "$want"; fail=1
+  fi
+}
+
+spec() {
+  local f=$1; shift
+  { printf '# X\n\nStatus: approved\nBranch: b\nBase: origin/main\nDate: 2026-12-01\n\n## Problem\n\np\n\n## User stories\n\n### US-1 One\n\nAs the owner, I want x.\n\n'
+    printf '%s\n' "$@"
+    printf '\n## Decisions\n\n- d\n\n## Out of Scope\n\n- y\n\n## Manual check\n\n1. z\n'; } > "$f"
+}
+
+fix='is judged by what the model does when it follows a skill'"'"'s text, which no test can run. Fix: move the rule under "## Changes without a test" as "- wording: <what the skill now does>", and write the AC on a command the Testing seams line names (when the post command runs on a resolve file).'
+
+spec "$d/s1.md" \
+  "- US-1.AC1: Given a resolve file, when /resolve runs, then it asks the owner nothing." \
+  "- US-1.AC2: Given a resolve file, when /resolve reruns, then it skips posted replies." \
+  "- US-1.AC3: Given a resolve file, when /resolve has posted the replies, then it marks them done." \
+  "- US-1.AC4: Given a blocked part, when the owner runs /unblock, then the part is todo."
+first=$(grep -n -m1 '^- US-1.AC' "$d/s1.md" | cut -d: -f1)
+want=
+for n in 1 2 3 4; do want="$want$d/s1.md:$((first - 1 + n)): US-1.AC$n $fix"$'\n'; done
+expect "US-1.AC1 a slash command as the When's actor, one line per AC" 1 "${want%$'\n'}" check-spec "$d/s1.md"
+
+[ $fail = 0 ] && echo "OK slash-when-test"
+exit $fail
