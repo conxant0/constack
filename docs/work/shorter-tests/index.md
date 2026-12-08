@@ -12,7 +12,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P1 | shorter-tests | none | done c774b649 |
 | P2 | wording | P1 | done cc56a080 |
 | F01 | other subjects ending fix per review | none | done f0f1a565 |
-| F02 | more skip markers in fix per review | F01 | todo |
+| F02 | more skip markers in fix per review | F01 | doing |
 | F03 | old blocks reindented or renamed | none | todo |
 | F04 | test paths holding a space | F03 | todo |
 | F05 | vi.mock calls not counted | F01, F02, F03, F04 | todo |
