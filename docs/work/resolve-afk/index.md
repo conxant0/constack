@@ -12,6 +12,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P1 | resolve-afk | none | done 3e9d4119 |
 | P2 | removals | P1 | done 4d188cc7 |
 | P3 | wording | P2 | done 77a5b9c1 |
+| F01 | pr post refuses a malformed row before sending | none | todo |
+| F02 | /unblock takes a declined row not decided by you | none | todo |
 
 ## Open questions
 
@@ -26,6 +28,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-test.sh
 - P2: none (removal); files: skills/resolve/SKILL.md
 - P3: none (wording); files: skills/resolve/SKILL.md, skills/unblock/SKILL.md, skills/direct/references/decide.md
+- F01: US-1.AC4; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-malformed-test.sh, skills/resolve/SKILL.md; fixes: review.md Behaviour lines 1 and 2
+- F02: none (wording); files: skills/unblock/SKILL.md; fixes: review.md Behaviour line 3
 
 ## Rulings
 - 2026-12-08, Q1 (fable): how post learns the PR number; reproduced: pr comment with an empty number calls issues//comments and exits 0; decided: pr post <pr#> <resolve file>, bad number or missing file exits 2 with Fix:; why: fetch and comment already take the number as an argument (pref 3)
@@ -35,3 +39,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, Q5 (fable): print and check order of post; reproduced: n/a, read US-1.AC3; decided: check all rows first, Fix lines on stderr and exit 1 with nothing sent; write each reply url as soon as it returns; success prints R<n>: <url>; why: only option meeting AC3 (pref 3)
 - 2026-12-08, P1 (afk): Test command kept as test/run-all.sh ${PYTEST_PYTHON:-python3}; this session runs it with PYTEST_PYTHON=~/.local/share/constack/venv/bin/python3 (bare python3 here has no pytest)
 - 2026-12-08, P1 (afk): check-red-green green FAIL in skills/direct/scripts/test/suite-edge-test.sh (US-1.AC4 timing of the ERROR line) while another repo's full run was waiting; the test passes alone at 29c86c5b; not this branch's code
+- 2026-12-08, final-review (fable): Behaviour 1 and 2, a | in a cell skips the row silently and a bad item # crashes every run; decided: one row check before any send, US-1.AC4, exit 2 with Fix lines, plus /resolve wording for exit 2, pipes and item #; why: smaller change keeping the spec's no-| decision (pref 2)
