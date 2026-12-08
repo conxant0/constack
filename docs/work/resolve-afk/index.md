@@ -46,3 +46,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F01 (direct): skills/resolve/scripts/test/lib-post.sh may change: 4 comment lines removed by /encode-comments in 6ecfb797, no assertion or code line touched
 - 2026-12-08, F01 (direct): skills/resolve/scripts/test/post-sends-test.sh may change: 1 header comment line removed by /encode-comments in 6ecfb797, no assertion or code line touched
 - 2026-12-08, F01 (direct): skills/resolve/scripts/test/post-once-test.sh may change: 1 header comment line removed by /encode-comments in 6ecfb797, no assertion or code line touched
+- 2026-12-08, F01 (direct): skills/resolve/scripts/test/post-no-test.sh may change: 1 header comment line removed by /encode-comments in 6ecfb797, no assertion or code line touched
