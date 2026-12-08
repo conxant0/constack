@@ -30,10 +30,10 @@ while IFS=$'\t' read -r n id note <&3; do
   case $spec in *\;*) ;; *) echo "$at: the Note names no test command. Fix: write it as \"Mutation: <patch>; <test command>\"."; exit 2 ;; esac
   rel=$(sed 's/^ *//;s/ *$//' <<<"${spec%%;*}"); p=$dir/$rel; cmd=${spec#*;}
   [ -f "$p" ] || { echo "$at: no patch $rel beside the review. Fix: save the production change there with git diff, then re-run."; exit 2; }
-  files=$(git -C "$root" apply --numstat "$p" | cut -f3)
-  dirty=$(git -C "$root" status --porcelain -- $files | cut -c4- | paste -sd, - | sed 's/,/, /g')
+  files=$(patch_files "$p")
+  dirty=$(patch_dirty $files)
   [ -z "$dirty" ] || { echo "$at: $dirty has uncommitted changes. Fix: commit or stash them, then re-run."; exit 2; }
-  git -C "$root" apply --check "$p" 2>/dev/null || { echo "$at: the patch $rel does not apply. Fix: re-make it with git diff against this branch's HEAD, then re-run."; exit 2; }
+  patch_applies "$p" || { echo "$at: the patch $rel does not apply. Fix: re-make it with git diff against this branch's HEAD, then re-run."; exit 2; }
   patch_apply "$p"
   if python3 -c "$wording_only" "$root" $files; then
     echo "$at: the patch $rel changes only wording. Fix: write no test for wording; grade the row yes."; bad=1; patch_restore

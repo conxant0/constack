@@ -5,16 +5,30 @@ cmd=$1; shift
 root=$(git rev-parse --show-toplevel)
 . "$(cd "$(dirname "$0")" && pwd)/patch-lib.sh"
 export PYTHONDONTWRITEBYTECODE=1
+abs() { echo "$(cd "$(dirname "$1")" 2>/dev/null && pwd)/$(basename "$1")"; }
+last() { [ -n "$1" ] && tail -n 1 <<<"$1" || echo '(no output)'; }
+refused=0
+for p in "$@"; do
+  a=$(abs "$p"); files=
+  if [ ! -f "$a" ]; then why="no such patch file. Fix: save the break with git diff --output=<patch> -- <the files you changed>, then re-run."
+  elif ! files=$(patch_files "$a" 2>/dev/null) || [ -z "$files" ]; then why="the patch is empty. Fix: make the break first, then save it with git diff --output=<patch> -- <the files you changed> before you restore them."
+  elif dirty=$(patch_dirty $files) && [ -n "$dirty" ]; then why="$dirty has uncommitted changes. Fix: commit or stash them, then re-run."
+  elif ! patch_applies "$a"; then why="the patch does not apply. Fix: re-make it with git diff against this branch's HEAD, then re-run."
+  else continue; fi
+  echo "FAIL $p: $why"; refused=1
+done
+[ $refused = 0 ] || exit 2
+out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1) || { echo "FAIL $cmd: the test command fails with no patch applied: $(last "$out"). Fix: correct the command so it passes on this branch, then re-run."; exit 2; }
 bad=0
 for p in "$@"; do
-  abs=$(cd "$(dirname "$p")" && pwd)/$(basename "$p")
+  abs=$(abs "$p")
   patch_apply "$abs"
   if out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); then
     echo "missed $p"; bad=1
   elif line=$(grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]' <<<"$out"); then
     echo "caught $p: $line"
   else
-    echo "crashed $p: $([ -n "$out" ] && tail -n 1 <<<"$out" || echo '(no output)')"; bad=1
+    echo "crashed $p: $(last "$out")"; bad=1
   fi
   patch_restore
 done
