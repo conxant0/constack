@@ -29,4 +29,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, Q3 (fable): guard mutation run after a FAIL; reproduced: mutation run follows arrival run; decided: one SKIP guard line, no Mutation check; why: smaller change
 - 2026-12-08, P1 (direct): skills/direct/scripts/test/check-red-green-frontend-mixed-group-test.sh may change: the 'both tests pass at the red commit' case expects SKIP green HEAD and 0 full runs, because US-1.AC3 stops full runs after a FAIL line
 - 2026-12-08, P1 (direct): skills/direct/scripts/test/fix-lines-red-green-test.sh may change: the 'no start' run passes the index with its ruling so no frozen FAIL stops the 3 full runs it counts, because US-1.AC3 stops full runs after a FAIL line
+- 2026-12-08, P1 (direct): skills/direct/scripts/test/delivers-test.sh may change: the order check accepts SKIP green HEAD as well as OK green, because US-1.AC3 skips HEAD's full run after a FAIL delivers line
 
