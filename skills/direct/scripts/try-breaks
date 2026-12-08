@@ -9,8 +9,10 @@ for p in "$@"; do
   git -C "$root" apply "$abs"
   if out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); then
     echo "missed $p"
+  elif line=$(grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]' <<<"$out"); then
+    echo "caught $p: $line"
   else
-    echo "caught $p: $(grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]' <<<"$out")"
+    echo "crashed $p: $([ -n "$out" ] && tail -n 1 <<<"$out" || echo '(no output)')"
   fi
   git -C "$root" apply -R "$abs"
 done
