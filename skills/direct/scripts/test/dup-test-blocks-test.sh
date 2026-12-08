@@ -96,4 +96,29 @@ IMPORTS="import {
 quiet 'an eight-line import list' tests/a.test.ts "$IMPORTS" tests/b.test.ts "$IMPORTS"
 quiet 'six lines twice inside one test file' tests/a.test.ts "$(printf '%s\nmid()\n%s\n' "$SIX" "$SIX")"
 
+mk "$d/a3" tests/a.test.ts "$SIX" tests/b.test.ts "$SIX"; mkdir -p "$d/feat3"
+run "$d/a3" "$base" --log "$d/feat3" >/dev/null
+run "$d/a3" "$base" --log "$d/feat3" >/dev/null
+[ "$(cat "$d/feat3/check-warnings.log" 2>&1)" = 'dup-test-blocks final-review tests/a.test.ts, tests/b.test.ts: beforeEach(() => {' ] \
+  || bad "AC3 log after two runs: $(cat "$d/feat3/check-warnings.log" 2>&1)"
+out=$(run "$d/a3" "$base"); rc=$?
+[ "$out" = "$(fix 'tests/a.test.ts, tests/b.test.ts' 6 'beforeEach(() => {')" ] && [ $rc = 0 ] || bad "AC3 no --log run: exit $rc, out '$out'"
+[ -z "$(find "$d/a3" -name check-warnings.log)" ] || bad "AC3 no --log run wrote a log: $(find "$d/a3" -name check-warnings.log)"
+out=$(run "$d/a3" "$base" --log "$d/nodir"); rc=$?
+[ "$out" = "ERROR dup-test-blocks: --log directory $d/nodir does not exist. Fix: pass docs/work/<feature>, the folder holding the spec." ] && [ $rc = 2 ] \
+  || bad "AC3 missing --log dir: exit $rc, out '$out'"
+[ ! -e "$d/nodir" ] || bad "AC3 missing --log dir was created"
+mkdir -p "$d/feat3e"
+out=$(run "$d/a3" nosuchref --log "$d/feat3e"); rc=$?
+[ "$out" = "ERROR dup-test-blocks: nosuchref is not a commit. Fix: pass the index's Base (e.g. origin/main), and run git fetch if it is a remote branch." ] && [ $rc = 2 ] \
+  || bad "AC3 bad base: exit $rc, out '$out'"
+orphan=$(git -C "$d/a3" commit-tree -m orphan "$(git -C "$d/a3" hash-object -t tree /dev/null)")
+out=$(run "$d/a3" "$orphan" --log "$d/feat3e"); rc=$?
+[ "$out" = "ERROR dup-test-blocks: cannot diff $orphan...HEAD. Fix: run git fetch --unshallow, or pass a Base that shares history with HEAD." ] && [ $rc = 2 ] \
+  || bad "AC3 base with no shared history: exit $rc, out '$out'"
+[ -z "$(ls -A "$d/feat3e")" ] || bad "AC3 an error run wrote to the log dir: $(ls -A "$d/feat3e")"
+fx_repo "$d/a3n"
+out=$(run "$d/a3n" HEAD); rc=$?
+[ -z "$out" ] && [ $rc = 0 ] || bad "AC3 branch with no changes: exit $rc, out '$out'"
+
 [ $fail = 0 ] && echo "OK dup-test-blocks-test"; exit $fail
