@@ -13,7 +13,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P2 | removals | P1 | done 4d188cc7 |
 | P3 | wording | P2 | done 77a5b9c1 |
 | F01 | pr post refuses a malformed row before sending | none | todo |
-| F02 | /unblock takes a declined row not decided by you | none | todo |
+| F02 | /unblock takes a declined row not decided by you; /resolve wording for post's exit 2, pipes and item # | none | todo |
 
 ## Open questions
 
@@ -28,8 +28,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-test.sh
 - P2: none (removal); files: skills/resolve/SKILL.md
 - P3: none (wording); files: skills/resolve/SKILL.md, skills/unblock/SKILL.md, skills/direct/references/decide.md
-- F01: US-1.AC4; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-malformed-test.sh, skills/resolve/SKILL.md; fixes: review.md Behaviour lines 1 and 2
-- F02: none (wording); files: skills/unblock/SKILL.md; fixes: review.md Behaviour line 3
+- F01: US-1.AC4; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-malformed-test.sh; fixes: review.md Behaviour lines 1 and 2
+- F02: none (wording); files: skills/unblock/SKILL.md, skills/resolve/SKILL.md; fixes: review.md Behaviour line 3, and the spec's Changes without a test lines on post's exit 2, writing a | as or, and the whole-number item #
 
 ## Rulings
 - 2026-12-08, Q1 (fable): how post learns the PR number; reproduced: pr comment with an empty number calls issues//comments and exits 0; decided: pr post <pr#> <resolve file>, bad number or missing file exits 2 with Fix:; why: fetch and comment already take the number as an argument (pref 3)
@@ -41,4 +41,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, P1 (afk): check-red-green green FAIL in skills/direct/scripts/test/suite-edge-test.sh (US-1.AC4 timing of the ERROR line) while another repo's full run was waiting; the test passes alone at 29c86c5b; not this branch's code
 - 2026-12-08, final-review (fable): Behaviour 1 and 2, a | in a cell skips the row silently and a bad item # crashes every run; decided: one row check before any send, US-1.AC4, exit 2 with Fix lines, plus /resolve wording for exit 2, pipes and item #; why: smaller change keeping the spec's no-| decision (pref 2)
 - 2026-12-08, final-review (fable): Behaviour 3, post's Fix sends a declined-by-fable row to /unblock, which ignores it; decided: /unblock also takes a declined row not decided by you, wording line plus Manual check step 3; why: post's Fix text and the AC3 test stay (pref 3)
-- 2026-12-08, final-review (fable): security finder's finding that reviewer text from anyone on the public repo is acted on with no owner approval scored 6 of 10; decided: not counted; why: under the filter cutoff of 8
+- 2026-12-08, final-review (security filter): security finder's finding that reviewer text from anyone on the public repo is acted on with no owner approval scored 6 of 10; decided: not counted; why: under the filter cutoff of 8

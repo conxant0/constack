@@ -63,7 +63,7 @@ none
 ## Fix lines
 
 F01 pr post refuses a malformed row before sending: fixes US-1.AC4 (Behaviour lines 1 and 2)
-F02 /unblock takes a declined row not decided by you: fixes Behaviour line 3 (wording)
+F02 /unblock takes a declined row not decided by you, and /resolve's wording for post's exit 2, pipes and item #: fixes Behaviour line 3 and three new Changes without a test lines (wording)
 
 ## OPEN
 
