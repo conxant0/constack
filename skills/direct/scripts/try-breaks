@@ -8,7 +8,7 @@ export PYTHONDONTWRITEBYTECODE=1
 abs() { echo "$(cd "$(dirname "$1")" 2>/dev/null && pwd)/$(basename "$1")"; }
 last() { [ -n "$1" ] && tail -n 1 <<<"$1" || echo '(no output)'; }
 refused=0; all=
-changed() { local c; c=$(patch_dirty $all); [ -n "$c" ] || return 1; git -C "$root" checkout -q -- $all; echo "FAIL $cmd: the test command changed $c. Fix: use a test command that only runs the tests and rewrites no source file, then re-run."; }
+changed() { local c; c=$(patch_dirty $all); [ -n "$c" ] || return 1; git -C "$root" checkout -q -- $(git -C "$root" ls-files -- $all); (cd "$root" && rm -f -- $(git ls-files --others -- $all)); echo "FAIL $cmd: the test command changed $c. Fix: use a test command that only runs the tests and rewrites no source file, then re-run."; }
 for p in "$@"; do
   a=$(abs "$p"); files=
   if [ ! -f "$a" ]; then why="no such patch file. Fix: save the break with git diff --output=<patch> -- <the files you changed>, then re-run."
