@@ -40,4 +40,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, final-review (fable): fix per review commit switching a test off with an unlisted marker; decided: new AC US-1.AC2, a closed list of more markers plus a reused def test_ name; why: the smaller change, the AC is required
 - 2026-12-08, final-review (fable): old block reindented or file renamed flagged as copied; decided: new AC US-2.AC4, a run a file held at the base does not count for it, an unchanged rename counts as the old file; why: the smaller change that keeps US-2's promise
 - 2026-12-08, final-review (fable): test paths holding a space never read; decided: new AC US-2.AC5; why: existing behaviour stays, US-2.AC1 and its tests unchanged
+- 2026-12-08, final-review (fable): copied vi.mock calls flagged though Out of Scope; decided: new AC US-2.AC6, vi.mock calls skipped by text and end a run; why: the story's promise holds, the printed Fix cannot be built for vi.mock
 
