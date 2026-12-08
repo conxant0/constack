@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | resolve-afk | none | todo |
+| P1 | resolve-afk | none | doing |
 | P2 | removals | P1 | todo |
 | P3 | wording | P2 | todo |
 
