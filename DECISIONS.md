@@ -214,3 +214,9 @@ Leave on. Its SubagentStart hook injects into every subagent (~3 KB each). Skill
 - `/pr` still stops without pushing on a failed step-1 check or a `check-affected` failure after 2 tries. A source diff over 800 lines no longer stops it; the split is proposed in the report instead.
 - Gives up: a look at the title and body before the branch and PR are visible to the team. The PR is a draft and its body can be rewritten with `gh pr edit`.
 - Not held by a check: the steps are skill wording.
+
+## The spec check allows gaps in AC numbers (2026-12-08)
+- Within a story, AC numbers must rise, but may skip numbers: AC1, AC2, AC4, AC10 passes; a lower or repeated number fails with "out of order, must be above ACn" and a Fix: line. Why: on ai-agent-pr5, US-2.AC5-AC9 were dropped after many commits were named with those ids. /final-review finds tests by AC id in commit names, so renumbering would point it at the wrong commits, and a retired number is never reused.
+- Story numbers stay strict (US-1, US-2, ... with no gap). Why: no branch has retired a whole story yet, and a missing story is more likely a typo than a retirement.
+- The `- US-n.ACm: removed (<who>, <date>: <why>).` form still works and is still the way to record who dropped an AC and why.
+- Gives up: deleting an AC line no longer fails the check, so a dropped AC can leave no record of who dropped it or why.
