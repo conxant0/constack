@@ -22,11 +22,11 @@ no_old() {
   ! grep -q old.test.ts "$FE_LOG" 2>/dev/null || bad "$1: the runner got old.test.ts, want only the commit's frontend file"
 }
 
-check() {
+check() { # check <name> [<want full runs> <want HEAD line start>]
   out=$("$s/check-red-green.sh" "$r" "$base" "$(grouped_verify)" 2>&1); rc=$?
   ! grep -q 'syntax error' <<<"$out" || bad "$1: a line holds \"syntax error\""
-  [ "$(fe_lines "$FE_COUNT")" = 1 ] || bad "$1: the full Test command ran $(fe_lines "$FE_COUNT") times, want 1 (HEAD only)"
-  grep -q '^OK   green HEAD' <<<"$out" || bad "$1: no OK green line"
+  [ "$(fe_lines "$FE_COUNT")" = "${2:-1}" ] || bad "$1: the full Test command ran $(fe_lines "$FE_COUNT") times, want ${2:-1} (HEAD only)"
+  grep -q "${3:-^OK   green HEAD}" <<<"$out" || bad "$1: no ${3:-OK green} line"
 }
 
 red() {
@@ -51,7 +51,7 @@ name="both tests pass at the red commit"
 old_repo
 sha=$(fx_commit "$r" 'test(US-1.AC4): red' pkg/web/a.test.ts "$(fe_test a.test.ts 1)" pkg/tests/test_new.py "$(be_test 1)")
 fx_commit "$r" 'chore: other' pkg/web/other.txt a >/dev/null
-check "$name"
+check "$name" 0 '^SKIP green HEAD'
 [ $rc != 0 ] || bad "$name: exit 0, want non-zero"
 grep -qE "^FAIL red US-1.AC4 ${sha:0:8}: verify passed at the red commit\. " <<<"$out" || bad "$name: no FAIL red line saying verify passed at the red commit"
 

@@ -1,0 +1,19 @@
+diff --git a/skills/direct/scripts/check-red-green.sh b/skills/direct/scripts/check-red-green.sh
+index c63e75e..bf49d79 100755
+--- a/skills/direct/scripts/check-red-green.sh
++++ b/skills/direct/scripts/check-red-green.sh
+@@ -128,12 +128,12 @@ cannot_narrow() { # a test file the narrowed run cannot run
+ }
+ 
+ expand_helpers() { # $1 files: the test files in it plus the test files naming a helper in it, to any depth, the helpers dropped; the line FULL when the whole Test command must run
+-  local out='' queue seen f hit found
++  local out='' queue seen f hit found=
+   while IFS= read -r f; do
+     [ -n "$f" ] || continue
+     if runner_loaded "$f" || { printf '%s\n' "$f" | grep -E "$dir_re" | grep -vE "$code_re" > /dev/null; }; then echo FULL; return; fi
+     if ! is_helper "$f"; then out+=$f$'\n'; continue; fi
+-    queue=$f$'\n' seen='' found=
++    queue=$f$'\n' seen=''
+     while [ -n "$queue" ]; do
+       f=${queue%%$'\n'*}; queue=${queue#*$'\n'}
+       ! grep -qxF -- "$f" <<<"$seen" || continue
