@@ -29,4 +29,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, final-review (fable): vitest/unittest load failure reported caught (try-breaks:28); decided: reword US-1.AC1 and add US-1.AC7 (vitest FAIL <file> [ <file> ] and lines starting FAILED ( never count); why: existing behaviour stays, only the two lines that break 'a crash is not a catch' change
 - 2026-12-08, final-review (fable): test command rewrites a patched file, missed and dirty tree (try-breaks:25); decided: add US-1.AC8, one command FAIL line, files put back, exit 2; why: existing behaviour stays, keeps US-1.AC4 true and reuses AC5's command FAIL format
 - 2026-12-08, final-review (fable): empty test command gives missed (try-breaks:3); decided: reword US-1.AC6 Given to include empty or only-whitespace command; why: the smaller change, the usage line already says what to pass
+- 2026-12-08, final-review (fable): corrupt patch says empty, outside a repo says does not apply (try-breaks:14, :5); decided: add US-1.AC9 with a 'not a valid diff' line and a 'not in a git repo' line; why: existing behaviour stays, the empty line and its tests stay as they are
 
