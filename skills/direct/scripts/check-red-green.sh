@@ -6,7 +6,8 @@
 #   RED:   every `test(US-n.ACm): red` commit in base..HEAD that is also after <ticket-start> fails its own test files (see narrowed)
 #   GUARD:  every such `test(US-n.ACm): guard` commit passes them and names a `Mutation:` in its body
 #   GREEN:  HEAD passes the verify command
-#   FROZEN: no later non-red/guard commit touches a file a red or guard commit touched
+#   FROZEN: no later non-red/guard commit touches a file a red or guard commit touched, except a
+#           `test(US-n.ACm): fix per review` commit that only adds lines and no skip marker
 #   TESTS:  a red or guard commit touches test files only (see test_re)
 # One line per check. Exit 0 all OK, 1 any FAIL, 2 could not run.
 set -u
@@ -16,6 +17,7 @@ part_tests=
 wt=$1 base=$2 verify=$3 ticket=${4:-} start=${5:-$2}
 here=$(cd "$(dirname "$0")" && pwd)
 red_re='^test\(US-[0-9]+\.AC[0-9]+[a-z]?\): (red|guard)$'
+review_re='^test\(US-[0-9]+\.AC[0-9]+[a-z]?\): fix per review$'
 . "$here/test-re.sh"
 . "$here/ac-covered.sh"
 . "$here/suite-lock.sh"
@@ -187,6 +189,17 @@ for r in $reds; do
         rule=$(ruling_for "$f")
         if [ -n "$rule" ]; then
           echo "OK   frozen $ac: ${c:0:8} changed $f after its red commit, allowed by ruling in $ticket: $rule"
+        elif [[ $subj =~ $review_re ]] && [ "$(git diff-tree --no-commit-id --numstat -r "$c" -- "$f" | cut -f2)" = 0 ]; then
+          added=$(git diff-tree --no-commit-id -p -r "$c" -- "$f" | grep '^+' | grep -v '^+++ ')
+          marker=
+          for m in '.skip(' '.only(' '.todo(' 'pytest.mark.skip' 'xfail'; do
+            grep -qF -- "$m" <<<"$added" && { marker=$m; break; }
+          done
+          if [ -n "$marker" ]; then
+            echo "FAIL frozen $ac: ${c:0:8} \"$subj\" adds $marker to $f after its red commit. Fix: a fix per review commit may only add tests or table rows; take the marker out."; fail=1
+          else
+            echo "OK   frozen $ac: ${c:0:8} added lines to $f after its red commit (fix per review)"
+          fi
         else
           case $part:$ticket in
             :) fix="revert that change to $f; a test only changes after red with a ruling line, so pass the ticket, or <index.md>:<part id>, as the 4th argument" ;;
