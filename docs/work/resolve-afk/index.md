@@ -45,3 +45,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F01 (fable): fix-line check printed FAIL frozen for 4 P1 test files changed by 6ecfb797 (chore(comments): strip comments); reproduced: git show 6ecfb797 deletes only 7 # comment lines, no assertion or code line, the 3 tests exit 0 at c0b634a; decided: log one may-change ruling per file, no code change; why: existing behaviour stays (pref 3)
 - 2026-12-08, F01 (direct): skills/resolve/scripts/test/lib-post.sh may change: 4 comment lines removed by /encode-comments in 6ecfb797, no assertion or code line touched
 - 2026-12-08, F01 (direct): skills/resolve/scripts/test/post-sends-test.sh may change: 1 header comment line removed by /encode-comments in 6ecfb797, no assertion or code line touched
+- 2026-12-08, F01 (direct): skills/resolve/scripts/test/post-once-test.sh may change: 1 header comment line removed by /encode-comments in 6ecfb797, no assertion or code line touched
