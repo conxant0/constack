@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# US-1.AC2: pr post sends nothing for a row that already has a reply url, and a review's new item gets a comment of its own.
 set -u
 . "$(dirname "$0")/lib-post.sh"
 C=https://github.com/o/r/pull/7#discussion_c

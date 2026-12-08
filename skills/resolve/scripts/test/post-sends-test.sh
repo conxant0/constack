@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# US-1.AC1: pr post answers each settled item once, resolves only fixed threads, skips blocked ones, writes the reply urls back.
 set -u
 . "$(dirname "$0")/lib-post.sh"
 C=https://github.com/o/r/pull/7#discussion_c

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# US-1.AC3: pr post refuses a no the owner has not approved and sends nothing at all.
 set -u
 . "$(dirname "$0")/lib-post.sh"
 C=https://github.com/o/r/pull/7#discussion_c
