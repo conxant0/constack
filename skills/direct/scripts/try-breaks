@@ -25,7 +25,7 @@ for p in "$@"; do
   patch_apply "$patch"
   if out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); then
     echo "missed $p"; bad=1
-  elif line=$(grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]' <<<"$out"); then
+  elif line=$(grep -vE '(^|[^A-Za-z])FAIL +([^ ]+) +\[ \2 \]|^FAILED \(' <<<"$out" | grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]'); then
     echo "caught $p: $line"
   else
     echo "crashed $p: $(last "$out")"; bad=1
