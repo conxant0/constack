@@ -15,7 +15,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F02 | more skip markers in fix per review | F01 | todo |
 | F03 | old blocks reindented or renamed | none | todo |
 | F04 | test paths holding a space | F03 | todo |
-| F05 | vi.mock calls not counted | F04 | todo |
+| F05 | vi.mock calls not counted | F01, F02, F03, F04 | todo |
 
 ## Open questions
 
@@ -46,4 +46,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F03 (final-review): skills/direct/scripts/test/dup-test-blocks-test.sh may change: add cases for its AC
 - 2026-12-08, F04 (final-review): skills/direct/scripts/test/dup-test-blocks-test.sh may change: add cases for its AC
 - 2026-12-08, F05 (final-review): skills/direct/scripts/test/dup-test-blocks-test.sh may change: add cases for its AC
+- 2026-12-08, US-2.AC6 (fable): copied vi.mock calls flagged though Out of Scope; decided: new AC US-2.AC6 as its own last part F05; spec commit 6f4c4b3
 
