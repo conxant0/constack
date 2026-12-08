@@ -42,4 +42,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, final-review (fable): test paths holding a space never read; decided: new AC US-2.AC5; why: existing behaviour stays, US-2.AC1 and its tests unchanged
 - 2026-12-08, final-review (fable): copied vi.mock calls flagged though Out of Scope; decided: new AC US-2.AC6, vi.mock calls skipped by text and end a run; why: the story's promise holds, the printed Fix cannot be built for vi.mock
 - 2026-12-08, F01 (final-review): skills/direct/scripts/test/check-red-green-fix-per-review-test.sh may change: add a case for subject feat(US-1.AC1): fix per review
+- 2026-12-08, F02 (final-review): skills/direct/scripts/test/check-red-green-fix-per-review-test.sh may change: add cases for US-1.AC2's markers
 
