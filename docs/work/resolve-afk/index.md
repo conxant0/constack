@@ -14,6 +14,10 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P3 | wording | P2 | done 77a5b9c1 |
 | F01 | pr post refuses a malformed row before sending | none | done a6d1d672 |
 | F02 | /unblock takes a declined row not decided by you; /resolve wording for post's exit 2, pipes and item # | none | done 73eb5710 |
+| F03 | pr post exits 2 with a Fix line for bad arguments, a missing file, no item table or a missing header column | none | todo |
+| F04 | pr post exits 3 with a Fix line naming the R# when a gh call fails | F03 | todo |
+| F05 | pr post refuses two review-body rows with one review url and item # | F04 | todo |
+| F06 | /resolve wording for post's exit 1, 2 and 3 and two-list item # | F05 | todo |
 
 ## Open questions
 
@@ -30,6 +34,10 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - P3: none (wording); files: skills/resolve/SKILL.md, skills/unblock/SKILL.md, skills/direct/references/decide.md
 - F01: US-1.AC4; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-malformed-test.sh; fixes: review.md Behaviour lines 1 and 2
 - F02: none (wording); files: skills/unblock/SKILL.md, skills/resolve/SKILL.md; fixes: review.md Behaviour line 3, and the spec's Changes without a test lines on post's exit 2, writing a | as or, and the whole-number item #
+- F03: US-1.AC5; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-input-test.sh; fixes: review.md Behaviour line 1
+- F04: US-1.AC6; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-gh-fails-test.sh, skills/resolve/scripts/test/lib-post.sh; fixes: review.md Behaviour line 1
+- F05: US-1.AC7; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-item-twice-test.sh; fixes: review.md Behaviour line 2
+- F06: none (wording); files: skills/resolve/SKILL.md; fixes: review.md Fix lines F06, and the spec's Changes without a test lines on post's exit 1 and 2, exit 3, and step 3's item #
 
 ## Rulings
 - 2026-12-08, Q1 (fable): how post learns the PR number; reproduced: pr comment with an empty number calls issues//comments and exits 0; decided: pr post <pr#> <resolve file>, bad number or missing file exits 2 with Fix:; why: fetch and comment already take the number as an argument (pref 3)
@@ -47,3 +55,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F01 (direct): skills/resolve/scripts/test/post-sends-test.sh may change: 1 header comment line removed by /encode-comments in 6ecfb797, no assertion or code line touched
 - 2026-12-08, F01 (direct): skills/resolve/scripts/test/post-once-test.sh may change: 1 header comment line removed by /encode-comments in 6ecfb797, no assertion or code line touched
 - 2026-12-08, F01 (direct): skills/resolve/scripts/test/post-no-test.sh may change: 1 header comment line removed by /encode-comments in 6ecfb797, no assertion or code line touched
+- 2026-12-08, final-review (fable): Behaviour 1, pr post exits 1 for bad input and a failed gh call, so /resolve sends the owner to /unblock, which cannot help; decided: exit 2 for every wrong input, exit 3 for a failed gh call, Fix lines naming the R#, no traceback, US-1.AC5 and US-1.AC6; why: existing messages, reply-then-resolve order and tests stay (pref 3)
