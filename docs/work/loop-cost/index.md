@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | commit check narrows on helpers and skips full runs after a FAIL | none | todo |
+| P1 | commit check narrows on helpers and skips full runs after a FAIL | none | doing |
 | P2 | fix round wording in /direct | P1 | todo |
 
 ## Open questions
