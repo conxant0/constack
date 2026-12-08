@@ -18,6 +18,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F04 | pr post exits 3 with a Fix line naming the R# when a gh call fails | F03 | done e87cb5c3 |
 | F05 | pr post refuses two review-body rows with one review url and item # | F04 | done 6ba681e7 |
 | F06 | /resolve wording for post's exit 1, 2 and 3 and two-list item # | F05 | done 13aedd26 |
+| F07 | /resolve re-run reads thread follow-ups, plans no-plan rows and settles fix-line rows | none | todo |
+| F08 | decide.md's Escalate line covers only /resolve's PR reviewer | none | todo |
 
 ## Open questions
 
@@ -38,6 +40,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - F04: US-1.AC6; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-gh-fails-test.sh, skills/resolve/scripts/test/lib-post.sh; fixes: review.md Behaviour line 1
 - F05: US-1.AC7; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-item-twice-test.sh; fixes: review.md Behaviour line 2
 - F06: none (wording); files: skills/resolve/SKILL.md; fixes: review.md Fix lines F06, and the spec's Changes without a test lines on post's exit 1 and 2, exit 3, and step 3's item #
+- F07: none (wording); files: skills/resolve/SKILL.md; fixes: review.md Behaviour lines 1, 2 and 4, and the spec's Changes without a test lines on the re-run, thread follow-ups and the one next action
+- F08: none (wording); files: skills/direct/references/decide.md; fixes: review.md Behaviour line 3, and the spec's Changes without a test line on decide.md's Escalate section
 
 ## Rulings
 - 2026-12-08, Q1 (fable): how post learns the PR number; reproduced: pr comment with an empty number calls issues//comments and exits 0; decided: pr post <pr#> <resolve file>, bad number or missing file exits 2 with Fix:; why: fetch and comment already take the number as an argument (pref 3)
@@ -60,3 +64,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F04 (final-review): skills/resolve/scripts/test/lib-post.sh may change: the fake gh learns to fail a chosen call, no existing assertion touched
 - 2026-12-08, F03 (fable): fix-line check FAIL frozen for post-malformed-test.sh changed by 9a91729d (chore(comments): strip comments); reproduced: the diff since its red commit f5da42d is one trailing comment cut from the refused() line, the test exits 0 at HEAD; decided: log one may-change ruling, no code change; why: existing behaviour stays (pref 3)
 - 2026-12-08, F03 (direct): skills/resolve/scripts/test/post-malformed-test.sh may change: 1 trailing comment removed from the refused() line by /encode-comments in 9a91729d, no assertion or code line touched
+- 2026-12-08, final-review (fable): Behaviour 1, a reviewer's reply in an answered or declined thread is never read by a re-run; decided: step 3 turns the reviewer's asks after our reply url into one new todo row, wording line plus Manual check step 6, no AC (prose no script runs; Out of Scope sends what /resolve decides to the Manual check); why: origin/main re-listed such a thread (pref 3)
