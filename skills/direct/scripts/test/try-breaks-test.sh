@@ -68,21 +68,24 @@ before=$(git status --short)
 tb "$d" "$TESTS" brk/imp.diff
 case $out in "crashed brk/imp.diff: "*) ;; *) printf 'FAIL AC4: want a crashed line, got:\n%s\n' "$out"; fail=1 ;; esac
 clean "$before" "AC4: a patch whose test command crashes, beside an uncommitted change"
+for sig in INT TERM; do
 m=$(mktemp -d)
-"$PY" - "$m/started" "$tool" "if grep -q '^LIMIT = 4' calc.py; then touch '$m/started'; sleep 30; fi" brk/limit.diff <<'PYEOF'
+"$PY" - "$sig" "$m/started" "$tool" "if grep -q '^LIMIT = 4' calc.py; then touch '$m/started'; sleep 30; fi" brk/limit.diff <<'PYEOF'
 import os, signal, subprocess, sys, time
-p = subprocess.Popen(sys.argv[2:], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+sig = getattr(signal, "SIG" + sys.argv[1])
+p = subprocess.Popen(sys.argv[3:], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
 for _ in range(300):
-    if os.path.exists(sys.argv[1]): break
+    if os.path.exists(sys.argv[2]): break
     time.sleep(0.05)
-os.killpg(p.pid, signal.SIGINT)
+os.killpg(p.pid, sig)
 try: p.wait(timeout=20)
 except subprocess.TimeoutExpired: os.killpg(p.pid, signal.SIGKILL); p.wait()
 PYEOF
-[ -e "$m/started" ] || { echo "FAIL AC4: the test command never ran with the patch applied"; fail=1; }
+[ -e "$m/started" ] || { echo "FAIL AC4 SIG$sig: the test command never ran with the patch applied"; fail=1; }
 rm -rf "$m"
-clean "$before" "AC4: Ctrl-C while the test command runs with a patch applied"
+[ "$(git status --short)" = "$before" ] || { printf 'FAIL AC4: SIG%s while the test command runs with a patch applied left git status changed:\n%s\nFix: keep patch_restore running on %s in skills/direct/scripts/patch-lib.sh (its EXIT trap or a %s trap).\n' "$sig" "$(git status --short)" "$sig" "$sig"; fail=1; git checkout -q -- calc.py; }
+done
 git checkout -q -- calc.py sub/notes.txt
 
 : > brk/empty.diff
