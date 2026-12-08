@@ -47,7 +47,7 @@ As a grading agent, I want to save each break as a patch and run them all with o
 - Changing how many tries a `yes` needs, or the grader's model (could change findings; needs evidence first).
 - Detecting wording-only patches inside try-breaks (check-mutation already does this for `no` rows).
 - Slimmer agent types and the lead not reading the subagent briefs (separate changes).
-- A patch that touches a path holding a space (for example `my dir/c.py`): try-breaks does not notice uncommitted changes in that file, so it prints `missed` or `the patch does not apply` instead of the uncommitted-changes line of US-1.AC5. check-mutation on origin/main behaves the same; see TODOS.md.
+- A patch that touches a file whose path holds a space: try-breaks does not notice uncommitted changes in that file, so it prints `missed` or `the patch does not apply` instead of the uncommitted-changes line of US-1.AC5. check-mutation on origin/main behaves the same; the repo's to-do list tracks it.
 
 ## Manual check
 
