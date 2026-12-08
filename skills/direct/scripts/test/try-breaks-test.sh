@@ -137,6 +137,10 @@ tb "$d"
 want "AC6: no test command" 2 "$USAGE"
 tb "$d" "$TESTS"
 want "AC6: a test command and no patches" 2 "$USAGE"
+tb "$d" "" brk/limit.diff
+want "AC6: an empty test command" 2 "$USAGE"
+tb "$d" " 	 " brk/limit.diff
+want "AC6: a test command of only whitespace" 2 "$USAGE"
 clean "$before" "AC6"
 
 [ $fail = 0 ] && echo "OK try-breaks-test"
