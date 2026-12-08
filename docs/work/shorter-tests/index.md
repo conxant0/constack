@@ -48,4 +48,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F05 (final-review): skills/direct/scripts/test/dup-test-blocks-test.sh may change: add cases for its AC
 - 2026-12-08, US-2.AC6 (fable): copied vi.mock calls flagged though Out of Scope; decided: new AC US-2.AC6 as its own last part F05; spec commit 6f4c4b3
 - 2026-12-08, spec-gate (fable): gate refused spec lines 28 and 30 (US-2.AC4, US-2.AC6) for file paths; reproduced: wf gate printed rule 4 on both lines; decided: reword both in US-2.AC1's style, same values, cases and printed output; why: the smaller change
+- 2026-12-08, F01 (afk): resumed with guard 586e1b5 already built; start for the fix-line check is ca2497d (the F01 doing commit), not HEAD
 
