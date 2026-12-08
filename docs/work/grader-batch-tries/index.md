@@ -61,4 +61,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F08 (final-review): skills/direct/scripts/test/try-breaks-load-fail-test.sh may change: add a case whose only FAILED line is FAILED (failures=1) and one with FAILED (unexpected successes=1)
 - 2026-12-08, F09 (final-review): skills/direct/scripts/test/try-breaks-rewrite-test.sh may change: add a case rewriting another patch's file while a different patch is applied, and new-file patch cases on the no-patch run and a patched run
 - 2026-12-08, spec (afk): gate refused spec.md:50 (file paths in the Out of Scope line the final review added); reworded it without paths in 0a2afb7, no behaviour change
+- 2026-12-08, F08 (afk): first check-red-green run at 39ded73 failed check-red-green-review-test.sh 'US-2.AC2 ... the check's full run ... started at 17967421' (the same timing race as F03 to F05, with another repo run going); it passed 3 reruns alone; F08 changed only try-breaks-load-fail-test.sh, so the failure is outside this change
 
