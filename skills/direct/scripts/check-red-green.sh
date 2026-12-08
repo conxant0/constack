@@ -110,26 +110,50 @@ named_by() { # every test-folder file but $1 that holds $1's name, without its e
   git ls-files | grep -E "$test_re" | tr '\n' '\0' | xargs -0 grep -lwF -- "$w" 2> /dev/null | grep -vxF -- "$1"
 }
 
-expand_helpers() { # $1 files: the test files in it plus the test files naming a helper in it, to any depth; the helpers dropped
-  local out='' queue='' seen='' f hit
+is_index() { # an index file or __init__ module: a test imports it by its folder name, which the name search cannot see
+  local b; b=$(basename "$1")
+  [ "$b" = __init__.py ] || [ "${b%.*}" = index ]
+}
+
+runner_loaded() { # a file the test runner loads before every test
+  local b; b=$(basename "$1")
+  [ "$b" = conftest.py ] && return 0
+  case $(printf '%s' "${b%.*}" | tr '[:upper:]' '[:lower:]') in *setup*) return 0 ;; esac
+  return 1
+}
+
+cannot_narrow() { # a test file the narrowed run cannot run
+  case $1 in *.sh) return 0 ;; esac
+  printf '%s\n' "$1" | grep -E "$test_name_re" | grep -vE "$pytest_re|$frontend_re" > /dev/null
+}
+
+expand_helpers() { # $1 files: the test files in it plus the test files naming a helper in it, to any depth, the helpers dropped; the line FULL when the whole Test command must run
+  local out='' queue seen f hit found
   while IFS= read -r f; do
     [ -n "$f" ] || continue
-    if is_helper "$f"; then queue+=$f$'\n'; else out+=$f$'\n'; fi
+    if runner_loaded "$f" || { printf '%s\n' "$f" | grep -E "$dir_re" | grep -vE "$code_re" > /dev/null; }; then echo FULL; return; fi
+    if ! is_helper "$f"; then out+=$f$'\n'; continue; fi
+    queue=$f$'\n' seen='' found=
+    while [ -n "$queue" ]; do
+      f=${queue%%$'\n'*}; queue=${queue#*$'\n'}
+      ! grep -qxF -- "$f" <<<"$seen" || continue
+      seen+=$f$'\n'
+      if is_index "$f"; then echo FULL; return; fi
+      while IFS= read -r hit; do
+        [ -n "$hit" ] || continue
+        if cannot_narrow "$hit"; then echo FULL; return; fi
+        if is_helper "$hit"; then queue+=$hit$'\n'
+        elif printf '%s\n' "$hit" | grep -E "$pytest_re|$frontend_re" > /dev/null; then out+=$hit$'\n'; found=1; fi
+      done <<<"$(named_by "$f")"
+    done
+    [ -n "$found" ] || { echo FULL; return; }
   done <<<"$1"
-  while [ -n "$queue" ]; do
-    f=${queue%%$'\n'*}; queue=${queue#*$'\n'}
-    ! grep -qxF -- "$f" <<<"$seen" || continue
-    seen+=$f$'\n'
-    while IFS= read -r hit; do
-      [ -n "$hit" ] || continue
-      if is_helper "$hit"; then queue+=$hit$'\n'; else out+=$hit$'\n'; fi
-    done <<<"$(named_by "$f")"
-  done
   printf '%s' "$out" | grep -v '^$' | sort -u
 }
 
 narrowed() {
   local all=$1 fe rest be fc cmd=
+  ! grep -qxF FULL <<<"$all" || { printf '%s' "$verify"; return; }
   fe=$(printf '%s\n' "$all" | grep -E "$frontend_re")
   rest=$(printf '%s\n' "$all" | grep -vE "$frontend_re")
   [ -z "$rest" ] || [ "$(printf '%s\n' "$rest" | grep -cvE '(^|/)tests(_unit)?/')" -ne 0 ] || be=$(pytest_cmd "" "$rest")
