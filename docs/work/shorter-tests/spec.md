@@ -66,6 +66,8 @@ As the owner, I want the final review to flag a block of lines the branch copies
 - Test files renamed with edits in the same branch that already shared a block: the copied-block check may print a warning for them. It only warns, so a false warning costs a read. Owner's call, 2026-12-08.
 - A `vi.mock` call whose first line the branch changes but whose later lines it leaves alone: the copied-block check may miss a block after it. It only warns, so a miss costs one warning. Owner's call, 2026-12-08.
 - A base block in a test file the branch also changes elsewhere, and a `vi.mock` call with a blank line inside it: the copied-block check may print a false warning or miss one. It only warns. Owner's call, 2026-12-08, to ship (was F07 and F08).
+- A fix per review commit that adds a line starting with `++ ` (the check drops it as a diff header) or a whole-line `return` or `exit 0` to a test file with Windows line endings: the red and green check may print `OK frozen` for it. Measured on the app repo: 0 of 1229 test files hold either. Owner's call, 2026-12-09.
+- A test path that git quotes even with core.quotePath=false (one holding a double quote, a backslash or a tab): the copied-block check skips the file and prints nothing. It only warns. Measured on the app repo: 0 of 4215 tracked paths. Under the owner's call of 2026-12-08 on rare inputs to this check.
 - Copied `vi.mock` calls: the test-dedupe spec left them out (vitest needs one in every file) and that still holds.
 - Deleting the 11 repeated test runs in #510, or any test in an open pull request: deleting a test stays the owner's call.
 - A limit on test lines per code line: a small code change with many cases would fail it for no fault.
