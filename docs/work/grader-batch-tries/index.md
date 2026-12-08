@@ -15,7 +15,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F02 | try-breaks: missed then caught exits 1 | F01 | done 04841627 |
 | F03 | try-breaks: uncommitted change reported before does-not-apply | F02 | done e75c6c90 |
 | F04 | try-breaks: runner load failures are crashed, not caught | F03 | done 0ff488b0 |
-| F05 | try-breaks: a test command that rewrites a patched file is refused | F04 | doing |
+| F05 | try-breaks: a test command that rewrites a patched file is refused | F04 | done 8b89c39c |
 | F06 | try-breaks: empty test command gets the usage line | F05 | todo |
 | F07 | try-breaks: corrupt patch and outside-a-repo messages | F06 | todo |
 
