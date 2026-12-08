@@ -190,13 +190,27 @@ for r in $reds; do
         if [ -n "$rule" ]; then
           echo "OK   frozen $ac: ${c:0:8} changed $f after its red commit, allowed by ruling in $ticket: $rule"
         elif [[ $subj =~ $review_re ]] && [ "$(git diff-tree --no-commit-id --numstat -r "$c" -- "$f" | cut -f2)" = 0 ]; then
-          added=$(git diff-tree --no-commit-id -p -r "$c" -- "$f" | grep '^+' | grep -v '^+++ ')
-          marker=
-          for m in '.skip(' '.only(' '.todo(' 'pytest.mark.skip' 'xfail'; do
+          added=$(git diff-tree --no-commit-id -p -r "$c" -- "$f" | grep '^+' | grep -v '^+++ ' | cut -c2-)
+          marker= second=
+          for m in '.skip(' '.only(' '.todo(' 'pytest.mark.skip' 'xfail' '.skip.' '.only.' 'skipIf(' 'runIf(' '.fails('; do
             grep -qF -- "$m" <<<"$added" && { marker=$m; break; }
           done
+          [ -n "$marker" ] || for m in xit xdescribe xtest; do
+            grep -qE "(^|[^A-Za-z])$m\\(" <<<"$added" && { marker="$m("; break; }
+          done
+          [ -n "$marker" ] || for m in 'exit 0' return; do
+            sed -E $'s/^[ \t]+//; s/[ \t]+$//; s/;$//' <<<"$added" | grep -qxF -- "$m" && { marker=$m; break; }
+          done
+          if [ -z "$marker" ]; then
+            old=$(git show "$c^:$f" 2>/dev/null)
+            while IFS= read -r name; do
+              grep -qE "^[[:space:]]*(async )?$name\\(" <<<"$old" && { second=$name; break; }
+            done < <(sed -nE $'s/^[ \t]*(async )?(def test_[A-Za-z0-9_]*)\\(.*/\\2/p' <<<"$added")
+          fi
           if [ -n "$marker" ]; then
             echo "FAIL frozen $ac: ${c:0:8} \"$subj\" adds $marker to $f after its red commit. Fix: a fix per review commit may only add tests or table rows; take the marker out."; fail=1
+          elif [ -n "$second" ]; then
+            echo "FAIL frozen $ac: ${c:0:8} \"$subj\" adds a second $second( to $f after its red commit. Fix: a fix per review commit may only add tests or table rows; give the new test a name the file does not have yet."; fail=1
           else
             echo "OK   frozen $ac: ${c:0:8} added lines to $f after its red commit (fix per review)"
           fi
