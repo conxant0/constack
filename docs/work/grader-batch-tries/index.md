@@ -9,7 +9,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
-| P1 | grader-batch-tries | none | todo |
+| P1 | grader-batch-tries | none | doing |
 | P2 | grader brief uses try-breaks | P1 | todo |
 
 ## Open questions
