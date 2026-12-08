@@ -40,6 +40,16 @@ plan docs 1 '| P1 | a | none | done abc12345 |' '| F03 | fix | P1 | todo |' -- '
 expect "US-1.AC5 unknown kind" 1 "$d/docs/index.md:20: F03 says none (docs), but a line with no AC ids needs one of the kinds removal, wording, test isolation or refactor. Fix: write none (removal), none (wording), none (test isolation) or none (refactor), or list the AC ids it delivers." parts "$d/docs/index.md"
 case $("$wf" parts "$d/docs/index.md" 2>&1) in *"Fix: "*removal*"test isolation"*refactor*) ;; *) echo "FAIL US-1.AC5 the Fix: does not name removal, test isolation and refactor"; fail=1 ;; esac
 
+wordfix="fixes a review finding with new wording only, which no test holds and the next review probes again. Fix: give the finding a new AC and list it on this line, or move it to the spec's Out of Scope with a TODOS.md entry and delete this line and its row (decide.md, Preferences 2)."
+for src in "review.md Behaviour line 2" "review.md Security line 1" "Behavior line 1"; do
+  plan wfind 1 '| P1 | a | none | done abc12345 |' '| F07 | fix | P1 | todo |' -- '- P1: US-1.AC1; files: x.sh' "- F07: none (wording); files: c.md; fixes: $src"
+  expect "wording fix line for a finding: $src" 1 "$d/wfind/index.md:20: F07 $wordfix" parts "$d/wfind/index.md"
+done
+plan wdone 1 '| P1 | a | none | done abc12345 |' '| F07 | fix | P1 | done def67890 |' -- '- P1: US-1.AC1; files: x.sh' '- F07: none (wording); files: c.md; fixes: review.md Behaviour line 2'
+expect "wording fix line for a finding, already done" 0 "" parts "$d/wdone/index.md"
+plan wcwt 1 '| P1 | a | none | done abc12345 |' '| F07 | fix | P1 | todo |' '| F08 | fix | P1 | todo |' -- '- P1: US-1.AC1; files: x.sh' '- F07: none (wording); files: c.md; fixes: review.md Changes without a test line 1' '- F08: none (refactor); files: d.sh; fixes: review.md Behaviour line 1'
+expect "wording fix for a Changes without a test line, refactor for a finding" 0 "" parts "$d/wcwt/index.md"
+
 r=$d/scope; mkdir -p "$r"; git -C "$r" init -q -b main; git -C "$r" config user.email t@t; git -C "$r" config user.name t
 echo a > "$r/README"; git -C "$r" add -A; git -C "$r" commit -qm base
 git -C "$r" checkout -qb feature/x; x=$r/docs/work/x; mkdir -p "$x" "$r/src" "$r/lib/deep"
