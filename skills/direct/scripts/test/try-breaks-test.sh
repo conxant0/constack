@@ -54,5 +54,13 @@ tb "$d" "grep -q '^LIMIT = 3' calc.py" brk/limit.diff
 [ "$out" = "crashed brk/limit.diff: (no output)" ] || { printf 'FAIL AC2: a crash with no output, got:\n%s\n' "$out"; fail=1; }
 rm brk/imp.diff
 
+tb "$d" "$TESTS" brk/limit.diff
+want "AC3: every patch caught exits 0" 0 "caught brk/limit.diff: FAIL: test_limit"
+tb "$d" "$TESTS" brk/limit.diff brk/neg.diff
+want "AC3: a missed patch exits 1" 1 "caught brk/limit.diff: FAIL: test_limit
+missed brk/neg.diff"
+tb "$d" "grep -q '^LIMIT = 3' calc.py" brk/limit.diff
+want "AC3: a crashed patch exits 1" 1 "crashed brk/limit.diff: (no output)"
+
 [ $fail = 0 ] && echo "OK try-breaks-test"
 exit $fail
