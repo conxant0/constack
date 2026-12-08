@@ -121,6 +121,9 @@ refused "AC5: unstaged change in a touched file" "FAIL brk/neg.diff: calc.py has
 git add calc.py
 refused "AC5: staged change in a touched file" "FAIL brk/neg.diff: calc.py has uncommitted changes$FIX_DIRTY" "$LOGGED" brk/neg.diff
 git reset -q && git checkout -q -- calc.py
+sedi 's/if n < 0:/if n < 5:/' calc.py
+refused "AC5: a touched file whose uncommitted change also stops the patch applying gets the uncommitted-changes line" "FAIL brk/neg.diff: calc.py has uncommitted changes$FIX_DIRTY" "$LOGGED" brk/neg.diff
+git checkout -q -- calc.py
 before=$(git status --short)
 tb "$d" "echo ran >> '$m/log'; echo boom; exit 1" brk/limit.diff
 want "AC5: the command fails with no patch applied" 2 "FAIL echo ran >> '$m/log'; echo boom; exit 1: the test command fails with no patch applied: boom. Fix: correct the command so it passes on this branch, then re-run."
