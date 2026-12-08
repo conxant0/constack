@@ -13,7 +13,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P2 | grader brief uses try-breaks | P1 | done 55071c4f |
 | F01 | try-breaks: exit 0 with a FAIL line is missed | none | done ce19abbd |
 | F02 | try-breaks: missed then caught exits 1 | F01 | done 04841627 |
-| F03 | try-breaks: uncommitted change reported before does-not-apply | F02 | doing |
+| F03 | try-breaks: uncommitted change reported before does-not-apply | F02 | done e75c6c90 |
 | F04 | try-breaks: runner load failures are crashed, not caught | F03 | todo |
 | F05 | try-breaks: a test command that rewrites a patched file is refused | F04 | todo |
 | F06 | try-breaks: empty test command gets the usage line | F05 | todo |
