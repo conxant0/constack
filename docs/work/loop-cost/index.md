@@ -20,7 +20,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 ## Parts
 
-- P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-helper-test.sh, skills/direct/scripts/test/check-red-green-skip-test.sh
+- P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-helper-narrow-test.sh, skills/direct/scripts/test/check-red-green-helper-full-test.sh, skills/direct/scripts/test/check-red-green-skip-test.sh, skills/direct/scripts/test/lib-helper-fixture.sh
 - P2: none (wording); files: skills/direct/SKILL.md
 
 ## Rulings
