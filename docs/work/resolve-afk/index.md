@@ -23,7 +23,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F09 | /resolve step 3 reads every new comment in a thread that already has a row | none | done f662ad8e |
 | F10 | /resolve stops at setup while afk-loop runs on the feature's index | F09 | done 8c1d012a |
 | F11 | pr post resolves a thread only when every row of it is fixed | none | done 0df70acb |
-| F12 | /resolve step 3 reads each thread from a recorded read-to url; step 1 hotfix sentence moved back | F11 | doing |
+| F12 | /resolve step 3 reads each thread from a recorded read-to url; step 1 hotfix sentence moved back | F11 | done f97bce0d |
 
 ## Open questions
 
