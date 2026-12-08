@@ -15,7 +15,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F01 | pr post refuses a malformed row before sending | none | done a6d1d672 |
 | F02 | /unblock takes a declined row not decided by you; /resolve wording for post's exit 2, pipes and item # | none | done 73eb5710 |
 | F03 | pr post exits 2 with a Fix line for bad arguments, a missing file, no item table or a missing header column | none | done e0226948 |
-| F04 | pr post exits 3 with a Fix line naming the R# when a gh call fails | F03 | todo |
+| F04 | pr post exits 3 with a Fix line naming the R# when a gh call fails | F03 | doing |
 | F05 | pr post refuses two review-body rows with one review url and item # | F04 | todo |
 | F06 | /resolve wording for post's exit 1, 2 and 3 and two-list item # | F05 | todo |
 
