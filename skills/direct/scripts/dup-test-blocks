@@ -34,7 +34,7 @@ printf '%s\n' "$diff" | TEST_RE=$test_re OLDF=$old awk '
   !hunk && /^[+][+][+] / {
     p = substr($0, 5); f = 0
     if (p == "/dev/null") next
-    p = substr(p, 3); g = ""
+    p = substr(p, 3); sub(/\t$/, "", p); g = ""
     if (p ~ /[.]py$/) g = "py"; else if (p ~ /[.][cm]?[jt]sx?$/) g = "js"
     if (g == "" || p !~ tre) next
     f = ++nf; path[f] = p; grp[f] = g
