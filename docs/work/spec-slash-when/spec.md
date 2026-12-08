@@ -15,8 +15,10 @@ The resolve-afk spec was approved with 15 criteria, and 8 of them had a When lik
 
 As the owner, I want the spec checker to flag a criterion whose When has a slash command as its actor, so that such a rule is moved to a wording line before the spec is approved.
 
-- US-1.AC1: Given a spec with four criteria whose Whens are "when /resolve runs", "when /resolve reruns", "when /resolve has posted the replies" and "when the owner runs /unblock", when the spec checker runs on it, then it exits 1 and prints one line per criterion: the spec, its line number, the criterion's id, then "is judged by what the model does when it follows a skill's text, which no test can run. Fix: move the rule under "## Changes without a test" as "- wording: <what the skill now does>", and write the AC on a command the Testing seams line names (when the post command runs on a resolve file)."
+- US-1.AC1: Given a spec with four criteria whose Whens are `when /resolve runs`, `when /resolve reruns`, `when /resolve has posted the replies` and `when the owner runs /unblock`, when the spec checker runs on it, then it exits 1 and prints one line per criterion: the spec, its line number, the criterion's id, then "is judged by what the model does when it follows a skill's text, which no test can run. Fix: move the rule under "## Changes without a test" as "- wording: <what the skill now does>", and write the AC on a command the Testing seams line names (when the post command runs on a resolve file)."
 - US-1.AC2: Given a spec whose only criterion is "Given /resolve wrote a resolve file, when the post command runs on it, then it posts each reply /resolve wrote", when the spec checker runs on it, then it prints nothing and exits 0.
+- US-1.AC3: Given a spec with two criteria, `Given a spec whose AC says "when /resolve runs", when the spec checker runs on it, then it prints one line` and `Given a part that blocks when /resolve runs, when the post command runs on it, then it exits 0`, when the spec checker runs on it, then it prints nothing and exits 0.
+- US-1.AC4: Given a spec with three criteria whose Whens are `when ~/bin runs`, `when --dir=/tmp has files` and `when the installer runs /usr/bin/env`, when the spec checker runs on it, then it prints nothing and exits 0.
 
 ## Decisions
 
@@ -30,6 +32,7 @@ As the owner, I want the spec checker to flag a criterion whose When has a slash
 - Reading the code during /spec (the cold-read helper reads only the spec, by design).
 - The 15-criteria limit.
 - Other shapes of a slash command in the When, such as "when /resolve is run" or "when /resolve finishes".
+- A When with a lone `/name` that is not a slash command, such as `when the route /login has an expired token`, `when GET /health runs` or `when the installer runs /usr`: it is still flagged, and the owner writes the name in backticks.
 
 ## Manual check
 
