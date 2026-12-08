@@ -58,4 +58,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F08 (final-review): skills/direct/scripts/test/dup-test-blocks-vi-mock-test.sh may change: add the US-2.AC6 case with a blank line inside the vi.mock call
 - 2026-12-08, F09 (final-review): skills/direct/scripts/test/check-red-green-fix-per-review-test.sh may change: add cases for US-2.AC7
 - 2026-12-08, F10 (final-review): skills/direct/scripts/test/dup-test-blocks-test.sh may change: add cases for US-2.AC8
+- 2026-12-08, F11 (final-review): skills/direct/scripts/test/dup-test-blocks-vi-mock-test.sh may change: add cases for US-2.AC9
 
