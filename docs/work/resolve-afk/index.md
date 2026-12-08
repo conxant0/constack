@@ -20,6 +20,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F06 | /resolve wording for post's exit 1, 2 and 3 and two-list item # | F05 | done 13aedd26 |
 | F07 | /resolve re-run reads thread follow-ups, plans no-plan rows and settles fix-line rows | none | done 85bcccc5 |
 | F08 | decide.md's Escalate line covers only /resolve's PR reviewer | none | done 48be14dd |
+| F09 | /resolve step 3 reads every new comment in a thread that already has a row | none | todo |
+| F10 | /resolve stops at setup while afk-loop runs on the feature's index | none | todo |
 
 ## Open questions
 
@@ -42,6 +44,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - F06: none (wording); files: skills/resolve/SKILL.md; fixes: review.md Fix lines F06, and the spec's Changes without a test lines on post's exit 1 and 2, exit 3, and step 3's item #
 - F07: none (wording); files: skills/resolve/SKILL.md; fixes: review.md Behaviour lines 1, 2 and 4, and the spec's Changes without a test lines on the re-run, thread follow-ups and the one next action
 - F08: none (wording); files: skills/direct/references/decide.md; fixes: review.md Behaviour line 3, and the spec's Changes without a test line on decide.md's Escalate section
+- F09: none (wording); files: skills/resolve/SKILL.md; fixes: review.md Behaviour line 1, and the spec's Changes without a test line on thread follow-ups
+- F10: none (wording); files: skills/resolve/SKILL.md; fixes: review.md Behaviour line 2, and the spec's Changes without a test line on stopping while afk-loop runs
 
 ## Rulings
 - 2026-12-08, Q1 (fable): how post learns the PR number; reproduced: pr comment with an empty number calls issues//comments and exits 0; decided: pr post <pr#> <resolve file>, bad number or missing file exits 2 with Fix:; why: fetch and comment already take the number as an argument (pref 3)
@@ -69,3 +73,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, final-review (fable): Behaviour 3, decide.md's new Escalate line makes /final-review and /direct declines escalate; decided: narrow it to /resolve and the PR's reviewer, spec wording line reworded, no AC; why: those declines did not escalate on origin/main and Out of Scope excludes changing /final-review (pref 3)
 - 2026-12-08, final-review (fable): Behaviour 4, a fix line F<nn> row whose build result never came back stays stuck and unposted; decided: re-run makes it fixed <sha> when the fix line is done with a PASS review, else blocked: build, wording line plus Manual check step 8, no AC; why: smaller change that keeps US-1's answer-once promise (pref 2)
 - 2026-12-08, F08 (afk): fix-line check green FAIL in skills/direct/scripts/test/check-red-green-turn-test.sh (US-2.AC2 overlap within one second) while constack's check-red-green full runs were going; run alone 3 times: exit 0, 0, 1 (same overlap line); this branch never changed the suite or check-red-green scripts or that test; re-ran the check
+- 2026-12-08, final-review (fable): Behaviour 1, a reviewer comment in a thread whose newest row has no reply url is never read; decided: step 3 reads each open thread that already has a row from its newest row's comment url on both sides of our reply, asks no row holds become one todo row, wording line plus Manual check step 9, Out of Scope line and TODOS entry for a comment lost when the Fixed reply resolves the thread, no AC; why: origin/main read every comment of every open thread (pref 3)
