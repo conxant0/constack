@@ -62,3 +62,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 - 2026-12-08, owner: F09, F10 and F11 dropped and US-2.AC7, US-2.AC8, US-2.AC9 moved to the spec's Out of Scope; why: rare inputs to a warning-only check, and each review round was adding new ACs; only F06, F07 and F08 (tests that miss a break) are built
 - 2026-12-08, owner: F07 and F08 dropped and their cases moved to the spec's Out of Scope; why: warning-only check, ship now; only F06 is built
+- 2026-12-09, US-2.AC4 and US-2.AC6 (fable): rows graded no after the owner dropped F07 and F08; reproduced: both mutation patches pass every test, each differs only in a case the owner moved to Out of Scope; decided: reword one sentence in each AC to the cases its tests read, no fix line, no test changed; why: the smaller change, an edge case found in review goes to Out of Scope; spec commit 16a9e6a
