@@ -21,6 +21,12 @@ case_ "unittest FAILED (errors=1) alone is crashed" \
 case_ "unittest FAILED (errors=1, skipped=1) alone is crashed" \
   "echo 'Ran 0 tests'; echo 'FAILED (errors=1, skipped=1)'" \
   1 "crashed p.diff: FAILED (errors=1, skipped=1)"
+case_ "unittest FAILED (failures=1) alone is crashed" \
+  "echo 'Ran 1 test'; echo 'FAILED (failures=1)'" \
+  1 "crashed p.diff: FAILED (failures=1)"
+case_ "unittest FAILED (unexpected successes=1) alone is crashed" \
+  "echo 'Ran 1 test'; echo 'FAILED (unexpected successes=1)'" \
+  1 "crashed p.diff: FAILED (unexpected successes=1)"
 case_ "unittest FAIL: above FAILED (failures=1) is caught" \
   "echo 'FAIL: test_limit (t.T)'; echo 'FAILED (failures=1)'" \
   0 "caught p.diff: FAIL: test_limit (t.T)"
