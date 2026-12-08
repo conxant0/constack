@@ -1,0 +1,19 @@
+diff --git a/skills/direct/scripts/try-breaks b/skills/direct/scripts/try-breaks
+index 2c85f88..4d22836 100755
+--- a/skills/direct/scripts/try-breaks
++++ b/skills/direct/scripts/try-breaks
+@@ -23,10 +23,11 @@ bad=0
+ for p in "$@"; do
+   patch=$(abs "$p")
+   patch_apply "$patch"
+-  if out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); then
+-    echo "missed $p"; bad=1
+-  elif line=$(grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]' <<<"$out"); then
++  out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); rc=$?
++  if line=$(grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]' <<<"$out"); then
+     echo "caught $p: $line"
++  elif [ $rc = 0 ]; then
++    echo "missed $p"; bad=1
+   else
+     echo "crashed $p: $(last "$out")"; bad=1
+   fi
