@@ -36,5 +36,92 @@ case "$cmd" in
     gh api graphql -f id="$1" -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}' --jq '.data.resolveReviewThread.thread.isResolved' ;;
   comment) # comment <pr#> <body>   (answers a review summary, which has no thread)
     gh api 'repos/{owner}/{repo}/issues/'"$1"'/comments' -f body="$2" --jq .html_url ;;
-  *) echo "usage: pr find [pr#] | fetch <pr#> | reply <thread> <body> | resolve <thread> | comment <pr#> <body>" >&2; exit 2 ;;
+  post)
+    python3 - "$0" "$@" <<'PY'
+import os, re, subprocess, sys
+pr, args = sys.argv[1], sys.argv[2:]
+def refuse(*msgs):
+    print("\n".join(msgs), file=sys.stderr)
+    sys.exit(2)
+if len(args) != 2 or not args[0].isdigit() or not os.path.isfile(args[1]):
+    refuse("pr post: need a PR number and an existing resolve file, got: %s. Fix: run pr post <pr#> <resolve file>." % " ".join(args))
+n, path = args
+lines = open(path).read().split("\n")
+cells = lambda l: [c.strip() for c in l.strip()[1:-1].split("|")]
+head = next((i for i, l in enumerate(lines) if l.startswith("|") and {"thread id", "reply url"} <= set(cells(l))), None)
+if head is None:
+    refuse("%s: no item table (a header row with thread id and reply url). Fix: write the resolve file's item table as /resolve describes." % path)
+cols = cells(lines[head])
+missing = [c for c in ("R#", "thread id", "review url", "item #", "decided by", "outcome", "reply text", "reply url") if c not in cols]
+if missing:
+    refuse(*("%s: the item table's header has no %s column. Fix: write the header row exactly as /resolve describes, then run pr post again." % (path, c) for c in missing))
+rows, bad = [], []
+for i in range(head + 2, len(lines)):
+    if not lines[i].startswith("|"):
+        break
+    c = cells(lines[i])
+    if len(c) != len(cols):
+        bad.append("%s: %s has %d cells, the header has %d. Fix: rewrite that row with one cell per header column and no | inside a cell, then run pr post again." % (path, c[0], len(c), len(cols)))
+        continue
+    r = dict(zip(cols, c))
+    if not r["thread id"] and not re.fullmatch("[0-9]+", r["item #"]):
+        bad.append("%s: %s has item # '%s', not a whole number. Fix: set it to the item's number in the reviewer's list (for a bulleted point, its position counted from 1), then run pr post again." % (path, r["R#"], r["item #"]))
+    rows.append((i, r))
+seen = {}
+for _, r in rows:
+    if r["thread id"]:
+        continue
+    k = (r["review url"], r["item #"])
+    if k in seen:
+        bad.append("%s: %s and %s have the same review url and item # '%s'. Fix: number every point of that review by its position counted from 1 across the whole review body, set each row's item # to its point's count, then run pr post again." % (path, seen[k], r["R#"], r["item #"]))
+    else:
+        seen[k] = r["R#"]
+if bad:
+    refuse(*bad)
+todo = [(i, r) for i, r in rows if not r["reply url"]
+        and (r["outcome"].startswith("fixed ") or r["outcome"] in ("answered", "declined"))]
+nos = [r for _, r in todo if r["outcome"] == "declined" and r["decided by"] != "you"]
+for r in nos:
+    print("%s: %s is declined but decided by %s, not you. Fix: run /unblock %s, approve or overturn it, then run /resolve again." % (path, r["R#"], r["decided by"], path), file=sys.stderr)
+if nos:
+    sys.exit(1)
+def text(r):
+    o = r["outcome"]
+    return "Fixed in %s: %s" % (o.split()[1], r["reply text"]) if o.startswith("fixed ") else r["reply text"]
+class Failed(Exception):
+    pass
+def call(*a):
+    p = subprocess.run([pr, *a], capture_output=True, text=True)
+    if p.returncode:
+        raise Failed(p.stderr.strip() or "exit %d" % p.returncode)
+    return p.stdout.strip()
+def send(fix, *a):
+    try:
+        return call(*a)
+    except Failed as e:
+        print(fix(e), file=sys.stderr)
+        sys.exit(3)
+def save(posted, url):
+    for i, r in posted:
+        r["reply url"] = url
+        lines[i] = "| " + " | ".join(r[c] for c in cols) + " |"
+        print("%s: %s" % (r["R#"], url))
+    open(path, "w").write("\n".join(lines))
+reviews = {}
+for i, r in todo:
+    if r["thread id"]:
+        save([(i, r)], send(lambda e: "%s: %s was not posted, reply failed: %s. Fix: check gh auth status, then run pr post again." % (path, r["R#"], e),
+                            "reply", r["thread id"], text(r)))
+        if all(t["outcome"].startswith("fixed ") and t["reply url"] for _, t in rows if t["thread id"] == r["thread id"]):
+            send(lambda e: "%s: %s got its reply but thread %s was not resolved: %s. Fix: run pr resolve %s, then run pr post again." % (path, r["R#"], r["thread id"], e, r["thread id"]),
+                 "resolve", r["thread id"])
+    else:
+        reviews.setdefault(r["review url"], []).append((i, r))
+for items in reviews.values():
+    items.sort(key=lambda x: int(x[1]["item #"]))
+    save(items, send(lambda e: "%s: %s was not posted, comment failed: %s. Fix: check gh auth status, then run pr post again." % (path, ", ".join(r["R#"] for _, r in items), e),
+                     "comment", n, "\n\n".join("**%s.** %s" % (r["item #"], text(r)) for _, r in items)))
+PY
+    ;;
+  *) echo "usage: pr find [pr#] | fetch <pr#> | reply <thread> <body> | resolve <thread> | comment <pr#> <body> | post <pr#> <resolve file>" >&2; exit 2 ;;
 esac

@@ -1,8 +1,8 @@
 ---
 name: unblock
-description: Resolve the blocked parts an AFK /direct run left in index.md, one at a time with the user, then print the command that restarts afk-loop. Pasted from afk-loop's blocked alert.
+description: Resolve the blocked parts an AFK /direct run left in index.md, or the blocked and unapproved declined rows /resolve left in a resolve file, one at a time with the user, then print the command that runs it again. Pasted from afk-loop's or /resolve's blocked report.
 disable-model-invocation: true
-argument-hint: "<path to index.md>"
+argument-hint: "<path to index.md or a resolve file>"
 ---
 
 # /unblock
@@ -10,6 +10,18 @@ argument-hint: "<path to index.md>"
 An AFK `/direct` run stopped on `blocked:` part rows in the index `$ARGUMENTS`. You turn each one into a ruling the next run can act on: /direct reads the index's Rulings. You never write product code; the next `/direct` run does.
 
 `wf` is `~/.claude/skills/direct/scripts/wf`.
+
+## Given a resolve file
+
+`$ARGUMENTS` is a resolve file when it sits under `~/.claude/resolve/` (written by /resolve), not an `index.md`. /resolve left a no, an escalation or a `declined` row you have not approved in it for you; turn each into your decision. Then hand back to /resolve; post nothing yourself.
+
+1. **Read it.** Its item table rows whose outcome is `blocked: no` or `blocked: escalate`, and each `declined` row decided by anyone but `you` that has no reply url, in R# order. None: say so, print `/resolve <pr>` and stop.
+2. **Check the facts before asking**, as step 3 below: open the comment url, the code it names and any command the row records, rerun the cheap check, and label each claim measured or inferred.
+3. **Ask**, one row at a time, AskUserQuestion standalone: the reviewer's ask, what the row decided and why (Fable's pick and reason, or the command and its output), and two options: **Change nothing** (the reviewer gets your reason) or **Change something** (say what).
+4. **Write the answer into the row.** Change nothing: outcome `declined`, decided by `you`, your reason as its reply text. Change something: outcome `todo`, decided by `you`, what to change in its decision cell. Commit nothing: the file is outside the repository.
+5. **Finish.** List each R# and its new outcome, then hand off: `/resolve <pr>`, with the PR number from the file's name.
+
+Given an index, /unblock works as the steps below say.
 
 ## Steps
 
