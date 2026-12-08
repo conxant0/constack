@@ -3,8 +3,16 @@
 
 ## Workflow
 
+Every change starts at the lowest level it fits. Open the first reply with the level and the reason in one line ("Level 2: changes one check's output, off the risk list"); I overrule it in one word. Every level runs step 1.
+
+- **Level 1, wording:** the change edits only the wording of a skill, prompt or doc, and no script, hook or test. Edit, run the lint checks, `/pr`.
+- **Level 2, small:** the change alters what code does and stays off the risk list. Edit, write one test per changed behaviour and see it fail before the change, run the tests that reach the change, `/pr`. No spec and no final review, so the PR says "Security review: not run (level 2)".
+- **Level 3, full:** the change touches the risk list. Steps 2 to 4.
+
+Risk list: a new route, table, migration or tool input; a paid or auth path; more than 3 changed behaviours. A change that grows onto the risk list mid-work moves to level 3 then: say so and start at step 2.
+
 1. Worktree first: `git worktree add ../<feature> -b feature/<feature> <base>` (`<base>` is what `~/.claude/skills/direct/scripts/wf base` prints), then `cd ../<feature> && claude` on every start and resume. Every stage runs there.
-2. Plan: /grill-me, then /spec in the same session. A small task (at most 3 ACs, no new route, table, migration, tool input, paid or auth path) skips the grill: `/direct "<one-line task>"` writes the spec, asks me once, builds it as /direct does in the same session, and I skip to step 4. The spec (`docs/work/<feature>/spec.md`) holds numbered user stories with `US-n.ACm` acceptance criteria and an Out of Scope list: it is the definition of done. Any later scope change updates the spec in the same commit.
+2. Plan (level 3): /grill-me, then /spec in the same session. The spec (`docs/work/<feature>/spec.md`) holds numbered user stories with `US-n.ACm` acceptance criteria and an Out of Scope list: it is the definition of done. Any later scope change updates the spec in the same commit.
 3. `/clear`, then `/direct <spec>` builds it with no ticket files, at any size: the index holds the Open questions (each answered by a Fable subagent, `~/.claude/skills/direct/references/decide.md`, before any code) and the parts. At most 6 ACs it builds in that one session; more, it orchestrates: helpers build the parts at the same time in their own worktrees, it merges with merge commits and writes no AC code, then one quality review over the whole change. After the grill I am out of the loop: /direct and /final-review send every question to the Fable subagent, and only a choice that weakens a test stops the run for me.
 4. `/clear`, then `/encode-comments <Base>` (strips added comments; each rule a comment states becomes a test or lint rule), then `/clear`, then `/final-review <spec>`: AC coverage, full suite, Out of Scope, and a security pass against the spec's `Base:`. Failures become fix lines that `/direct <spec>` builds. Then `/pr` opens the draft PR without a preview (`/babysit` runs it on PASS), and I test manually against the spec's Manual check and review the PR on GitHub. The final review's security pass is the PR's security review: never list `/security-review` as pending, owed or "not run" on a branch that passed /final-review, and never offer to run it again. Write it as "Security review: done in the final review".
 
