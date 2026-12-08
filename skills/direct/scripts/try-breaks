@@ -21,8 +21,8 @@ done
 out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1) || { echo "FAIL $cmd: the test command fails with no patch applied: $(last "$out"). Fix: correct the command so it passes on this branch, then re-run."; exit 2; }
 bad=0
 for p in "$@"; do
-  abs=$(abs "$p")
-  patch_apply "$abs"
+  patch=$(abs "$p")
+  patch_apply "$patch"
   if out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); then
     echo "missed $p"; bad=1
   elif line=$(grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]' <<<"$out"); then
