@@ -27,3 +27,4 @@ none
 - 2026-12-08, final-review (fable): Behaviour wf:146, a slash command quoted or described in the Given is read as the When; decided: new US-1.AC3 covering a quoted and an unquoted Given, and US-1.AC1's quoted Whens put in backticks so the spec passes the branch checker; why: the smaller change that still keeps the story's promise (preference 2)
 - 2026-12-08, final-review (fable): Behaviour wf:153, a path in the When (~/bin, --dir=/tmp, runs /usr/bin/env) is flagged; decided: new US-1.AC4 for those three, plus an Out of Scope line and TODOS.md entry for a lone /name such as /login or /health; why: those three break the spec's own definition of a slash command, the lone /name fits it (preference 2)
 - 2026-12-08, F01 (final-review): skills/direct/scripts/test/slash-when-test.sh may change: add the US-1.AC3 case
+- 2026-12-08, F02 (final-review): skills/direct/scripts/test/slash-when-test.sh may change: add the US-1.AC4 case
