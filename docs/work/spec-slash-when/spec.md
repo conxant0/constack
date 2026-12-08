@@ -19,6 +19,7 @@ As the owner, I want the spec checker to flag a criterion whose When has a slash
 - US-1.AC2: Given a spec whose only criterion is "Given /resolve wrote a resolve file, when the post command runs on it, then it posts each reply /resolve wrote", when the spec checker runs on it, then it prints nothing and exits 0.
 - US-1.AC3: Given a spec with two criteria, `Given a spec whose AC says "when /resolve runs", when the spec checker runs on it, then it prints one line` and `Given a part that blocks when /resolve runs, when the post command runs on it, then it exits 0`, when the spec checker runs on it, then it prints nothing and exits 0.
 - US-1.AC4: Given a spec with three criteria whose Whens are `when ~/bin runs`, `when --dir=/tmp has files` and `when the installer runs /usr/bin/env`, when the spec checker runs on it, then it prints nothing and exits 0.
+- US-1.AC5: Given a spec with three criteria, `Given a doc, when the builder reads it, when it is long, then it splits it`, `Given a doc that, when opened, logs, when read, then it says hi` and `Given a link that when opened then stays removed, when the installer runs then it exits 0`, when the spec checker runs on it, then it exits 1 and prints two lines, as the checker did before this change: the `only says what a text says` line with its Fix for the first criterion, nothing for the second, and the `only says a removed thing stays removed` line with its Fix for the third.
 
 ## Decisions
 
@@ -33,6 +34,8 @@ As the owner, I want the spec checker to flag a criterion whose When has a slash
 - The 15-criteria limit.
 - Other shapes of a slash command in the When, such as "when /resolve is run" or "when /resolve finishes".
 - A When with a lone `/name` that is not a slash command, such as `when the route /login has an expired token`, `when GET /health runs` or `when the installer runs /usr`: it is still flagged, and the owner writes the name in backticks.
+- A When that holds a slash command that is not its actor, such as `when the post command runs on the replies /resolve has written` or `when the owner runs the post command after /resolve runs`: it is still flagged, and the owner writes the name in backticks.
+- A Given that holds "when" with a slash command, where the real When does not start with ", when", such as `Given a part that blocks when /resolve runs, and when the post command runs on it` or `Given a part that, when /resolve runs, blocks when the post command runs on it`: it is still flagged, and the owner writes the name in backticks.
 
 ## Manual check
 
