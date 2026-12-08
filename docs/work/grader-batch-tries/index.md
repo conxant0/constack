@@ -10,7 +10,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | grader-batch-tries | none | done 333dca15 |
-| P2 | grader brief uses try-breaks | P1 | todo |
+| P2 | grader brief uses try-breaks | P1 | doing |
 
 ## Open questions
 
