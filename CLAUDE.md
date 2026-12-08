@@ -6,7 +6,7 @@
 Every change starts at the lowest level it fits. Open the first reply with the level and the reason in one line ("Level 2: changes one check's output, off the risk list"); I overrule it in one word. Every level runs step 1.
 
 - **Level 1, wording:** the change edits only the wording of a skill, prompt or doc, and no script, hook or test. Edit, run the lint checks, `/pr`.
-- **Level 2, small:** the change alters what code does and stays off the risk list. Edit, write one test per changed behaviour and see it fail before the change, run the tests that reach the change, `/pr`. No spec and no final review, so the PR says "Security review: not run (level 2)".
+- **Level 2, small:** the change alters what code does and stays off the risk list. Edit, write one test per changed behaviour and see it fail before the change, run the tests that reach the change, then `/encode-comments <base>` and `/pr`. No spec and no final review, so the PR says "Security review: not run (level 2)".
 - **Level 3, full:** the change touches the risk list. Steps 2 to 4.
 
 Risk list: a new route, table, migration or tool input; a paid or auth path; more than 3 changed behaviours. A change that grows onto the risk list mid-work moves to level 3 then: say so and start at step 2.
