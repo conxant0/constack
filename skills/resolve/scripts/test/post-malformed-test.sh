@@ -4,7 +4,7 @@ set -u
 C=https://github.com/o/r/pull/7#discussion_c
 cells_fix() { echo "$d/r.md: R2 has $1 cells, the header has 13. Fix: rewrite that row with one cell per header column and no | inside a cell, then run pr post again."; }
 num_fix() { echo "$d/r.md: R2 has item # '$1', not a whole number. Fix: set it to the item's number in the reviewer's list (for a bulleted point, its position counted from 1), then run pr post again."; }
-refused() { # refused <name> <want stderr> <rows after the header...>
+refused() {
   local name=$1 want=$2; shift 2
   { top; printf '%s\n' "$@"; } > "$d/r.md"
   : > "$log"

@@ -36,7 +36,7 @@ case "$cmd" in
     gh api graphql -f id="$1" -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}' --jq '.data.resolveReviewThread.thread.isResolved' ;;
   comment) # comment <pr#> <body>   (answers a review summary, which has no thread)
     gh api 'repos/{owner}/{repo}/issues/'"$1"'/comments' -f body="$2" --jq .html_url ;;
-  post)    # post <pr#> <resolve file>
+  post)
     python3 - "$0" "$@" <<'PY'
 import os, re, subprocess, sys
 pr, args = sys.argv[1], sys.argv[2:]
