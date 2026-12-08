@@ -96,6 +96,38 @@ frontend_cmd() {
   while IFS= read -r f; do printf ' %q' "${f#"$pkg"/}"; done <<<"$1"
 }
 
+code_re='\.(py|ts|tsx|js|jsx)$'
+dir_re='(^|/)(tests?|tests_unit|__tests__|fixtures?)/'
+
+test_name_re='(^|/)(test_[^/]*\.py|conftest\.py)$|_test\.py$|\.(test|spec)\.[cm]?[jt]sx?$'
+
+is_helper() { # a code file in a test folder that is not itself a test file
+  printf '%s\n' "$1" | grep -E "$dir_re" | grep -E "$code_re" | grep -vE "$test_name_re" > /dev/null
+}
+
+named_by() { # every test-folder file but $1 that holds $1's name, without its extension, as a whole word
+  local w; w=$(basename "$1"); w=${w%.*}
+  git ls-files | grep -E "$test_re" | tr '\n' '\0' | xargs -0 grep -lwF -- "$w" 2> /dev/null | grep -vxF -- "$1"
+}
+
+expand_helpers() { # $1 files: the test files in it plus the test files naming a helper in it, to any depth; the helpers dropped
+  local out='' queue='' seen='' f hit
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    if is_helper "$f"; then queue+=$f$'\n'; else out+=$f$'\n'; fi
+  done <<<"$1"
+  while [ -n "$queue" ]; do
+    f=${queue%%$'\n'*}; queue=${queue#*$'\n'}
+    ! grep -qxF -- "$f" <<<"$seen" || continue
+    seen+=$f$'\n'
+    while IFS= read -r hit; do
+      [ -n "$hit" ] || continue
+      if is_helper "$hit"; then queue+=$hit$'\n'; else out+=$hit$'\n'; fi
+    done <<<"$(named_by "$f")"
+  done
+  printf '%s' "$out" | grep -v '^$' | sort -u
+}
+
 narrowed() {
   local all=$1 fe rest be fc cmd=
   fe=$(printf '%s\n' "$all" | grep -E "$frontend_re")
@@ -142,7 +174,7 @@ for r in $reds; do
   [ -z "$nontest" ] || { echo "FAIL $kind $ac ${r:0:8}: touches non-test files: ${nontest% }. Fix: move those changes out of the $kind commit into the next commit, so it holds test files only."; fail=1; }
   if printf '%s\n' "$fresh" | grep -qx "$r"; then
     git checkout -q --detach "$r"
-    run=$(narrowed "$(git diff-tree --no-commit-id --name-only -r --diff-filter=AMR "$r")")
+    run=$(narrowed "$(expand_helpers "$(git diff-tree --no-commit-id --name-only -r --diff-filter=AMR "$r")")")
     if [ "$kind" = guard ]; then
       mut=$(git log -1 --format=%b "$r" | grep -m1 '^Mutation: ' | cut -c1-200)
       if ! run_tests "$run"; then
@@ -211,7 +243,7 @@ fi
 git checkout -q "$branch"
 run=$verify note=
 if [ -n "$part_tests" ]; then
-  files=$(git diff --name-only --diff-filter=AMR "$start" "$head" | grep -E "$test_re")
+  files=$(expand_helpers "$(git diff --name-only --diff-filter=AMR "$start" "$head" | grep -E "$test_re")")
   grep -qvE "$pytest_re|$frontend_re" <<<"$files" || run=$(narrowed "$files")
   [ "$run" = "$verify" ] || note=': part tests only'
 fi
