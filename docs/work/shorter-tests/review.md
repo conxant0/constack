@@ -2,24 +2,28 @@
 
 Verdict: FAIL
 Spec: docs/work/shorter-tests/spec.md
-Range: origin/main...7ae3313bbf71d043e6021cb5fec1fba4ca7bc6c1
+Range: origin/main...da664e33957adfa15e1b0df64028f6cf685ae9c7
 Mode: full
 Date: 2026-12-08
 
 ## In short
 
-- Not ready: the build mostly works and both test suites pass, but five gaps need fixing first.
-- Next: clear the session, run /direct on the spec to build the five fixes, then run this review again.
-- Worth a look: the frozen-test check lets some ways of switching a test off through, and the copy check flags vi.mock blocks it should skip.
+- Not ready: both test suites pass and security is clean, but three tests miss a break and three edge cases misbehave.
+- Next: clear the session, run /direct on the spec to build the six fixes, then run this review again.
+- Worth a look: a review ruling naming two test files covers neither, so a fix moving a copied block would be refused.
 
 ## Acceptance criteria
 
 | AC | Red commit | Test checks the AC | Note |
 |---|---|---|---|
-| US-1.AC1 | d956226 | no | Mutation: mutations/US-1.AC1.diff; bash skills/direct/scripts/test/check-red-green-fix-per-review-test.sh |
-| US-2.AC1 | d36a4da | yes | Tries: skills/direct/scripts/dup-test-blocks: `export LC_ALL=C` removed -> dup-test-blocks-test "AC1 byte order by file list"; skills/direct/scripts/dup-test-blocks: leading tabs no longer trimmed -> dup-test-blocks-test "AC1 lines differing only in spaces and tabs at the ends match" |
-| US-2.AC2 | 82d6707 | yes | Tries: skills/direct/scripts/dup-test-blocks: a 6-line window no longer has to sit in one run -> dup-test-blocks-test "AC2 six lines with a blank line after the third" and "... import line after the third"; skills/direct/scripts/dup-test-blocks: language group dropped from the block key -> dup-test-blocks-test "AC2 one Python and one TypeScript test file" |
-| US-2.AC3 | 9a998fc | yes | Tries: skills/direct/scripts/dup-test-blocks: `wf warn-log` call removed -> dup-test-blocks-test "AC3 log after two runs"; skills/direct/scripts/dup-test-blocks: `--log` folder check removed -> dup-test-blocks-test "AC3 missing --log dir" |
+| US-1.AC1 | d956226 | no | Mutation: mutations/US-1.AC1.diff; bash skills/direct/scripts/test/check-red-green-fix-per-review-test.sh && bash skills/direct/scripts/test/check-red-green-review-subject-test.sh && bash skills/direct/scripts/test/check-red-green-marker-edge-test.sh |
+| US-1.AC2 | 86f2572 | yes | Tries: skills/direct/scripts/check-red-green.sh: the `;` strip dropped from the whole-line `exit 0`/`return` match -> check-red-green-fix-per-review-test.sh (`exit 0;` and `return;` rows); skills/direct/scripts/check-red-green.sh: the non-letter guard before `xit(` dropped -> check-red-green-fix-per-review-test.sh (`process.exit(1)` row) |
+| US-2.AC1 | d36a4da | yes | Tries: skills/direct/scripts/dup-test-blocks: LC_ALL=C changed to en_US.UTF-8 -> dup-test-blocks-test "AC1 byte order by file list"; skills/direct/scripts/dup-test-blocks: trailing spaces and tabs no longer trimmed -> dup-test-blocks-test "AC1 lines differing only in spaces and tabs at the ends match" |
+| US-2.AC2 | 82d6707 | yes | Tries: skills/direct/scripts/dup-test-blocks: language group dropped from the block key -> dup-test-blocks-test "AC2 one Python and one TypeScript test file printed"; skills/direct/scripts/dup-test-blocks: name-and-comma lines no longer end a run -> dup-test-blocks-test "AC2 an eight-line import list printed" |
+| US-2.AC3 | 9a998fc | yes | Tries: skills/direct/scripts/dup-test-blocks: log written with a plain append instead of wf warn-log -> dup-test-blocks-test "AC3 log after two runs"; skills/direct/scripts/dup-test-blocks: the --log folder check removed -> dup-test-blocks-test "AC3 missing --log dir" |
+| US-2.AC4 | 9bfa9cf | no | Mutation: mutations/US-2.AC4.diff; bash skills/direct/scripts/test/dup-test-blocks-test.sh && bash skills/direct/scripts/test/dup-test-blocks-base-trim-test.sh && bash skills/direct/scripts/test/dup-test-blocks-vi-mock-test.sh |
+| US-2.AC5 | 7102e98 | yes | Tries: skills/direct/scripts/dup-test-blocks: path cut at the first space -> dup-test-blocks-test "AC5 test paths holding a space"; skills/direct/scripts/dup-test-blocks: trailing tab kept in the path -> same test |
+| US-2.AC6 | f239c40 | no | Mutation: mutations/US-2.AC6.diff; bash skills/direct/scripts/test/dup-test-blocks-test.sh && bash skills/direct/scripts/test/dup-test-blocks-base-trim-test.sh && bash skills/direct/scripts/test/dup-test-blocks-vi-mock-test.sh |
 
 ## Full suite
 
@@ -27,9 +31,11 @@ The full suite passed in both lanes, the full one and the clean checkout with no
 
 ## Out of Scope
 
-- skills/direct/scripts/dup-test-blocks:35: the spec's Out of Scope line "Copied `vi.mock` calls ... (vitest needs one in every file)" and DECISIONS.md ("copied `vi.mock` calls are not flagged") say these are not flagged, but the check flags them. Probe: two test files each adding the same 6-line `vi.mock('@/api', () => ({ ... }))` block print `__tests__/a.test.ts, __tests__/b.test.ts: 6 copied lines starting "vi.mock('@/api', () => ({". Fix: move the block into one shared test file and call it from each.` and exit 0. In the app repo, 84 of 443 test files hold a `vi.mock` block of 6 or more lines (measured). Decided (fable): new AC US-2.AC6 (F05).
+none
 
-`## Changes without a test`: all 6 lines happened (skills/final-review/SKILL.md steps 5b, 7 and 8; skills/direct/SKILL.md Breaker and Parts; CLAUDE.md code rule; skills/spec/SKILL.md rule 7; DECISIONS.md entry).
+`wf scope` listed 4 test files no part line names: skills/direct/scripts/test/check-red-green-marker-edge-test.sh (ba6b82f), check-red-green-review-subject-test.sh (f4c6087), dup-test-blocks-base-trim-test.sh (a890a2d) and dup-test-blocks-vi-mock-test.sh (1beae2a). Each was added by a `test(<AC>): fix per review` commit of the part that owns that AC, and holds only tests for it; no Out of Scope line excludes them.
+
+`## Changes without a test`: all 6 lines happened (skills/final-review/SKILL.md steps 5b, 7 and 8; skills/direct/SKILL.md Breaker and Parts; CLAUDE.md code rule; skills/spec/SKILL.md rule 7; DECISIONS.md entry "Shorter tests (2026-12-08)").
 
 ## Structure
 
@@ -40,20 +46,19 @@ none
 
 none
 
-Covered: every file in `git diff --name-only origin/main...HEAD` (12 files: 2 scripts, 2 tests, 8 docs and skills). Caller spot-checked: skills/direct/scripts/wf:569 `warn-log`, which writes the line with `printf '%s\n'` and dedupes with `grep -Fxq`, as the report said.
+Covered: every file in `git diff --name-only origin/main...HEAD` (27 files: 2 scripts, 6 tests, 19 docs and skills). Caller spot-checked: skills/direct/scripts/wf:575 `warn-log`, which takes its arguments quoted, writes the line with `printf '%s\n'` and dedupes with `grep -Fxq`, as the report said.
 
-Safe because: dup-test-blocks never runs text from the diff as a shell command; file names and lines only reach `echo` and a quoted `wf warn-log` argument. Proof: `bash /var/folders/p3/2yd3_1p56sq_vg6kkp5dnykr0000gn/T/tmp.4MWRpe8Rnh/proof.sh "$PWD/skills/direct/scripts"` (two test files, one named `__tests__/$(id>PWNED).test.ts`, both adding a 6-line block whose second line is a backtick command writing PWNED2) -> it printed `__tests__/$(id>PWNED).test.ts, __tests__/b.test.ts: 6 copied lines starting "beforeEach(() => {". ...`, exit 0, the log line `dup-test-blocks final-review __tests__/$(id>PWNED).test.ts, __tests__/b.test.ts: beforeEach(() => {`, and `ls` found neither PWNED nor PWNED2.
+Safe because: neither changed script runs text from the diff or a commit as a shell command; file names and lines reach only `echo`, awk through `ENVIRON`, and a quoted `wf warn-log` argument. Proof: `bash /tmp/fr-shorter.ctD5/proof/proof.sh "$PWD/skills/direct/scripts"` (two test files, one named `__tests__/$(touch PWNED).test.ts`, both adding a 6-line block whose lines hold `` `touch PWNED2` `` and `$(touch PWNED3)`, run with `--log`) -> printed `__tests__/$(touch PWNED).test.ts, __tests__/b.test.ts: 6 copied lines starting "beforeEach(() => {". Fix: ...`, `exit=0`, the log line `dup-test-blocks final-review __tests__/$(touch PWNED).test.ts, __tests__/b.test.ts: beforeEach(() => {`, and `planted files: 0`.
 
 ## Behaviour
 
-- skills/direct/scripts/check-red-green.sh:192: a `test(US-1.AC1): fix per review` commit that only adds lines but switches the frozen test off without one of the 5 listed markers (`exit 0` above the assertion, `xit(`, `it.skipIf(true)(`, `describe.skip.each(`, `test.fails(`, a Python `def test_red(): pass` that shadows the frozen test). Kind: false reply. The user gets `OK   frozen US-1.AC1: <sha> added lines to tests/ac1.sh after its red commit (fix per review)` and exit 0 while the test no longer guards anything; origin/main prints `FAIL frozen ... changed tests/ac1.sh after its red commit` and exit 1. Money: no. Common: no (measured: 0 of 0 `fix per review` commits that add lines to a frozen file; normal path: a helper adds a test after a review and has no reason to switch the old one off). Probe: `bash /tmp/probe.dN5D/p1.sh` -> `OK   frozen US-1.AC1: dfdf1d29 added lines ... (fix per review)`, `exit=0`; `bash /tmp/probe.dN5D/p2.sh` -> OK for all but `@unittest.skip(`. Decided (fable): new AC US-1.AC2 (F02).
-- skills/direct/scripts/dup-test-blocks:18: two test files both held the same block before the branch, and the branch only reindents it (wraps each in `describe`). Kind: false reply. The user gets `__tests__/a.test.ts, __tests__/b.test.ts: 6 copied lines starting "beforeEach(() => {". Fix: ...` and, with `--log`, a check-warnings.log line, though the branch copied nothing. Money: no. Common: no (measured: 0 of 0 branches run through the new check; normal path: a branch rarely reindents the same block in two old test files). Probe: `bash /tmp/probe.dN5D/p3.sh` section a -> the line above, exit 0. Decided (fable): new AC US-2.AC4 (F03).
-- skills/direct/scripts/dup-test-blocks:18: the branch renames a test file that already had the block (`--no-renames`), and a new test file copies it. Kind: false reply. The user gets `__tests__/c.test.ts, __tests__/new.test.ts: 6 copied lines ...`; US-2.AC2 says a copy of lines a test file had before the branch prints nothing. Money: no. Common: no (measured: 0 of 0 branches run through the new check; normal path: renaming a test file in the same branch that copies from it is rare). Probe: `bash /tmp/probe.dN5D/p3.sh` section b -> that line, exit 0. Decided (fable): new AC US-2.AC4 (F03).
-- skills/direct/scripts/dup-test-blocks:23: two new test files whose paths hold a space (`__tests__/my a.test.ts`, `__tests__/my b.test.ts`) with the same 6 lines. Kind: false reply. The user gets no output and exit 0, because git ends a `+++` header holding a space with a tab and the test-file patterns then fail. Money: no. Common: no (measured: 0 of 443 app test paths hold a space). Probe: `bash /tmp/probe.dN5D/p3.sh` section c -> `exit=0`, and `od -c` shows `\t` before `\n` on each `+++` line. Decided (fable): new AC US-2.AC5 (F04).
+- skills/final-review/SKILL.md:59 (with the ruling lookup at skills/direct/scripts/check-red-green.sh:115): the final review grades a `dup-test-blocks` line `real` and logs the one ruling the step words, `<F id> (final-review): <test files> may change: ...`, with the check's comma-joined file list. Kind: false reply. The ruling lookup matches only `): <one path> may change:`, so the ruling covers no file: /direct's fix commit moving the block gets `FAIL frozen ... changed tests/a.test.sh after its red commit` and the same for b, exit 1, though the skill says the ruling lets /direct move the copies. Money: no. Common: yes (measured: 0 of 0 `real` dup-test-blocks lines graded so far; normal path: every dup-test-blocks line names 2 or more test files, so every such ruling has a comma-joined list). Probe: `bash /tmp/fr-shorter.ctD5/behaviour/p1b-ruling-real-fix-round.sh` -> the ruling `F01 (final-review): tests/a.test.sh, tests/b.test.sh may change: ...`, then two `FAIL frozen US-1.AC1: ... changed tests/<a|b>.test.sh after its red commit` lines, `exit 1`. origin/main has no `dup-test-blocks` line to log (the same flaw sits in its `dup-test-helpers` line). Decided (fable): new AC US-2.AC7, the ruling lookup reads a comma-joined list (F09).
+- skills/direct/scripts/dup-test-blocks:22: the branch moves two test files that already shared a 6-line block to a new folder and fixes each one's relative import, so git reports a rename with edits (R080). Kind: false reply. The user gets `__tests__/screens/a.test.ts, __tests__/screens/b.test.ts: 6 copied lines starting "beforeEach(() => {". Fix: move the block into one shared test file and call it from each.`, though the branch copied nothing. Money: no. Common: no (measured: 0 of 0 branches run through the check that move test files; normal path: moving test files during feature work is rare). Probe: `bash /tmp/fr-shorter.ctD5/behaviour/p6-rename-with-import-edit.sh` -> `R080` for both files, then that line, `exit 0`. origin/main has no copied-block check. Decided (fable): new AC US-2.AC8, a file git's default rename detection reports as renamed counts as the file it was (F10).
+- skills/direct/scripts/dup-test-blocks:43: in a test file the branch edits only the first line of an existing multi-line `vi.mock(` call, and further down adds the same 6-line `beforeEach` block it also puts in a new test file. Kind: false reply. The check keeps the `vi.mock` call open into the next hunk, takes `beforeEach(() => {` as the call's closing line, and prints nothing, exit 0, though the block was copied. Money: no. Common: no (measured: 0 of 0 branches run through the check; normal path: editing one line of a `vi.mock` call in the same file that gains a copied block is rare). Probe: `bash /tmp/fr-shorter.ctD5/behaviour/p4-vimock-across-hunks.sh` -> the diff with a `@@ -1 +1 @@` hunk on the `vi.mock` line and a second hunk adding the 6 lines, then no check output, `exit 0`. origin/main has no copied-block check. Decided (fable): new AC US-2.AC9, an open `vi.mock` call ends at the first line the branch did not add (F11).
 
 ### Notes
 
-none
+- skills/direct/scripts/check-red-green.sh:192: a `test(US-1.AC1): fix per review` commit only adds lines to a frozen test file whose name holds a non-ASCII letter (`tests/café.sh`); git quotes the path, so the adds-only allowance never applies and it prints `FAIL frozen ... changed "tests/caf\303\251.sh"`, exit 1. Kind: false reply. Common: no (measured: 0 of 361 tracked paths in this repo hold a non-ASCII character). Older than this branch.
 
 ## Verify
 
@@ -65,11 +70,12 @@ none
 
 ## Fix lines
 
-- F01 other subjects ending fix per review: fixes US-1.AC1
-- F02 more skip markers in fix per review: fixes Behaviour line 1 (new US-1.AC2)
-- F03 old blocks reindented or renamed: fixes Behaviour lines 2 and 3 (new US-2.AC4)
-- F04 test paths holding a space: fixes Behaviour line 4 (new US-2.AC5)
-- F05 vi.mock calls not counted: fixes Out of Scope line 1 (new US-2.AC6)
+- F06 fix per review subject with a prefix: fixes US-1.AC1 (repeat; decided tighten)
+- F07 old block in a changed file: fixes US-2.AC4
+- F08 blank line inside a vi.mock call: fixes US-2.AC6
+- F09 ruling naming several files: fixes Behaviour line 1 (new US-2.AC7)
+- F10 test files renamed with edits: fixes Behaviour line 2 (new US-2.AC8)
+- F11 vi.mock call ends at an unchanged line: fixes Behaviour line 3 (new US-2.AC9)
 
 ## OPEN
 

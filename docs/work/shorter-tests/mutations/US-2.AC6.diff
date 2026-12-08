@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/dup-test-blocks b/skills/direct/scripts/dup-test-blocks
+index 81d1f73..429d967 100755
+--- a/skills/direct/scripts/dup-test-blocks
++++ b/skills/direct/scripts/dup-test-blocks
+@@ -43,7 +43,7 @@ printf '%s\n' "$diff" | TEST_RE=$test_re OLDF=$old awk '
+   /^@@/ { hunk = 1; seg++; next }
+   f && hunk && /^[+]/ {
+     t = substr($0, 2); match(t, /^[ \t]*/); ind = RLENGTH; sub(/^[ \t]+/, "", t); sub(/[ \t]+$/, "", t)
+-    if (vm) { if (t != "" && ind <= vmi) vm = 0; seg++; next }
++    if (vm) { if (ind <= vmi) vm = 0; seg++; next }
+     if (t ~ /^vi[.]mock[(]/) { q = t; if (gsub(/[(]/, "(", q) > gsub(/[)]/, ")", q)) { vm = 1; vmi = ind }; seg++; next }
+     if (t == "" || t ~ /^(import |from |} from )/ || t ~ /^[A-Za-z_$][A-Za-z0-9_$]*,$/) { seg++; next }
+     n[f]++; T[f, n[f]] = t; S[f, n[f]] = seg

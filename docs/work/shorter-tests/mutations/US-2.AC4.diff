@@ -1,0 +1,22 @@
+diff --git a/skills/direct/scripts/dup-test-blocks b/skills/direct/scripts/dup-test-blocks
+index 81d1f73..47399c4 100755
+--- a/skills/direct/scripts/dup-test-blocks
++++ b/skills/direct/scripts/dup-test-blocks
+@@ -28,7 +28,7 @@ printf '%s\n' "$diff" | TEST_RE=$test_re OLDF=$old awk '
+   BEGIN { tre = ENVIRON["TEST_RE"] }
+   FILENAME == ENVIRON["OLDF"] { i = index($0, "\t"); p = substr($0, 1, i - 1); t = substr($0, i + 1)
+     if (p != lp) { lp = p; o = 0 }
+-    L[p, ++o] = t; if (o >= 6) { k = L[p, o - 5]; for (i = o - 4; i <= o; i++) k = k "\034" L[p, i]; OLD[p, k] = 1 }
++    L[p, ++o] = t; if (o >= 6) { k = L[p, o - 5]; for (i = o - 4; i <= o; i++) k = k "\034" L[p, i]; OLD[p, k] = 1; ANY[k] = 1 }
+     next }
+   /^diff --git / { f = 0; hunk = 0; vm = 0; seg++; next }
+   !hunk && /^[+][+][+] / {
+@@ -74,7 +74,7 @@ printf '%s\n' "$diff" | TEST_RE=$test_re OLDF=$old awk '
+   END {
+     for (f = 1; f <= nf; f++) for (p = 1; p + 5 <= n[f]; p++) if (S[f, p] == S[f, p + 5]) {
+       k = T[f, p]; for (i = 1; i < 6; i++) k = k "\034" T[f, p + i]
+-      if ((path[f], k) in OLD) for (i = 0; i < 6; i++) X[f, p + i] = 1
++      if (k in ANY) for (i = 0; i < 6; i++) X[f, p + i] = 1
+     }
+     for (f = 1; f <= nf; f++) for (p = 1; p <= n[f]; p++) if ((f, p) in X) S[f, p] = --xs
+     for (f = 1; f <= nf; f++) for (p = 1; p + 5 <= n[f]; p++) if (S[f, p] == S[f, p + 5]) {
