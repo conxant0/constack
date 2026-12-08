@@ -61,6 +61,9 @@ want "AC3: every patch caught exits 0" 0 "caught brk/limit.diff: FAIL: test_limi
 tb "$d" "$TESTS" brk/limit.diff brk/neg.diff
 want "AC3: a missed patch exits 1" 1 "caught brk/limit.diff: FAIL: test_limit
 missed brk/neg.diff"
+tb "$d" "$TESTS" brk/neg.diff brk/limit.diff
+want "AC3: a missed patch before a caught one exits 1" 1 "missed brk/neg.diff
+caught brk/limit.diff: FAIL: test_limit"
 tb "$d" "grep -q '^LIMIT = 3' calc.py" brk/limit.diff
 want "AC3: a crashed patch exits 1" 1 "crashed brk/limit.diff: (no output)"
 
