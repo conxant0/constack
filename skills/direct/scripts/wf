@@ -324,8 +324,8 @@ check_review() {
     NR == FNR && FILENAME == spec { if (match($0, "^- " AC ":")) { id=substr($0, 3, RLENGTH - 3); sids[++ns]=id; sln[id]=FNR }; next }
     /^Verdict:/ && !vln { vln=FNR; verdict=$2; overruled=($0 ~ /overruled by hand/) }
     /^Range:/ && !rln { rln=FNR }
-    /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); at[sec]=FNR; next }
-    /^### / { if (sec == "Verify" && $0 ~ "^### US-") {} else next }
+    /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); at[sec]=FNR; notes=0; next }
+    /^### / { notes=(sec == "Behaviour" && $0 ~ /^### Notes *$/); if (sec == "Verify" && $0 ~ "^### US-") {} else next }
     sec != "" && /[^ ]/ && !(sec in body) { body[sec]=$0; bln[sec]=FNR }
     sec == "Check warnings" && /^- / { cw[++ncw]=substr($0, 3); cwln[ncw]=FNR }
     sec == "In short" && NF {
@@ -339,6 +339,11 @@ check_review() {
       if (index(t, "`")) p(FNR, "In short bullet has a backtick. Fix: write the command or name as plain text, without backticks.")
     }
     sec == "Behaviour" && /^- / && $0 !~ /Common: (yes|no) \(measured: [^)]*[0-9]+ of [0-9]+/ { p(FNR, "Behaviour line has no measured count. Fix: count the real rows, folders or callers it affects and write \"Common: yes|no (measured: <n> of <m> <what>)\" on this bullet line.") }
+    notes && /^- / {
+      l=tolower($0)
+      if (l !~ /kind: (no way forward|parts disagree|false reply|charge with no result|ask repeated|bad data left)/) p(FNR, "Note has no kind. Fix: write \"Kind: <kind>\" on this line, one of: no way forward, parts disagree, false reply, charge with no result, ask repeated, bad data left (references/behaviour.md, Sort).")
+      else if (l ~ /caused by this branch/ && l ~ /kind: (no way forward|false reply)/) p(FNR, "Note is caused by this branch and its kind is no way forward or false reply. Fix: move it to ## Behaviour as a finding; it fails the verdict.")
+    }
     sec == "Acceptance criteria" && /^\| *US-/ {
       split($0, cell, "|"); gsub(/-AC/, " to AC", cell[2]); n=split(cell[2], tk, /[ ,]+/); story=""; last=""
       for (i=1; i<=n; i++) {

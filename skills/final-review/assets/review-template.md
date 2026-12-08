@@ -38,11 +38,11 @@ Safe because: <the one fact>. Proof: `<command>` -> <output, or "unproven">.
 
 ## Behaviour
 
-<One "- " bullet each: file:line, the state, what the user gets, money, "Common: yes|no (measured: <n> of <m> <what>)", the probe command and its output. "none" if none.>
+<One "- " bullet each: file:line, the state, "Kind: <kind>", what the user gets, money, "Common: yes|no (measured: <n> of <m> <what>)", the probe command and its output. "none" if none.>
 
 ### Notes
 
-<One "- " line each: file:line, the state, "Common: yes|no (measured: <n> of <m> <what>)", ending "older than this branch" or "caused by this branch"; a copied note then ends "carried from <sha>". "none" if none.>
+<One "- " line each: file:line, the state, "Kind: <kind>", "Common: yes|no (measured: <n> of <m> <what>)", ending "older than this branch" or "caused by this branch"; a copied note then ends "carried from <sha>". "none" if none.>
 
 ## Verify
 
