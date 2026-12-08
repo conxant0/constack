@@ -34,7 +34,7 @@ mkpatch limit 's/^LIMIT = 3/LIMIT = 4/'
 mkpatch neg 's/if n < 0:/if n < -1:/'
 git add -A && git commit -qm patches
 tb() { out=$(cd "$1" && shift && "$tool" "$@" 2>/dev/null); rc=$?; }
-want() { # want <name> <rc> <stdout>
+want() {
   [ "$rc" = "$2" ] && [ "$out" = "$3" ] || { printf 'FAIL %s: exit %s, got:\n%s\nwant (exit %s):\n%s\n' "$1" "$rc" "$out" "$2" "$3"; fail=1; }
 }
 clean() { [ "$(git status --short)" = "$1" ] || { printf 'FAIL %s: git status changed:\n%s\n' "$2" "$(git status --short)"; fail=1; }; }
@@ -90,7 +90,7 @@ mkpatch stale 's/^LIMIT = 3/LIMIT = 9/'; sedi 's/^-LIMIT = 3/-LIMIT = 7/' brk/st
 git add brk && git commit -qm bad-patches
 m=$(mktemp -d)
 LOGGED="echo ran >> '$m/log'; $TESTS"
-refused() { # refused <name> <want stdout> <args>...: exit 2, nothing applied, the command never run, tree unchanged
+refused() {
   local name=$1 w=$2; shift 2
   local before; before=$(git status --short)
   tb "$d" "$@"

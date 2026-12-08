@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# US-1.AC1: only the word FAIL or FAILED followed by a colon or space counts as a test failure.
 set -u
 tool=$(cd "$(dirname "$0")/.." && pwd)/try-breaks
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT

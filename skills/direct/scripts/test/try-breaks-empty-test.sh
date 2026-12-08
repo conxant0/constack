@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# US-1.AC5: an empty patch is reported as empty, even beside an uncommitted change in another file.
 set -u
 tool=$(cd "$(dirname "$0")/.." && pwd)/try-breaks
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT

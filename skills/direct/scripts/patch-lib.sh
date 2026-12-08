@@ -1,5 +1,3 @@
-# Sourced by check-mutation and try-breaks, after they set root: apply one patch at a time, and put the code back
-# on exit, Ctrl-C or kill.
 applied=
 patch_apply() { git -C "$root" apply "$1" && applied=$1; }
 patch_restore() { [ -z "$applied" ] || git -C "$root" apply -R "$applied"; applied=; }
