@@ -69,7 +69,7 @@ A reviewer reads only the title and three short sections: what this does, how it
 
    **Open PRs:** #a, #b into <base>: no conflicts (`git merge-tree --write-tree` each).
 
-   **Touches:** auth, billing, data writes, migrations or rate limits, or "none". Security review: read `## Security` and the `Range:` line in `docs/work/<feature>/review.md`. Run `~/.claude/skills/direct/scripts/wf check-review docs/work/<feature>/review.md`. With no line containing `Range end`, write `done (/final-review <Date>, <short range>): <its findings, or "none">`. With one, write `done at <range end short sha>; not covered: <what that line says>` and say so in the report. Write `pending` only when there is no review.md.
+   **Touches:** auth, billing, data writes, migrations or rate limits, or "none". Security review: read `## Security` and the `Range:` line in `docs/work/<feature>/review.md`. Run `~/.claude/skills/direct/scripts/wf check-review docs/work/<feature>/review.md`. With no line containing `Range end`, write `done (/final-review <Date>, <short range>): <its findings, or "none">`. With one, write `done at <range end short sha>; not covered: <what that line says>` and say so in the report. With no review.md: `not run (level 1)` or `not run (level 2)` when the branch has no spec (the levels are in `CLAUDE.md`, Workflow), else `pending`.
 
    <details><summary>Changes</summary> (a table when there are 3+ tools, endpoints or files of note) </details>
    <details><summary>Tests</summary> (command run, result, known baseline failures) </details>

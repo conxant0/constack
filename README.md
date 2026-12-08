@@ -14,7 +14,7 @@ Needs: Claude Code, `git`, `gh` (for `/pr` and `/resolve`), `node` (status line)
 
 ## The flow
 
-The table is the full flow, for a change on the risk list (a new route, table, migration or tool input; a paid or auth path; more than 3 changed behaviours). A smaller change skips steps 1 to 4: `CLAUDE.md` names the three levels.
+The table is the full flow, for a change on the risk list (a new route, table, migration or tool input; a paid or auth path; more than 3 changed behaviours). A smaller change skips steps 1 to 3 and the final review: `CLAUDE.md` names the three levels.
 
 | Step | Command | Writes |
 |---|---|---|
