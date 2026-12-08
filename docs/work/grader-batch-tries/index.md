@@ -33,4 +33,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F01 (final-review): skills/direct/scripts/test/try-breaks-test.sh may change: add a case where the command exits 0 and prints FAIL: x
 - 2026-12-08, F02 (final-review): skills/direct/scripts/test/try-breaks-test.sh may change: add a missed-then-caught exit-code case
 - 2026-12-08, F03 (final-review): skills/direct/scripts/test/try-breaks-test.sh may change: dirty-file fixture whose edit also stops the patch applying
+- 2026-12-08, F06 (final-review): skills/direct/scripts/test/try-breaks-test.sh may change: add empty and whitespace-only command cases to the AC6 checks
 
