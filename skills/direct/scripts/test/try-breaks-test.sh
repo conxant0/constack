@@ -62,5 +62,28 @@ missed brk/neg.diff"
 tb "$d" "grep -q '^LIMIT = 3' calc.py" brk/limit.diff
 want "AC3: a crashed patch exits 1" 1 "crashed brk/limit.diff: (no output)"
 
+mkpatch imp 's/^import os$/import nosuchmod/'; git add brk/imp.diff && git commit -qm imp
+echo local >> sub/notes.txt
+before=$(git status --short)
+tb "$d" "$TESTS" brk/imp.diff
+case $out in "crashed brk/imp.diff: "*) ;; *) printf 'FAIL AC4: want a crashed line, got:\n%s\n' "$out"; fail=1 ;; esac
+clean "$before" "AC4: a patch whose test command crashes, beside an uncommitted change"
+m=$(mktemp -d)
+"$PY" - "$m/started" "$tool" "if grep -q '^LIMIT = 4' calc.py; then touch '$m/started'; sleep 30; fi" brk/limit.diff <<'PYEOF'
+import os, signal, subprocess, sys, time
+p = subprocess.Popen(sys.argv[2:], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
+for _ in range(300):
+    if os.path.exists(sys.argv[1]): break
+    time.sleep(0.05)
+os.killpg(p.pid, signal.SIGINT)
+try: p.wait(timeout=20)
+except subprocess.TimeoutExpired: os.killpg(p.pid, signal.SIGKILL); p.wait()
+PYEOF
+[ -e "$m/started" ] || { echo "FAIL AC4: the test command never ran with the patch applied"; fail=1; }
+rm -rf "$m"
+clean "$before" "AC4: Ctrl-C while the test command runs with a patch applied"
+git checkout -q -- calc.py sub/notes.txt
+
 [ $fail = 0 ] && echo "OK try-breaks-test"
 exit $fail
