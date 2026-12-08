@@ -11,6 +11,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | commit check narrows on helpers and skips full runs after a FAIL | none | done ae49f5cb |
 | P2 | fix round wording in /direct | P1 | done e0fabc60 |
+| F01 | narrowed run keeps a test file with a non-ASCII path | none | todo |
+| F02 | narrowed run keeps a test file with setup in its name | none | todo |
 
 ## Open questions
 
@@ -22,6 +24,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 - P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-helper-narrow-test.sh, skills/direct/scripts/test/check-red-green-helper-full-test.sh, skills/direct/scripts/test/check-red-green-skip-test.sh, skills/direct/scripts/test/lib-helper-fixture.sh
 - P2: none (wording); files: skills/direct/SKILL.md
+- F01: US-1.AC4; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-nonascii-test.sh; fixes: review.md Behaviour, check-red-green.sh:110
+- F02: US-1.AC5; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-setup-name-test.sh; fixes: review.md Behaviour, check-red-green.sh:121
 
 ## Rulings
 - 2026-12-08, Q1 (fable): red/guard SKIP line shape; reproduced: read check-red-green.sh OK/FAIL lines; decided: SKIP red|guard <US-n.ACm> <sha8>; why: existing behaviour stays
@@ -30,4 +34,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, P1 (direct): skills/direct/scripts/test/check-red-green-frontend-mixed-group-test.sh may change: the 'both tests pass at the red commit' case expects SKIP green HEAD and 0 full runs, because US-1.AC3 stops full runs after a FAIL line
 - 2026-12-08, P1 (direct): skills/direct/scripts/test/fix-lines-red-green-test.sh may change: the 'no start' run passes the index with its ruling so no frozen FAIL stops the 3 full runs it counts, because US-1.AC3 stops full runs after a FAIL line
 - 2026-12-08, P1 (direct): skills/direct/scripts/test/delivers-test.sh may change: the order check accepts SKIP green HEAD as well as OK green, because US-1.AC3 skips HEAD's full run after a FAIL delivers line
+- 2026-12-09, final-review (fable): non-ASCII test path dropped from the narrowed run; decided: new AC US-1.AC4 and fix line F01; why: smaller change, AC of a behaviour finding is required
 
