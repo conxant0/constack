@@ -1,0 +1,30 @@
+# Shorter tests: build index
+
+Spec: docs/work/shorter-tests/spec.md
+Branch: feature/shorter-tests
+Base: origin/main
+Test command: test/run-all.sh python3
+
+Status values: todo | doing | done <merge sha> | blocked: <reason>
+
+| Part | Title | Blocked by | Status |
+|---|---|---|---|
+| P1 | shorter-tests | none | todo |
+| P2 | wording | P1 | todo |
+
+## Open questions
+
+- Q1: The spec's Decisions say import lines "never count toward a run". Does an import line between copied lines end the run (as a blank line does), or is it skipped so the lines on both sides join into one run? Answer: it ends the run, as a blank line does (fable)
+- Q2: US-2.AC1 says a run longer than 6 lines prints one line with its full length. When the same lines are shared by different sets of files (lines 1-6 in a, b and c; lines 1-8 in a and b only), what does the check print? Answer: one line per run and all files holding that whole run, the run as long as it can be in all of them: `a, b: 8 ...` and `a, b, c: 6 ...` (fable)
+- Q3: US-2.AC1 says lines match "after spaces at both ends are dropped". Are tabs dropped too? Answer: yes, spaces and tabs; a line of only spaces and tabs is blank (fable)
+
+## Parts
+
+- P1: US-1.AC1, US-2.AC1, US-2.AC2, US-2.AC3; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/check-red-green-fix-per-review-test.sh, skills/direct/scripts/test/dup-test-blocks-test.sh
+- P2: none (wording); files: skills/final-review/SKILL.md, skills/direct/SKILL.md, CLAUDE.md, skills/spec/SKILL.md, DECISIONS.md
+
+## Rulings
+- 2026-12-08, Q1 (fable): import line between copied lines; reproduced: spec read, both readings pass AC2; decided: an import line ends the run like a blank line, AC2 gains that case; why: smaller change
+- 2026-12-08, Q2 (fable): runs shared by different file sets; reproduced: python probe, 6-line-window merge prints 7 for an 8-line shared run; decided: longest run per file set, AC1 gains the example; why: keeps AC1's full-length wording true
+- 2026-12-08, Q3 (fable): tabs at line ends; reproduced: dup-test-helpers reads a tab as a space; decided: spaces and tabs are dropped, a whitespace-only line is blank; why: existing behaviour stays
+
