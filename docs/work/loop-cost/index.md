@@ -35,4 +35,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, P1 (direct): skills/direct/scripts/test/fix-lines-red-green-test.sh may change: the 'no start' run passes the index with its ruling so no frozen FAIL stops the 3 full runs it counts, because US-1.AC3 stops full runs after a FAIL line
 - 2026-12-08, P1 (direct): skills/direct/scripts/test/delivers-test.sh may change: the order check accepts SKIP green HEAD as well as OK green, because US-1.AC3 skips HEAD's full run after a FAIL delivers line
 - 2026-12-09, final-review (fable): non-ASCII test path dropped from the narrowed run; decided: new AC US-1.AC4 and fix line F01; why: smaller change, AC of a behaviour finding is required
+- 2026-12-09, final-review (fable): test file with setup in its name forces a full run; decided: new AC US-1.AC5 covering the whole class and fix line F02; why: smaller change, one AC covers the class
 
