@@ -19,7 +19,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F06 | try-breaks: empty test command gets the usage line | F05 | done 5c430988 |
 | F07 | try-breaks: corrupt patch and outside-a-repo messages | F06 | done 0b837b57 |
 | F08 | try-breaks: a lone FAILED ( summary of any kind is crashed | F07 | done 19af3099 |
-| F09 | try-breaks: rewrite of another patch's file, and a new-file patch, are put back | F08 | doing |
+| F09 | try-breaks: rewrite of another patch's file, and a new-file patch, are put back | F08 | done 203d9287 |
 
 ## Open questions
 
