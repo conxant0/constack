@@ -67,6 +67,15 @@ for i in range(head + 2, len(lines)):
     if not r["thread id"] and not re.fullmatch("[0-9]+", r["item #"]):
         bad.append("%s: %s has item # '%s', not a whole number. Fix: set it to the item's number in the reviewer's list (for a bulleted point, its position counted from 1), then run pr post again." % (path, r["R#"], r["item #"]))
     rows.append((i, r))
+seen = {}
+for _, r in rows:
+    if r["thread id"]:
+        continue
+    k = (r["review url"], r["item #"])
+    if k in seen:
+        bad.append("%s: %s and %s have the same review url and item # '%s'. Fix: number every point of that review by its position counted from 1 across the whole review body, set each row's item # to its point's count, then run pr post again." % (path, seen[k], r["R#"], r["item #"]))
+    else:
+        seen[k] = r["R#"]
 if bad:
     refuse(*bad)
 todo = [(i, r) for i, r in rows if not r["reply url"]
