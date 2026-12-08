@@ -11,7 +11,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | resolve-afk | none | done 3e9d4119 |
 | P2 | removals | P1 | done 4d188cc7 |
-| P3 | wording | P2 | doing |
+| P3 | wording | P2 | done 77a5b9c1 |
 
 ## Open questions
 
