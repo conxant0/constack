@@ -17,7 +17,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F03 | pr post exits 2 with a Fix line for bad arguments, a missing file, no item table or a missing header column | none | done e0226948 |
 | F04 | pr post exits 3 with a Fix line naming the R# when a gh call fails | F03 | done e87cb5c3 |
 | F05 | pr post refuses two review-body rows with one review url and item # | F04 | done 6ba681e7 |
-| F06 | /resolve wording for post's exit 1, 2 and 3 and two-list item # | F05 | doing |
+| F06 | /resolve wording for post's exit 1, 2 and 3 and two-list item # | F05 | done 13aedd26 |
 
 ## Open questions
 
