@@ -121,4 +121,26 @@ fx_repo "$d/a3n"
 out=$(run "$d/a3n" HEAD); rc=$?
 [ -z "$out" ] && [ $rc = 0 ] || bad "AC3 branch with no changes: exit $rc, out '$out'"
 
+
+fx_repo "$d/a4"; fx_commit "$d/a4" 'feat: old' __tests__/a.test.ts "$SIX" __tests__/b.test.ts "$SIX" >/dev/null
+base=$(git -C "$d/a4" rev-parse HEAD)
+WRAP="describe('x', () => {
+$(printf '%s\n' "$SIX" | sed 's/^/  /')
+})"
+fx_commit "$d/a4" 'feat: wrap' __tests__/a.test.ts "$WRAP" __tests__/b.test.ts "$WRAP" >/dev/null
+out=$(run "$d/a4" "$base"); rc=$?
+[ -z "$out" ] && [ $rc = 0 ] || bad "AC4 old blocks reindented in two test files printed (exit $rc): $out"
+
+fx_repo "$d/a4r"; fx_commit "$d/a4r" 'feat: old' __tests__/old.test.ts "$SIX" >/dev/null
+base=$(git -C "$d/a4r" rev-parse HEAD)
+git -C "$d/a4r" mv __tests__/old.test.ts __tests__/new.test.ts
+fx_commit "$d/a4r" 'feat: rename and copy' __tests__/c.test.ts "$SIX" >/dev/null
+out=$(run "$d/a4r" "$base"); rc=$?
+[ -z "$out" ] && [ $rc = 0 ] || bad "AC4 a renamed test file and a new copy printed (exit $rc): $out"
+
+fx_repo "$d/a4n"; fx_commit "$d/a4n" 'feat: old' __tests__/a.test.ts "$SIX" >/dev/null
+base=$(git -C "$d/a4n" rev-parse HEAD)
+fx_commit "$d/a4n" 'feat: copies' __tests__/b.test.ts "$SIX" __tests__/c.test.ts "$SIX" >/dev/null
+out=$(run "$d/a4n" "$base"); rc=$?
+[ "$out" = "$(fix '__tests__/b.test.ts, __tests__/c.test.ts' 6 'beforeEach(() => {')" ] && [ $rc = 0 ] || bad "AC4 two new copies of an old block: exit $rc, got '$out'"
 [ $fail = 0 ] && echo "OK dup-test-blocks-test"; exit $fail
