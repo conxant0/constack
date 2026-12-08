@@ -4,15 +4,17 @@ set -u
 cmd=$1; shift
 root=$(git rev-parse --show-toplevel)
 export PYTHONDONTWRITEBYTECODE=1
+bad=0
 for p in "$@"; do
   abs=$(cd "$(dirname "$p")" && pwd)/$(basename "$p")
   git -C "$root" apply "$abs"
   if out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); then
-    echo "missed $p"
+    echo "missed $p"; bad=1
   elif line=$(grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]' <<<"$out"); then
     echo "caught $p: $line"
   else
-    echo "crashed $p: $([ -n "$out" ] && tail -n 1 <<<"$out" || echo '(no output)')"
+    echo "crashed $p: $([ -n "$out" ] && tail -n 1 <<<"$out" || echo '(no output)')"; bad=1
   fi
   git -C "$root" apply -R "$abs"
 done
+exit $bad
