@@ -14,7 +14,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F01 | other subjects ending fix per review | none | done f0f1a565 |
 | F02 | more skip markers in fix per review | F01 | done 14a85586 |
 | F03 | old blocks reindented or renamed | none | done b2f6094e |
-| F04 | test paths holding a space | F03 | todo |
+| F04 | test paths holding a space | F03 | doing |
 | F05 | vi.mock calls not counted | F01, F02, F03, F04 | todo |
 
 ## Open questions
