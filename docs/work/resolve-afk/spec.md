@@ -41,7 +41,7 @@ As the owner running /resolve with no one watching, I want the posting step to a
 
 ## Decisions
 
-- Data: one resolve file per PR, kept outside the repository in the owner's Claude folder, so it is never committed or pushed and never makes the working tree dirty. It holds the summary, the plan table, and one table row per item: R#, comment url, thread id (empty for a review-body item), review url, ask, class, size, decision, decided by (`reviewer`, `fable`, `you`), outcome, reply text, reply url. No cell holds a `|`.
+- Data: one resolve file per PR, kept outside the repository in the owner's Claude folder, so it is never committed or pushed and never makes the working tree dirty. It holds the summary, the plan table, and one table row per item: R#, comment url, thread id (empty for a review-body item), review url, item # (the item's number in the reviewer's list; empty for a thread item), ask, class, size, decision, decided by (`reviewer`, `fable`, `you`), outcome, reply text, reply url. No cell holds a `|`.
 - Row identity: a thread item is keyed by its first comment's url; a review-body item by its review url plus its number in the reviewer's list. R# is for reading only: a new item takes the file's highest R# plus one, and no R# is reused.
 - Outcomes: `todo`, `fixed <sha>`, `fix line F<nn>`, `answered`, `declined`, `blocked: <kind>`; the kinds are `no`, `escalate`, `no plan`, `build`.
 - What counts as a no: the reviewer asked for or proposed a change and the decision is not to make it. An answer to a question that proposes no change is not a no.

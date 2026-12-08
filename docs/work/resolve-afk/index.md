@@ -1,0 +1,35 @@
+# /resolve runs hands-off, and stops only to say no: build index
+
+Spec: docs/work/resolve-afk/spec.md
+Branch: feature/resolve-afk
+Base: origin/main
+Test command: `test/run-all.sh ${PYTEST_PYTHON:-python3}`
+
+Status values: todo | doing | done <merge sha> | blocked: <reason>
+
+| Part | Title | Blocked by | Status |
+|---|---|---|---|
+| P1 | resolve-afk | none | todo |
+| P2 | removals | P1 | todo |
+| P3 | wording | P2 | todo |
+
+## Open questions
+
+- Q1: How does the post command learn the PR number it needs for a review's PR comment (spec Decisions, Testing seams: "the PR helper's post command, run on a resolve file")? Answer: `pr post <pr#> <resolve file>`; a non-numeric PR number or a missing file is refused with a `Fix:` line on stderr and exit 2, before anything is sent; usage line lists `post`. (fable)
+- Q2: Where does a review-body item's number in the reviewer's list live? Decisions, Row identity keys it by "review url plus its number in the reviewer's list", but the Data line's columns have no such column. Answer: a new `item #` column right after review url, empty for a thread item; post finds the item table by its header row and reads cells by column name; a thread item has a thread id, a review-body item has none and has an `item #`. (fable)
+- Q3: What exactly does the review's PR comment hold (US-1.AC1: "holding only its fixed item under that item's number in the reviewer's list"), and which reply url goes into each review-body row? Answer: one PR comment per review url per run, holding only that review's rows posted in this run, in ascending `item #` order, as paragraphs split by a blank line: `**<n>.** Fixed in <sha>: <reply text>` or `**<n>.** <reply text>`; no header line; each of those rows gets the comment's url as its reply url; a review with nothing to post gets no comment. (fable)
+- Q4: Does the post command push the branch itself (Decisions, Push: "before each posting of replies, never to the base or `main`"), or does /resolve push before calling it? Answer: /resolve runs `git push origin HEAD` right before every `PR post`; the post command runs no git. (fable)
+- Q5: What does the post command print when it succeeds, and does it check every row before sending anything (US-1.AC3: "nothing is sent for either item")? Answer: check every row first: each `declined` row with no reply url and decided by other than `you` prints the Fix text on stderr, and any such line means exit 1 with no `gh` call and the file unchanged. Then send threads in file order, then one comment per review, writing each reply url into the file as soon as its send returns; fixed threads are resolved after their reply. Success prints `R<n>: <reply url>` per posted row and exits 0; nothing to post prints nothing and exits 0. (fable)
+
+## Parts
+
+- P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-test.sh
+- P2: none (removal); files: skills/resolve/SKILL.md
+- P3: none (wording); files: skills/resolve/SKILL.md, skills/unblock/SKILL.md, skills/direct/references/decide.md
+
+## Rulings
+- 2026-12-08, Q1 (fable): how post learns the PR number; reproduced: pr comment with an empty number calls issues//comments and exits 0; decided: pr post <pr#> <resolve file>, bad number or missing file exits 2 with Fix:; why: fetch and comment already take the number as an argument (pref 3)
+- 2026-12-08, Q2 (fable): where a review-body item's list number lives; reproduced: the Data line has no such column; decided: new item # column after review url, cells read by header name; why: overloading another cell would be an implicit state (pref 4)
+- 2026-12-08, Q3 (fable): what the review's PR comment holds; reproduced: gh markdown renders '2.' then '5.' as an ordered list showing 2 and 3; decided: one headerless comment per review, '**<n>.** ...' paragraphs in item # order, its url on every row it holds; why: step 10 already posts a headerless numbered comment (pref 3)
+- 2026-12-08, Q4 (fable): who pushes before posting; reproduced: the helper runs no git beyond find, SKILL.md step 10 pushes; decided: /resolve pushes before every PR post, post runs no git; why: existing behaviour stays (pref 3)
+- 2026-12-08, Q5 (fable): print and check order of post; reproduced: n/a, read US-1.AC3; decided: check all rows first, Fix lines on stderr and exit 1 with nothing sent; write each reply url as soon as it returns; success prints R<n>: <url>; why: only option meeting AC3 (pref 3)
