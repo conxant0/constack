@@ -120,5 +120,13 @@ want "AC5: the command fails with no patch applied" 2 "FAIL echo ran >> '$m/log'
 clean "$before" "AC5: the command fails with no patch applied"
 rm -rf "$m"
 
+USAGE='usage: try-breaks "<test command>" <patch>... Fix: pass the test command as one quoted argument, then at least one patch file.'
+before=$(git status --short)
+tb "$d"
+want "AC6: no test command" 2 "$USAGE"
+tb "$d" "$TESTS"
+want "AC6: a test command and no patches" 2 "$USAGE"
+clean "$before" "AC6"
+
 [ $fail = 0 ] && echo "OK try-breaks-test"
 exit $fail
