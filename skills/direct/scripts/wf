@@ -118,6 +118,12 @@ check_spec() {
   local out
   out=$(awk -v f="$1" -v q="'" -v model="is judged by what the model says, which no test can run. Fix: put the rule under \"## Changes without a test\" as \"- wording: <the rule the agent's text carries>\", and write the AC on the eval (Given an answer that <breaks the rule>, when the eval grades it, then it fails); if the Then is only about what the code shows, name the code in the When (when the page shows the reply)." -v wording="only says what a text says, which a test can only pin. Fix: move it under \"## Changes without a test\" as \"- wording: <what the text now says>\"; if code builds the text, name the code in the When (when the tool replies)." -v skill="is judged by what the model does when it follows a skill's text, which no test can run. Fix: move the rule under \"## Changes without a test\" as \"- wording: <what the skill now does>\", and write the AC on a command the Testing seams line names (when the post command runs on a resolve file)." -v removal="only says a removed thing stays removed. Fix: move it under \"## Changes without a test\" as \"- removal: <what goes>\"; if the code removes it while running, say what the code does in the Then (then the installer deletes the link)." '
     function p(n, msg) { printf "%s:%d: %s\n", f, n, msg }
+    function split_when(r,  k) {
+      wn=""; th=""
+      if ((k=index(r, ", then")) > 0) { wn=substr(r, 1, k - 1); th=substr(r, k + 6) }
+      else if (match(r, /[^a-z]then([^a-z]|$)/)) { wn=substr(r, 1, RSTART); th=substr(r, RSTART + 5) }
+      gsub(/^[ ,]+|[ ,.]+$/, "", wn)
+    }
     /^Status: (draft|approved) *$/ { status=$2 }
     /^(Branch|Base|Date): *[^ <]/ { k=$0; sub(/:.*/, "", k); has[k]=1 }
     /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); at[sec]=NR; next }
@@ -142,18 +148,14 @@ check_spec() {
       t=$0
       while (match(t, /`[^`]*`/)) t=substr(t, 1, RSTART - 1) " " substr(t, RSTART + RLENGTH)
       t=tolower(t)
-      wn=""; th=""; r=""
+      wn=""; th=""
+      if (match(t, /(^|[^a-z])when[^a-z]/)) split_when(substr(t, RSTART + RLENGTH - 1))
+      sw=wn
       k=index(t, ", then"); pre=(k > 0 ? substr(t, 1, k - 1) : t); s=0
       while (match(substr(pre, s + 1), /, when[^a-z]/)) s+=RSTART + 5
-      if (s) r=substr(t, s + 1)
-      else if (match(t, /(^|[^a-z])when[^a-z]/)) r=substr(t, RSTART + RLENGTH - 1)
-      if (r != "") {
-        if ((k=index(r, ", then")) > 0) { wn=substr(r, 1, k - 1); th=substr(r, k + 6) }
-        else if (match(r, /[^a-z]then([^a-z]|$)/)) { wn=substr(r, 1, RSTART); th=substr(r, RSTART + 5) }
-        gsub(/^[ ,]+|[ ,.]+$/, "", wn)
-      }
+      if (s) { w0=wn; t0=th; split_when(substr(t, s + 1)); sw=wn; wn=w0; th=t0 }
       if (t ~ /when (the )?(agent|model|assistant) (answers|replies|responds)|when the answer is (shown|read)|given any answer/ || t ~ ("the agent(" q "|’)s search")) p(NR, id " " model)
-      else if (wn ~ /(^|[^a-z0-9_.\/~=-])\/[a-z][a-z0-9:-]* (runs|reruns|has)([^a-z]|$)/ || wn ~ /(^|[^a-z])runs \/[a-z][a-z0-9:-]*([^a-z0-9:\/-]|$)/) p(NR, id " " skill)
+      else if (sw ~ /(^|[^a-z0-9_.\/~=-])\/[a-z][a-z0-9:-]* (runs|reruns|has)([^a-z]|$)/ || sw ~ /(^|[^a-z])runs \/[a-z][a-z0-9:-]*([^a-z0-9:\/-]|$)/) p(NR, id " " skill)
       else if (wn == "read" || wn == "it is read" || wn == "they are read" || wn ~ /(^|[^a-z])(builder|agent|reviewer|grader|helper|owner|model) reads([^a-z]|$)/) p(NR, id " " wording)
       else if (th ~ /no longer exist|stays deleted|stays removed|stays gone|a test fails if/) p(NR, id " " removal)
     }
