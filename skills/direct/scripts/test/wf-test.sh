@@ -80,8 +80,15 @@ spec sgood
 expect "check-spec clean" 0 "" check-spec "$d/sgood.md"
 spec snostatus '/^Status:/d'
 expect "spec missing Status" 1 "$d/snostatus.md:1: missing \"Status: draft|approved\" line" check-spec "$d/snostatus.md"
-spec sorder 's/US-1.AC2:/US-1.AC3:/'
-expect "AC out of order" 1 "$d/sorder.md:14: US-1.AC3 out of order, want AC2 here" check-spec "$d/sorder.md"
+spec sgap 's/US-1.AC2:/US-1.AC4:/'
+perl -i -pe 's{^(- US-1\.AC4:.*)$}{$1\n- US-1.AC10: Given a, when b, then g.}' "$d/sgap.md"
+expect "AC gap (retired numbers) passes" 0 "" check-spec "$d/sgap.md"
+spec sorder
+perl -i -pe 's{^(- US-1\.AC2:.*)$}{- US-1.AC3: Given a, when b, then g.\n$1}' "$d/sorder.md"
+expect "AC lower than the one above" 1 "$d/sorder.md:15: US-1.AC2 out of order, must be above AC3. Fix: number it above AC3 and below the next AC; never reuse a retired number, since commits already carry it." check-spec "$d/sorder.md"
+spec srepeat 's/US-1.AC2:/US-1.AC1:/'
+expect "AC repeated" 1 "$d/srepeat.md:14: US-1.AC1 appears twice
+$d/srepeat.md:14: US-1.AC1 out of order, must be above AC1. Fix: number it above AC1 and below the next AC; never reuse a retired number, since commits already carry it." check-spec "$d/srepeat.md"
 spec sstory 's/### US-2 Two/### US-3 Two/;s/US-2.AC1/US-3.AC1/'
 expect "story out of order" 1 "$d/sstory.md:16: US-3 out of order, want US-2 here" check-spec "$d/sstory.md"
 spec sgwt 's/Given a, when b, then e/When b, then e/'
@@ -121,10 +128,10 @@ $g/s.md:1: 4 ACs, a one-line task takes at most 3 for /direct. Fix: use the gril
 sed 's/^Status: approved/Status: draft/' "$g/s3.md" > "$g/s3d.md"; git -C "$g" add s3d.md; git -C "$g" commit -qm "three, draft"
 expect "gate --task draft 3 ACs" 1 "$g/s3d.md:3: Status is draft, /direct needs approved. Fix: answer every OPEN: line, set Status: approved, commit, re-run." gate "$g/s3d.md" --task
 expect "gate --direct draft" 1 "$g/s.md:3: Status is draft, /direct needs approved. Fix: answer every OPEN: line, set Status: approved, commit, re-run." gate "$g/s.md" --direct
-sedi 's/^Status: draft/Status: approved/;s/US-1.AC2:/US-1.AC3:/' "$g/s.md"; git -C "$g" commit -qam order
-expect "gate --direct check-spec" 1 "$g/s.md:14: US-1.AC3 out of order, want AC2 here
+sedi 's/^Status: draft/Status: approved/;s/Given a, when b, then e/When b, then e/' "$g/s.md"; git -C "$g" commit -qam gwt
+expect "gate --direct check-spec" 1 "$g/s.md:14: US-1.AC2 is not Given / when / then
 $g/s.md:1: wf check-spec failed (lines above). Fix: correct each line in the spec, commit, re-run." gate "$g/s.md" --direct
-sedi 's/US-1.AC3:/US-1.AC2:/' "$g/s.md"
+sedi 's/When b, then e/Given a, when b, then e/' "$g/s.md"
 perl -i -pe 's{^(- US-2\.AC1:.*)$}{$1\n- US-2.AC2: Given a, when b, then f.\n- US-2.AC3: Given a, when b, then g.\n- US-2.AC3b: Given a, when b, then h.}' "$g/s.md"; git -C "$g" commit -qam seven
 expect "gate --direct 7 ACs" 0 "" gate "$g/s.md" --direct
 expect "gate bad mode" 2 "usage: wf gate <spec|index.md> [--final|--direct|--task]" gate "$g/s.md" --nope

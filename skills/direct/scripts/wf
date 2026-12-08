@@ -6,8 +6,8 @@
 #                            None runnable: "all done" (exit 0), or each unfinished ticket
 #                            with its status (exit 1). Malformed index: file:line: problem (exit 2).
 #   wf check-spec <spec.md>   /spec rules: Status draft|approved, Branch, Base, Date; stories US-1, US-2...
-#                            in order; their ACs US-n.AC1, AC2... in order (a letter suffix like AC7b
-#                            may follow AC7); each AC has Given, when, then; no OPEN: once approved;
+#                            in order; their ACs US-n.AC1, AC2... rising, gaps allowed for retired numbers
+#                            (a letter suffix like AC7b may follow AC7); each AC has Given, when, then; no OPEN: once approved;
 #                            Out of Scope and Manual check have content; no file paths (dir/file.ext); an AC judged
 #                            by the model, one whose When is only a reading, or one whose Then only says a thing
 #                            stays removed gets one line each; lines under "## Changes without a test" start
@@ -133,7 +133,7 @@ check_spec() {
       if (s_ + 0 != story) p(NR, id " sits under story US-" story)
       if (id in seen) p(NR, id " appears twice")
       seen[id]=1
-      if (suf == "" && m != ac + 1) p(NR, id " out of order, want AC" ac + 1 " here")
+      if (suf == "" && m <= ac) p(NR, id " out of order, must be above AC" ac ". Fix: number it above AC" ac " and below the next AC; never reuse a retired number, since commits already carry it.")
       if (suf != "" && m != ac) p(NR, id " does not follow AC" m)
       if (suf == "") ac=m
       if ($0 ~ /^- [^:]*: removed [(].+[)][.]? *$/) next
