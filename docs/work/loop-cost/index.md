@@ -1,0 +1,30 @@
+# Fewer full test runs in the commit check: build index
+
+Spec: docs/work/loop-cost/spec.md
+Branch: feature/loop-cost
+Base: origin/main
+Test command: `test/run-all.sh python3`
+
+Status values: todo | doing | done <merge sha> | blocked: <reason>
+
+| Part | Title | Blocked by | Status |
+|---|---|---|---|
+| P1 | commit check narrows on helpers and skips full runs after a FAIL | none | todo |
+| P2 | fix round wording in /direct | P1 | todo |
+
+## Open questions
+
+- Q1: What exact shape is the SKIP line for a red or guard commit (spec US-1.AC3 says "the same line with red/guard and the commit")? Answer: `SKIP red <US-n.ACm> <sha8>: an earlier check failed. Fix: fix the FAIL lines above and run the check again.`, the same with `guard`; sha8 is the 8-character sha the other lines print; the frozen check of a skipped commit still runs (fable)
+- Q2: Does the helper handling (US-1.AC1/AC2) apply to a red or guard commit's own run whether or not --part-tests is passed? Answer: yes, the option decides only HEAD; a changed test-folder file is a helper only when it is a code file (.py, .ts, .tsx, .js, .jsx), any other extension is a data file and the full Test command runs (fable)
+- Q3: When a guard commit's arrival run is skipped after a FAIL, is its mutation run skipped too? Answer: yes, one `SKIP guard` line, no Mutation check, exit 1; a guard whose command is narrowed still runs both (fable)
+
+## Parts
+
+- P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-helper-test.sh, skills/direct/scripts/test/check-red-green-skip-test.sh
+- P2: none (wording); files: skills/direct/SKILL.md
+
+## Rulings
+- 2026-12-08, Q1 (fable): red/guard SKIP line shape; reproduced: read check-red-green.sh OK/FAIL lines; decided: SKIP red|guard <US-n.ACm> <sha8>; why: existing behaviour stays
+- 2026-12-08, Q2 (fable): helper handling without --part-tests; reproduced: red loop never reads the option; decided: applies to red/guard always, code files only, data files go full; why: smaller change
+- 2026-12-08, Q3 (fable): guard mutation run after a FAIL; reproduced: mutation run follows arrival run; decided: one SKIP guard line, no Mutation check; why: smaller change
+
