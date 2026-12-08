@@ -45,6 +45,8 @@ tb "$d/sub" "$TESTS" ../brk/limit.diff ../brk/neg.diff
 missed ../brk/neg.diff" ] || { printf 'FAIL AC1: caught and missed lines in order, from a subfolder, got:\n%s\n' "$out"; fail=1; }
 clean "$before" "AC1"
 grep -q '^LIMIT = 3$' calc.py && grep -q 'if n < 0:' calc.py || { echo "FAIL AC1: calc.py not put back"; fail=1; }
+tb "$d" "echo 'FAIL: x'; exit 0" brk/limit.diff
+[ "$out" = "missed brk/limit.diff" ] || { printf 'FAIL AC1: a command that prints FAIL: x and exits 0 is missed, got:\n%s\nFix: in skills/direct/scripts/try-breaks, check the exit code before looking for a FAIL line.\n' "$out"; fail=1; }
 
 mkpatch imp 's/^import os$/import nosuchmod/'
 tb "$d" "$TESTS" brk/imp.diff brk/limit.diff
