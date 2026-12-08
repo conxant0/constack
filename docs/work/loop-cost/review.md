@@ -1,6 +1,6 @@
 # Fewer full test runs in the commit check: final review
 
-Verdict: FAIL
+Verdict: PASS
 Spec: docs/work/loop-cost/spec.md
 Range: origin/main...c621e5a6425687bd3611dafd9e9afbf59ff0c1a4
 Mode: full
@@ -8,9 +8,9 @@ Date: 2026-12-09
 
 ## In short
 
-- The three criteria are built and tested, and both test suites pass, but two edge-case bugs in the commit check fail the review.
-- Run /clear, then /direct on the spec to build the two new fix lines, then /final-review again.
-- Nothing to decide yourself; the two bugs are rare in this repo (2 of 1157 test files and 0 of 4215 files).
+- The three criteria are built and tested, and both test suites pass.
+- The owner moved two rare edge-case bugs in the commit check to Out of Scope, each with a TODOS.md entry.
+- Do the spec's Manual check, then run /pr.
 
 ## Acceptance criteria
 
@@ -43,8 +43,8 @@ Safe because: every test file name that reaches a shell string goes through `pri
 
 ## Behaviour
 
-- skills/direct/scripts/check-red-green.sh:110 (`named_by`), state: a part changes a shared helper and one test file that names it has a non-ASCII path, Kind: false reply. `git ls-files` prints that path quoted, grep cannot open it, and the error is hidden, so that test is left out of the narrowed run and HEAD prints `OK   green HEAD <sha>: part tests only` with exit 0 while that test fails at HEAD. Money: no. Common: no (measured: 0 of 4215 tracked files in the product repo have a non-ASCII path). Probe: `bash /tmp/lc-probe.exhX/probe.sh` (PROBE 2) -> `OK   green HEAD 367d0ff0: part tests only`, `exit=0`, and the full Test command on the same HEAD exits 1; the same probe against origin/main prints `FAIL green HEAD e4f58a94: broken-by-helper`, exit 1.
-- skills/direct/scripts/check-red-green.sh:121 (`runner_loaded`, applied at :134), state: a part's red commit changes an ordinary test file with `setup` in its name (for example `Picker.setupSummary.test.ts`), Kind: false reply. It is treated as a file the runner loads before every test, so the full Test command runs twice and HEAD loses the `part tests only` note, and after an earlier FAIL the red commit prints `SKIP red` instead of its own FAIL line, which hides that it failed. Money: no. Common: no (measured: 2 of 1157 test files in the product repo have `setup` in the name). Probe: `bash /tmp/lc-probe.exhX/probe.sh` (PROBE 1 and 1b) -> `OK   green HEAD 0fea2fb9` with `full_runs=2`, then `SKIP red US-1.AC2 bbd4dfd2: an earlier check failed.`; the same probe against origin/main prints `OK   green HEAD 265b3ab3: part tests only`, `full_runs=0`, and `FAIL red US-1.AC2 69c4e103` for the second red commit.
+- skills/direct/scripts/check-red-green.sh:110 (`named_by`), state: a part changes a shared helper and one test file that names it has a non-ASCII path, Kind: false reply. `git ls-files` prints that path quoted, grep cannot open it, and the error is hidden, so that test is left out of the narrowed run and HEAD prints `OK   green HEAD <sha>: part tests only` with exit 0 while that test fails at HEAD. Money: no. Common: no (measured: 0 of 4215 tracked files in the product repo have a non-ASCII path). Probe: `bash /tmp/lc-probe.exhX/probe.sh` (PROBE 2) -> `OK   green HEAD 367d0ff0: part tests only`, `exit=0`, and the full Test command on the same HEAD exits 1; the same probe against origin/main prints `FAIL green HEAD e4f58a94: broken-by-helper`, exit 1. Decided (owner): Out of Scope line plus TODOS.md entry.
+- skills/direct/scripts/check-red-green.sh:121 (`runner_loaded`, applied at :134), state: a part's red commit changes an ordinary test file with `setup` in its name (for example `Picker.setupSummary.test.ts`), Kind: false reply. It is treated as a file the runner loads before every test, so the full Test command runs twice and HEAD loses the `part tests only` note, and after an earlier FAIL the red commit prints `SKIP red` instead of its own FAIL line, which hides that it failed. Money: no. Common: no (measured: 2 of 1157 test files in the product repo have `setup` in the name). Probe: `bash /tmp/lc-probe.exhX/probe.sh` (PROBE 1 and 1b) -> `OK   green HEAD 0fea2fb9` with `full_runs=2`, then `SKIP red US-1.AC2 bbd4dfd2: an earlier check failed.`; the same probe against origin/main prints `OK   green HEAD 265b3ab3: part tests only`, `full_runs=0`, and `FAIL red US-1.AC2 69c4e103` for the second red commit. Decided (owner): Out of Scope line plus TODOS.md entry.
 
 ### Notes
 
@@ -60,8 +60,7 @@ none
 
 ## Fix lines
 
-F01 Narrowed run keeps a test file with a non-ASCII path: fixes US-1.AC4 (new, Behaviour finding at skills/direct/scripts/check-red-green.sh:110). Decided (fable): new AC and fix line.
-F02 Narrowed run keeps a test file with setup in its name: fixes US-1.AC5 (new, Behaviour finding at skills/direct/scripts/check-red-green.sh:121). Decided (fable): new AC covering any test file with `setup` in its name.
+none
 
 ## OPEN
 
