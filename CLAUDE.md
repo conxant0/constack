@@ -9,7 +9,7 @@ Every change starts at the lowest level it fits. Pick the level yourself from th
 - **Level 2, small:** the change alters what code does and stays off the risk list. Edit, write one test per changed behaviour and see it fail before the change, run the tests that reach the change, then `/encode-comments <base>` and `/pr`. No spec and no final review, so the PR says "Security review: not run (level 2)".
 - **Level 3, full:** the change touches the risk list. Steps 2 to 4.
 
-Risk list: a new route, table, migration or tool input; a paid or auth path; more than 3 changed behaviours. A change that grows onto the risk list mid-work moves to level 3 then: say so and start at step 2.
+Risk list: a new route, table, migration or tool input; a paid or auth path; a write to stored user data; more than 3 changed behaviours. A change that grows onto the risk list mid-work moves to level 3 then: say so and start at step 2.
 
 1. Worktree first: `git worktree add ../<feature> -b feature/<feature> <base>` (`<base>` is what `~/.claude/skills/direct/scripts/wf base` prints), then `cd ../<feature> && claude` on every start and resume. Every stage runs there.
 2. Plan (level 3): decide whether to grill. My request leaves open a choice that changes what gets built (what a user sees, what is stored, what it costs): start /grill-me yourself. It leaves none: say "No grill: <why>" in one line. Either way, I then type /spec in the same session. The spec (`docs/work/<feature>/spec.md`) holds numbered user stories with `US-n.ACm` acceptance criteria and an Out of Scope list: it is the definition of done. Any later scope change updates the spec in the same commit.
