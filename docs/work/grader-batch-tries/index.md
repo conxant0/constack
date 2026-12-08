@@ -18,7 +18,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F05 | try-breaks: a test command that rewrites a patched file is refused | F04 | done 8b89c39c |
 | F06 | try-breaks: empty test command gets the usage line | F05 | done 5c430988 |
 | F07 | try-breaks: corrupt patch and outside-a-repo messages | F06 | done 0b837b57 |
-| F08 | try-breaks: a lone FAILED ( summary of any kind is crashed | F07 | todo |
+| F08 | try-breaks: a lone FAILED ( summary of any kind is crashed | F07 | doing |
 | F09 | try-breaks: rewrite of another patch's file, and a new-file patch, are put back | F08 | todo |
 
 ## Open questions
