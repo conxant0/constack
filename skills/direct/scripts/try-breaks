@@ -2,7 +2,7 @@
 set -u
 [ $# -ge 2 ] && [ -n "${1//[[:space:]]/}" ] || { echo 'usage: try-breaks "<test command>" <patch>... Fix: pass the test command as one quoted argument, then at least one patch file.'; exit 2; }
 cmd=$1; shift
-root=$(git rev-parse --show-toplevel)
+root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "FAIL try-breaks: not in a git repo. Fix: cd into the repo the patches were made in, then re-run."; exit 2; }
 . "$(cd "$(dirname "$0")" && pwd)/patch-lib.sh"
 export PYTHONDONTWRITEBYTECODE=1
 abs() { echo "$(cd "$(dirname "$1")" 2>/dev/null && pwd)/$(basename "$1")"; }
@@ -12,7 +12,8 @@ changed() { local c; c=$(patch_dirty $all); [ -n "$c" ] || return 1; git -C "$ro
 for p in "$@"; do
   a=$(abs "$p"); files=
   if [ ! -f "$a" ]; then why="no such patch file. Fix: save the break with git diff --output=<patch> -- <the files you changed>, then re-run."
-  elif ! files=$(patch_files "$a" 2>/dev/null) || [ -z "$files" ]; then why="the patch is empty. Fix: make the break first, then save it with git diff --output=<patch> -- <the files you changed> before you restore them."
+  elif ! grep -q '[^[:space:]]' "$a"; then why="the patch is empty. Fix: make the break first, then save it with git diff --output=<patch> -- <the files you changed> before you restore them."
+  elif ! files=$(patch_files "$a" 2>/dev/null) || [ -z "$files" ]; then why="the patch is not a valid diff. Fix: save the break again with git diff --output=<patch> -- <the files you changed>, and do not edit the patch file by hand."
   elif dirty=$(patch_dirty $files) && [ -n "$dirty" ]; then why="$dirty has uncommitted changes. Fix: commit or stash them, then re-run."
   elif ! patch_applies "$a"; then why="the patch does not apply. Fix: re-make it with git diff against this branch's HEAD, then re-run."
   else all="$all $files"; continue; fi
