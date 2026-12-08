@@ -60,4 +60,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, final-review (fable): patched path with a space skips the uncommitted-changes check (patch-lib.sh:6); reproduced: p5b.sh missed exit 1, origin/main check-mutation exit=0 with no dirty line; decided: Out of Scope line plus a TODOS.md entry; why: the smaller change, older than this branch and 0 of 26 grader patches hit it
 - 2026-12-08, F08 (final-review): skills/direct/scripts/test/try-breaks-load-fail-test.sh may change: add a case whose only FAILED line is FAILED (failures=1) and one with FAILED (unexpected successes=1)
 - 2026-12-08, F09 (final-review): skills/direct/scripts/test/try-breaks-rewrite-test.sh may change: add a case rewriting another patch's file while a different patch is applied, and new-file patch cases on the no-patch run and a patched run
+- 2026-12-08, spec (afk): gate refused spec.md:50 (file paths in the Out of Scope line the final review added); reworded it without paths in 0a2afb7, no behaviour change
 
