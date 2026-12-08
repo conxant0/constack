@@ -85,5 +85,40 @@ rm -rf "$m"
 clean "$before" "AC4: Ctrl-C while the test command runs with a patch applied"
 git checkout -q -- calc.py sub/notes.txt
 
+: > brk/empty.diff
+mkpatch stale 's/^LIMIT = 3/LIMIT = 9/'; sedi 's/^-LIMIT = 3/-LIMIT = 7/' brk/stale.diff
+git add brk && git commit -qm bad-patches
+m=$(mktemp -d)
+LOGGED="echo ran >> '$m/log'; $TESTS"
+refused() { # refused <name> <want stdout> <args>...: exit 2, nothing applied, the command never run, tree unchanged
+  local name=$1 w=$2; shift 2
+  local before; before=$(git status --short)
+  tb "$d" "$@"
+  want "$name" 2 "$w"
+  [ ! -e "$m/log" ] || { echo "FAIL $name: the test command ran"; fail=1; rm -f "$m/log"; }
+  clean "$before" "$name"
+}
+FIX_MISSING=". Fix: save the break with git diff --output=<patch> -- <the files you changed>, then re-run."
+FIX_EMPTY=". Fix: make the break first, then save it with git diff --output=<patch> -- <the files you changed> before you restore them."
+FIX_DIRTY=". Fix: commit or stash them, then re-run."
+FIX_STALE=". Fix: re-make it with git diff against this branch's HEAD, then re-run."
+refused "AC5: missing patch" "FAIL brk/nope.diff: no such patch file$FIX_MISSING" "$LOGGED" brk/limit.diff brk/nope.diff
+refused "AC5: empty patch" "FAIL brk/empty.diff: the patch is empty$FIX_EMPTY" "$LOGGED" brk/empty.diff brk/limit.diff
+refused "AC5: patch that does not apply" "FAIL brk/stale.diff: the patch does not apply$FIX_STALE" "$LOGGED" brk/limit.diff brk/stale.diff
+refused "AC5: every bad patch gets one line, in order" "FAIL brk/stale.diff: the patch does not apply$FIX_STALE
+FAIL brk/nope.diff: no such patch file$FIX_MISSING
+FAIL brk/empty.diff: the patch is empty$FIX_EMPTY" "$LOGGED" brk/stale.diff brk/limit.diff brk/nope.diff brk/empty.diff
+echo '# local' >> calc.py
+refused "AC5: unstaged change in a touched file" "FAIL brk/neg.diff: calc.py has uncommitted changes$FIX_DIRTY" "$LOGGED" brk/neg.diff
+git add calc.py
+refused "AC5: staged change in a touched file" "FAIL brk/neg.diff: calc.py has uncommitted changes$FIX_DIRTY" "$LOGGED" brk/neg.diff
+git reset -q && git checkout -q -- calc.py
+before=$(git status --short)
+tb "$d" "echo ran >> '$m/log'; echo boom; exit 1" brk/limit.diff
+want "AC5: the command fails with no patch applied" 2 "FAIL echo ran >> '$m/log'; echo boom; exit 1: the test command fails with no patch applied: boom. Fix: correct the command so it passes on this branch, then re-run."
+[ "$(cat "$m/log" 2>/dev/null)" = ran ] || { echo "FAIL AC5: the failing command should run once, with no patch"; fail=1; }
+clean "$before" "AC5: the command fails with no patch applied"
+rm -rf "$m"
+
 [ $fail = 0 ] && echo "OK try-breaks-test"
 exit $fail
