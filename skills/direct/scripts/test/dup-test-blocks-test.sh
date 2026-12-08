@@ -143,4 +143,8 @@ base=$(git -C "$d/a4n" rev-parse HEAD)
 fx_commit "$d/a4n" 'feat: copies' __tests__/b.test.ts "$SIX" __tests__/c.test.ts "$SIX" >/dev/null
 out=$(run "$d/a4n" "$base"); rc=$?
 [ "$out" = "$(fix '__tests__/b.test.ts, __tests__/c.test.ts' 6 'beforeEach(() => {')" ] && [ $rc = 0 ] || bad "AC4 two new copies of an old block: exit $rc, got '$out'"
+
+mk "$d/a5" "__tests__/my a.test.ts" "$SIX" "__tests__/my b.test.ts" "$SIX"
+out=$(run "$d/a5" "$base"); rc=$?
+[ "$out" = "$(fix '__tests__/my a.test.ts, __tests__/my b.test.ts' 6 'beforeEach(() => {')" ] && [ $rc = 0 ] || bad "AC5 test paths holding a space: exit $rc, got '$out'"
 [ $fail = 0 ] && echo "OK dup-test-blocks-test"; exit $fail
