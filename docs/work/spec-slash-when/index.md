@@ -32,3 +32,4 @@ none
 - 2026-12-08, F02 (final-review): skills/direct/scripts/test/slash-when-test.sh may change: add the US-1.AC4 case
 - 2026-12-08, final-review (fable): Behaviour wf:156, a When holding a slash command that is not its actor is flagged; decided: Out of Scope line plus TODOS.md entry, backticks clear it; why: an edge case found in review that 0 of 9 specs hit, and a start-only match would miss real slash-command Whens (preference 2)
 - 2026-12-08, final-review (fable): Behaviour wf:146, a slash command in the Given is read as the When when the real When does not start with ', when'; decided: Out of Scope line plus TODOS.md entry, backticks clear it; why: US-1.AC3 still holds and 0 of 9 specs hit it (preference 2)
+- 2026-12-08, final-review (fable): Behaviour wf:146, the new When reading changed the existing wording and removal lines; decided: new US-1.AC5, those lines read the When and Then from the first 'when' again; why: existing behaviour stays (preference 3)
