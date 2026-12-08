@@ -40,15 +40,21 @@ case "$cmd" in
     python3 - "$0" "$@" <<'PY'
 import os, re, subprocess, sys
 pr, args = sys.argv[1], sys.argv[2:]
+def refuse(*msgs):
+    print("\n".join(msgs), file=sys.stderr)
+    sys.exit(2)
 if len(args) != 2 or not args[0].isdigit() or not os.path.isfile(args[1]):
-    sys.exit("pr post: need a PR number and an existing resolve file, got: %s. Fix: run pr post <pr#> <resolve file>." % " ".join(args))
+    refuse("pr post: need a PR number and an existing resolve file, got: %s. Fix: run pr post <pr#> <resolve file>." % " ".join(args))
 n, path = args
 lines = open(path).read().split("\n")
 cells = lambda l: [c.strip() for c in l.strip()[1:-1].split("|")]
 head = next((i for i, l in enumerate(lines) if l.startswith("|") and {"thread id", "reply url"} <= set(cells(l))), None)
 if head is None:
-    sys.exit("%s: no item table (a header row with thread id and reply url). Fix: write the resolve file's item table as /resolve describes." % path)
+    refuse("%s: no item table (a header row with thread id and reply url). Fix: write the resolve file's item table as /resolve describes." % path)
 cols = cells(lines[head])
+missing = [c for c in ("R#", "thread id", "review url", "item #", "decided by", "outcome", "reply text", "reply url") if c not in cols]
+if missing:
+    refuse(*("%s: the item table's header has no %s column. Fix: write the header row exactly as /resolve describes, then run pr post again." % (path, c) for c in missing))
 rows, bad = [], []
 for i in range(head + 2, len(lines)):
     if not lines[i].startswith("|"):
@@ -62,8 +68,7 @@ for i in range(head + 2, len(lines)):
         bad.append("%s: %s has item # '%s', not a whole number. Fix: set it to the item's number in the reviewer's list (for a bulleted point, its position counted from 1), then run pr post again." % (path, r["R#"], r["item #"]))
     rows.append((i, r))
 if bad:
-    print("\n".join(bad), file=sys.stderr)
-    sys.exit(2)
+    refuse(*bad)
 todo = [(i, r) for i, r in rows if not r["reply url"]
         and (r["outcome"].startswith("fixed ") or r["outcome"] in ("answered", "declined"))]
 nos = [r for _, r in todo if r["outcome"] == "declined" and r["decided by"] != "you"]
