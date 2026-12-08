@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/check-red-green.sh b/skills/direct/scripts/check-red-green.sh
+index ec094b6..faf6933 100755
+--- a/skills/direct/scripts/check-red-green.sh
++++ b/skills/direct/scripts/check-red-green.sh
+@@ -196,7 +196,7 @@ for r in $reds; do
+             grep -qF -- "$m" <<<"$added" && { marker=$m; break; }
+           done
+           [ -n "$marker" ] || for m in xit xdescribe xtest; do
+-            grep -qE "(^|[^A-Za-z])$m\\(" <<<"$added" && { marker="$m("; break; }
++            grep -qE "(^|[^A-Za-z0-9_])$m\\(" <<<"$added" && { marker="$m("; break; }
+           done
+           [ -n "$marker" ] || for m in 'exit 0' return; do
+             sed -E $'s/^[ \t]+//; s/[ \t]+$//; s/;$//' <<<"$added" | grep -qxF -- "$m" && { marker=$m; break; }
