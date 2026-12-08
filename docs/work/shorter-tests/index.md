@@ -17,8 +17,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F04 | test paths holding a space | F03 | done acf2affd |
 | F05 | vi.mock calls not counted | F01, F02, F03, F04 | done 65d5a7ae |
 | F06 | fix per review subject with a prefix | none | todo |
-| F07 | old block in a changed file | none | todo |
-| F08 | blank line inside a vi.mock call | F07 | todo |
+| F07 | old block in a changed file | none | blocked: dropped by owner |
+| F08 | blank line inside a vi.mock call | F07 | blocked: dropped by owner |
 
 ## Open questions
 
@@ -65,3 +65,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 
 - 2026-12-08, owner: F09, F10 and F11 dropped and US-2.AC7, US-2.AC8, US-2.AC9 moved to the spec's Out of Scope; why: rare inputs to a warning-only check, and each review round was adding new ACs; only F06, F07 and F08 (tests that miss a break) are built
+- 2026-12-08, owner: F07 and F08 dropped and their cases moved to the spec's Out of Scope; why: warning-only check, ship now; only F06 is built
