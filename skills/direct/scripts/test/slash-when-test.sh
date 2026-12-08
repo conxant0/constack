@@ -40,5 +40,11 @@ spec "$d/s3.md" \
   "- US-1.AC2: Given a part that blocks when /resolve runs, when the post command runs on it, then it exits 0."
 expect "US-1.AC3 a slash command inside the Given is not the When" 0 "" check-spec "$d/s3.md"
 
+spec "$d/s4.md" \
+  "- US-1.AC1: Given a folder, when ~/bin runs, then it exits 0." \
+  "- US-1.AC2: Given a folder, when --dir=/tmp has files, then it lists them." \
+  "- US-1.AC3: Given a machine, when the installer runs /usr/bin/env, then it prints the path."
+expect "US-1.AC4 a path in the When is not a slash command" 0 "" check-spec "$d/s4.md"
+
 [ $fail = 0 ] && echo "OK slash-when-test"
 exit $fail
