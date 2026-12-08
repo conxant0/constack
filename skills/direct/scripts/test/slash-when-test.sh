@@ -35,5 +35,10 @@ expect "US-1.AC1 a slash command as the When's actor, one line per AC" 1 "${want
 spec "$d/s2.md" "- US-1.AC1: Given /resolve wrote a resolve file, when the post command runs on it, then it posts each reply /resolve wrote."
 expect "US-1.AC2 a slash command only in the Given or Then prints nothing" 0 "" check-spec "$d/s2.md"
 
+spec "$d/s3.md" \
+  "- US-1.AC1: Given a spec whose AC says \"when /resolve runs\", when the spec checker runs on it, then it prints one line." \
+  "- US-1.AC2: Given a part that blocks when /resolve runs, when the post command runs on it, then it exits 0."
+expect "US-1.AC3 a slash command inside the Given is not the When" 0 "" check-spec "$d/s3.md"
+
 [ $fail = 0 ] && echo "OK slash-when-test"
 exit $fail
