@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/dup-test-blocks b/skills/direct/scripts/dup-test-blocks
+index a703aa7..4ed0f26 100755
+--- a/skills/direct/scripts/dup-test-blocks
++++ b/skills/direct/scripts/dup-test-blocks
+@@ -22,7 +22,7 @@ old=$(mktemp); trap 'rm -f "$old"' EXIT
+ git -c core.quotePath=false diff --name-status -M100% "$mb" HEAD | while IFS=$'\t' read -r st a b; do
+   case $st in R100) src=$a p=$b ;; D) continue ;; *) src=$a p=$a ;; esac
+   git cat-file -e "$mb:$src" 2>/dev/null || continue
+-  git show "$mb:$src" | P=$p awk '{ t = $0; sub(/^[ \t]+/, "", t); sub(/[ \t]+$/, "", t); print ENVIRON["P"] "\t" t }'
++  git show "$mb:$src" | P=$p awk '{ t = $0; sub(/^[ \t]+/, "", t); print ENVIRON["P"] "\t" t }'
+ done > "$old"
+ printf '%s\n' "$diff" | TEST_RE=$test_re OLDF=$old awk '
+   BEGIN { tre = ENVIRON["TEST_RE"] }
