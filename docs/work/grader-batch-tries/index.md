@@ -11,6 +11,13 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | grader-batch-tries | none | done 333dca15 |
 | P2 | grader brief uses try-breaks | P1 | done 55071c4f |
+| F01 | try-breaks: exit 0 with a FAIL line is missed | none | todo |
+| F02 | try-breaks: missed then caught exits 1 | F01 | todo |
+| F03 | try-breaks: uncommitted change reported before does-not-apply | F02 | todo |
+| F04 | try-breaks: runner load failures are crashed, not caught | F03 | todo |
+| F05 | try-breaks: a test command that rewrites a patched file is refused | F04 | todo |
+| F06 | try-breaks: empty test command gets the usage line | F05 | todo |
+| F07 | try-breaks: corrupt patch and outside-a-repo messages | F06 | todo |
 
 ## Open questions
 
@@ -21,6 +28,13 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 - P1: US-1.AC1, US-1.AC2, US-1.AC3, US-1.AC4, US-1.AC5, US-1.AC6; files: skills/direct/scripts/try-breaks, skills/direct/scripts/check-mutation, skills/direct/scripts/patch-lib.sh, skills/direct/scripts/test/try-breaks-test.sh
 - P2: none (wording); files: skills/final-review/references/grader.md
+- F01: US-1.AC1; files: skills/direct/scripts/try-breaks, skills/direct/scripts/test/try-breaks-test.sh; fixes: review.md Acceptance criteria US-1.AC1
+- F02: US-1.AC3; files: skills/direct/scripts/try-breaks, skills/direct/scripts/test/try-breaks-test.sh; fixes: review.md Acceptance criteria US-1.AC3
+- F03: US-1.AC5; files: skills/direct/scripts/try-breaks, skills/direct/scripts/test/try-breaks-test.sh; fixes: review.md Acceptance criteria US-1.AC5
+- F04: US-1.AC7; files: skills/direct/scripts/try-breaks, skills/direct/scripts/test/try-breaks-test.sh; fixes: review.md Behaviour try-breaks:28
+- F05: US-1.AC8; files: skills/direct/scripts/try-breaks, skills/direct/scripts/test/try-breaks-test.sh, skills/direct/scripts/patch-lib.sh; fixes: review.md Behaviour try-breaks:25
+- F06: US-1.AC6; files: skills/direct/scripts/try-breaks, skills/direct/scripts/test/try-breaks-test.sh; fixes: review.md Behaviour try-breaks:3
+- F07: US-1.AC9; files: skills/direct/scripts/try-breaks, skills/direct/scripts/test/try-breaks-test.sh; fixes: review.md Behaviour try-breaks:14
 
 ## Rulings
 - 2026-12-08, Q1 (fable): several AC5 problems at once; reproduced: check-mutation stops at the first missing patch, and an empty patch reads as dirty if the dirty check runs first; decided: one FAIL line per bad patch (missing, empty, dirty, does not apply, first that holds), no-patch command only when no patch line; why: the smaller change, every patch is checked anyway and it saves grader turns
