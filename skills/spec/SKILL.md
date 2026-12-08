@@ -17,7 +17,7 @@ Synthesize the grill that just happened into a spec. The file is the handoff: ev
 4. **No file paths, function names or signatures.** They go stale. The plan names them.
 5. **Status stays `draft`** until the user explicitly approves and no `OPEN` remains.
 6. **No AC about tests.** Write no criterion whose Then is about a test, a CI job or a test helper. A criterion states what a user or caller would notice.
-7. **One AC per rule, not per input.** Cases that differ only by their input are one criterion that names every case. The build tests it with one table holding a row for each named case.
+7. **One AC per rule, not per input.** Cases that differ only by their input are one criterion that names every case. The build tests it with one table holding a row for each named case. Name a case only when the code could treat it differently from a case already named; error kinds that take the same path are one case (for example "any failure but 404").
 
 ## Steps
 

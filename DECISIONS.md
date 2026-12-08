@@ -220,3 +220,12 @@ Leave on. Its SubagentStart hook injects into every subagent (~3 KB each). Skill
 - Story numbers stay strict (US-1, US-2, ... with no gap). Why: no branch has retired a whole story yet, and a missing story is more likely a typo than a retirement.
 - The `- US-n.ACm: removed (<who>, <date>: <why>).` form still works and is still the way to record who dropped an AC and why.
 - Gives up: deleting an AC line no longer fails the check, so a dropped AC can leave no record of who dropped it or why.
+
+## Shorter tests (2026-12-08)
+- Measured on app PR #510 (2,011 added test lines): 309 lines came from 4 `fix per review` commits, each in a new test file; 98 assertions carry a `Fix:` message, about 192 lines of wrapping; 184 lines sit in blocks of 6 or more lines copied between test files; per-file helpers and fake servers are 351 lines. The last 11 app PRs (#501 to #517) added 5.6 test lines for each code line. Target: under 3.5.
+- A `test(US-n.ACm): fix per review` commit may add lines to a test file after its red commit. Why: a new file per review fix copied the setup again. The frozen check still fails it when it changes or removes a line, or adds a skip marker (`.skip(`, `.only(`, `.todo(`, `pytest.mark.skip`, `xfail`), the one way adding lines can weaken a test.
+- The final review runs `dup-test-blocks`: 6 or more non-blank, non-import lines in a row that the branch adds to two or more test files of the same language. Why: the rule "import a helper the tests already have" was live from 2026-12-01, and #510, built from 2026-12-04, still had 851 setup lines in 7 files. Wording alone did not hold.
+- Parts that test the same screen or route get their shared setup as an earlier part. Why: #510's rename and delete parts were built at the same time and each wrote its own fake server.
+- The `Fix:` text belongs to checks and lint rules, not to assertions in product tests: no skill asked for it, and the code rule was the only line naming `Fix:` (inferred).
+- /spec names a case only when the code could treat it differently. Why: #510 has 49 test runs for 10 ACs, and 11 repeat another.
+- Gives up: copied `vi.mock` calls are not flagged (vitest needs one per file), and open PRs keep their tests. Expected saving is 25% to 40% of added test lines (a guess); the next app PR measures it.
