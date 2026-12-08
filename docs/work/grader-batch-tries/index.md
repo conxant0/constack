@@ -11,7 +11,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | grader-batch-tries | none | done 333dca15 |
 | P2 | grader brief uses try-breaks | P1 | done 55071c4f |
-| F01 | try-breaks: exit 0 with a FAIL line is missed | none | doing |
+| F01 | try-breaks: exit 0 with a FAIL line is missed | none | done ce19abbd |
 | F02 | try-breaks: missed then caught exits 1 | F01 | todo |
 | F03 | try-breaks: uncommitted change reported before does-not-apply | F02 | todo |
 | F04 | try-breaks: runner load failures are crashed, not caught | F03 | todo |
