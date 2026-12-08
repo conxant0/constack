@@ -1,0 +1,28 @@
+# Grader runs its break tries in one call: build index
+
+Spec: docs/work/grader-batch-tries/spec.md
+Branch: feature/grader-batch-tries
+Base: origin/main
+Test command: test/run-all.sh ~/.local/share/constack/venv/bin/python3
+
+Status values: todo | doing | done <merge sha> | blocked: <reason>
+
+| Part | Title | Blocked by | Status |
+|---|---|---|---|
+| P1 | grader-batch-tries | none | todo |
+| P2 | grader brief uses try-breaks | P1 | todo |
+
+## Open questions
+
+- Q1: US-1.AC5 lists five problems checked before the first patch is applied; when more than one is found (two missing patches, or a missing patch and a dirty file), does try-breaks print one FAIL line per problem or stop at the first? Answer: one FAIL line per patch with a problem, in the order given, for the first of: missing, empty, touched file dirty, does not apply; the no-patch command runs only when no patch has a problem; exit 2; check-mutation unchanged; US-1.AC5 reworded (fable)
+- Q2: US-1.AC2 prints `crashed <patch>: <the last output line>`; what does it print when the test command exits non-zero with no output at all? Answer: `crashed <patch>: (no output)` only when the output is fully empty; the same rule for a command FAIL line quoting the last output line; US-1.AC2 reworded (fable)
+
+## Parts
+
+- P1: US-1.AC1, US-1.AC2, US-1.AC3, US-1.AC4, US-1.AC5, US-1.AC6; files: skills/direct/scripts/try-breaks, skills/direct/scripts/check-mutation, skills/direct/scripts/patch-lib.sh, skills/direct/scripts/test/try-breaks-test.sh
+- P2: none (wording); files: skills/final-review/references/grader.md
+
+## Rulings
+- 2026-12-08, Q1 (fable): several AC5 problems at once; reproduced: check-mutation stops at the first missing patch, and an empty patch reads as dirty if the dirty check runs first; decided: one FAIL line per bad patch (missing, empty, dirty, does not apply, first that holds), no-patch command only when no patch line; why: the smaller change, every patch is checked anyway and it saves grader turns
+- 2026-12-08, Q2 (fable): crash with no output; reproduced: tail of empty output prints 'crashed p.diff: ' with nothing after; decided: 'crashed <patch>: (no output)' only for fully empty output; why: the smaller change that keeps the line readable
+
