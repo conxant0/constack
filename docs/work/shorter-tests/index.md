@@ -17,8 +17,6 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F04 | test paths holding a space | F03 | done acf2affd |
 | F05 | vi.mock calls not counted | F01, F02, F03, F04 | done 65d5a7ae |
 | F06 | fix per review subject with a prefix | none | done 633d4a82 |
-| F07 | old block in a changed file | none | blocked: dropped by owner |
-| F08 | blank line inside a vi.mock call | F07 | blocked: dropped by owner |
 
 ## Open questions
 
@@ -36,8 +34,6 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - F04: US-2.AC5; files: skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/dup-test-blocks-test.sh; fixes: review.md Behaviour line 4
 - F05: US-2.AC6; files: skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/dup-test-blocks-test.sh; fixes: review.md Out of Scope line 1
 - F06: US-1.AC1; files: skills/direct/scripts/test/check-red-green-fix-per-review-test.sh; fixes: review.md Acceptance criteria US-1.AC1
-- F07: US-2.AC4; files: skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/dup-test-blocks-test.sh; fixes: review.md Acceptance criteria US-2.AC4
-- F08: US-2.AC6; files: skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/dup-test-blocks-vi-mock-test.sh; fixes: review.md Acceptance criteria US-2.AC6
 
 ## Rulings
 - 2026-12-08, Q1 (fable): import line between copied lines; reproduced: spec read, both readings pass AC2; decided: an import line ends the run like a blank line, AC2 gains that case; why: smaller change
