@@ -32,5 +32,8 @@ want=
 for n in 1 2 3 4; do want="$want$d/s1.md:$((first - 1 + n)): US-1.AC$n $fix"$'\n'; done
 expect "US-1.AC1 a slash command as the When's actor, one line per AC" 1 "${want%$'\n'}" check-spec "$d/s1.md"
 
+spec "$d/s2.md" "- US-1.AC1: Given /resolve wrote a resolve file, when the post command runs on it, then it posts each reply /resolve wrote."
+expect "US-1.AC2 a slash command only in the Given or Then prints nothing" 0 "" check-spec "$d/s2.md"
+
 [ $fail = 0 ] && echo "OK slash-when-test"
 exit $fail
