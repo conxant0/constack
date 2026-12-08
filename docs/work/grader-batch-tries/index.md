@@ -28,4 +28,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, P1 (afk): first full run failed wf-test.sh 'check-review: stale PASS' once; it passed 5 reruns here and on origin/main, and the second full run passed; this branch does not touch wf or wf-test.sh, so it is an intermittent failure outside this change
 - 2026-12-08, final-review (fable): vitest/unittest load failure reported caught (try-breaks:28); decided: reword US-1.AC1 and add US-1.AC7 (vitest FAIL <file> [ <file> ] and lines starting FAILED ( never count); why: existing behaviour stays, only the two lines that break 'a crash is not a catch' change
 - 2026-12-08, final-review (fable): test command rewrites a patched file, missed and dirty tree (try-breaks:25); decided: add US-1.AC8, one command FAIL line, files put back, exit 2; why: existing behaviour stays, keeps US-1.AC4 true and reuses AC5's command FAIL format
+- 2026-12-08, final-review (fable): empty test command gives missed (try-breaks:3); decided: reword US-1.AC6 Given to include empty or only-whitespace command; why: the smaller change, the usage line already says what to pass
 
