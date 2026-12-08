@@ -14,10 +14,12 @@ Needs: Claude Code, `git`, `gh` (for `/pr` and `/resolve`), `node` (status line)
 
 ## The flow
 
+The table is the full flow, for a change on the risk list (a new route, table, migration or tool input; a paid or auth path; a write to stored user data; more than 3 changed behaviours). A smaller change skips steps 1 to 3 and the final review: `CLAUDE.md` names the three levels.
+
 | Step | Command | Writes |
 |---|---|---|
 | 0 | `git worktree add ../<feature> -b feature/<feature> <base>`, then `cd ../<feature> && claude` | |
-| 1 | `/grill-me` (or `/direct "<task>"` for at most 3 ACs: writes the spec, one approval, builds it in the same session, then go to 4) | conversation only |
+| 1 | `/grill-me` | conversation only |
 | 2 | `/spec` (same session) | `docs/work/<feature>/spec.md` |
 | 3 | `/clear`, `/direct <spec>`: any size, no tickets; up to 6 ACs in one session, above that helpers build the index's parts in parallel worktrees | `index.md` (Open questions, parts) + merged, reviewed code |
 | 4 | `/clear`, `/encode-comments <Base>`, then `/clear`, `/final-review <spec>` | comment rules as tests; `review.md`; fix lines on FAIL, then `/direct <spec>` |
