@@ -13,7 +13,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P2 | removals | P1 | done 4d188cc7 |
 | P3 | wording | P2 | done 77a5b9c1 |
 | F01 | pr post refuses a malformed row before sending | none | done a6d1d672 |
-| F02 | /unblock takes a declined row not decided by you; /resolve wording for post's exit 2, pipes and item # | none | todo |
+| F02 | /unblock takes a declined row not decided by you; /resolve wording for post's exit 2, pipes and item # | none | doing |
 
 ## Open questions
 
