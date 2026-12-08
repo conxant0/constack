@@ -41,7 +41,7 @@ later "$d/other" 'feat(US-1.AC1): more' 'grep -qx 2 app.txt
 grep -c 2 app.txt >/dev/null'
 [ $rc = 1 ] && grep -qF "$(today 'feat(US-1.AC1): more')" <<<"$out" || bad "another subject adding lines: exit $rc, want 1 and today's FAIL frozen line: $out"
 
-for subj in 'feat(US-1.AC1): fix per review' 'fix per review' 'docs: fix per review'; do
+for subj in 'feat(US-1.AC1): fix per review' 'fix per review' 'docs: fix per review' 'chore: test(US-1.AC1): fix per review'; do
   later "$d/pre" "$subj" 'grep -qx 2 app.txt
 grep -c 2 app.txt >/dev/null'
   [ $rc = 1 ] && grep -qF "$(today "$subj")" <<<"$out" || bad "subject '$subj' adding lines: exit $rc, want 1 and today's FAIL frozen line: $out"
