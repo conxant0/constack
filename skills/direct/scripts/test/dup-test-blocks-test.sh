@@ -147,4 +147,24 @@ out=$(run "$d/a4n" "$base"); rc=$?
 mk "$d/a5" "__tests__/my a.test.ts" "$SIX" "__tests__/my b.test.ts" "$SIX"
 out=$(run "$d/a5" "$base"); rc=$?
 [ "$out" = "$(fix '__tests__/my a.test.ts, __tests__/my b.test.ts' 6 'beforeEach(() => {')" ] && [ $rc = 0 ] || bad "AC5 test paths holding a space: exit $rc, got '$out'"
+
+VIM="vi.mock('@/api', () => ({
+  getA: vi.fn(),
+  getB: vi.fn(),
+  getC: vi.fn(),
+  getD: vi.fn(),
+}))"
+mk "$d/a6" __tests__/a.test.ts "$VIM" __tests__/b.test.ts "$VIM"
+out=$(run "$d/a6" "$base"); rc=$?
+[ -z "$out" ] && [ $rc = 0 ] || bad "AC6 a six-line vi.mock call in two test files printed (exit $rc): $out"
+ONE=$(printf '%s\n' "$SIX" | sed "3a\\
+vi.mock('@/api')")
+mk "$d/a6o" __tests__/a.test.ts "$ONE" __tests__/b.test.ts "$ONE"
+out=$(run "$d/a6o" "$base"); rc=$?
+[ -z "$out" ] && [ $rc = 0 ] || bad "AC6 six lines with a one-line vi.mock call after the third printed (exit $rc): $out"
+mk "$d/a6b" __tests__/a.test.ts "$VIM
+$SIX" __tests__/b.test.ts "$VIM
+$SIX"
+out=$(run "$d/a6b" "$base"); rc=$?
+[ "$out" = "$(fix '__tests__/a.test.ts, __tests__/b.test.ts' 6 'beforeEach(() => {')" ] && [ $rc = 0 ] || bad "AC6 a vi.mock call then a copied block: exit $rc, got '$out'"
 [ $fail = 0 ] && echo "OK dup-test-blocks-test"; exit $fail
