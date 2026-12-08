@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # try-breaks "<test command>" <patch>...: apply each patch alone, run the command from the repo root, put the code back.
 set -u
+[ $# -ge 2 ] || { echo 'usage: try-breaks "<test command>" <patch>... Fix: pass the test command as one quoted argument, then at least one patch file.'; exit 2; }
 cmd=$1; shift
 root=$(git rev-parse --show-toplevel)
 . "$(cd "$(dirname "$0")" && pwd)/patch-lib.sh"
