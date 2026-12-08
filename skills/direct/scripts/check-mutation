@@ -9,9 +9,7 @@ f=${1:?usage: check-mutation <review.md>}
 dir=$(cd "$(dirname "$f")" && pwd)
 root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || { echo "$f: not in a git repo"; exit 2; }
 export PYTHONDONTWRITEBYTECODE=1
-applied=
-restore() { [ -z "$applied" ] || git -C "$root" apply -R "$applied"; applied=; }
-trap restore EXIT; trap 'restore; exit 130' INT; trap 'restore; exit 143' TERM
+. "$(cd "$(dirname "$0")" && pwd)/patch-lib.sh"
 wording_only='
 import ast, os, subprocess, sys
 def norm(src):
@@ -32,23 +30,23 @@ while IFS=$'\t' read -r n id note <&3; do
   case $spec in *\;*) ;; *) echo "$at: the Note names no test command. Fix: write it as \"Mutation: <patch>; <test command>\"."; exit 2 ;; esac
   rel=$(sed 's/^ *//;s/ *$//' <<<"${spec%%;*}"); p=$dir/$rel; cmd=${spec#*;}
   [ -f "$p" ] || { echo "$at: no patch $rel beside the review. Fix: save the production change there with git diff, then re-run."; exit 2; }
-  files=$(git -C "$root" apply --numstat "$p" | cut -f3)
-  dirty=$(git -C "$root" status --porcelain -- $files | cut -c4- | paste -sd, - | sed 's/,/, /g')
+  files=$(patch_files "$p")
+  dirty=$(patch_dirty $files)
   [ -z "$dirty" ] || { echo "$at: $dirty has uncommitted changes. Fix: commit or stash them, then re-run."; exit 2; }
-  git -C "$root" apply --check "$p" 2>/dev/null || { echo "$at: the patch $rel does not apply. Fix: re-make it with git diff against this branch's HEAD, then re-run."; exit 2; }
-  git -C "$root" apply "$p" && applied=$p
+  patch_applies "$p" || { echo "$at: the patch $rel does not apply. Fix: re-make it with git diff against this branch's HEAD, then re-run."; exit 2; }
+  patch_apply "$p"
   if python3 -c "$wording_only" "$root" $files; then
-    echo "$at: the patch $rel changes only wording. Fix: write no test for wording; grade the row yes."; bad=1; restore
+    echo "$at: the patch $rel changes only wording. Fix: write no test for wording; grade the row yes."; bad=1; patch_restore
   else
-    restore
+    patch_restore
     out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1) || { echo "$at: the test command fails before the patch is applied: $(tail -n 1 <<<"$out"). Fix: correct the command in the Note so it passes on this branch, then re-run."; exit 2; }
-    git -C "$root" apply "$p" && applied=$p
+    patch_apply "$p"
   fi
   if [ -n "$applied" ] && ! out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); then
     line=$(grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]' <<<"$out" || tail -n 1 <<<"$out")
     echo "$at: $line: the tests already catch this change. Fix: grade the row yes."; bad=1
   fi
-  restore
+  patch_restore
 done 3< <(awk -F'|' '/^## / { sec=substr($0, 4); next }
   sec ~ /^Acceptance criteria/ && /^\| *US-/ { g=$4; gsub(/^ +| +$/, "", g); if (tolower(g) != "no") next
     id=$2; note=$5; gsub(/^ +| +$/, "", id); gsub(/^ +| +$/, "", note); if (note ~ /^Mutation:/) printf "%d\t%s\t%s\n", FNR, id, note }' "$f")

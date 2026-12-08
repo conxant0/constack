@@ -1,0 +1,14 @@
+diff --git a/skills/direct/scripts/try-breaks b/skills/direct/scripts/try-breaks
+index 2c85f88..9fa0b99 100755
+--- a/skills/direct/scripts/try-breaks
++++ b/skills/direct/scripts/try-breaks
+@@ -12,8 +12,8 @@ for p in "$@"; do
+   a=$(abs "$p"); files=
+   if [ ! -f "$a" ]; then why="no such patch file. Fix: save the break with git diff --output=<patch> -- <the files you changed>, then re-run."
+   elif ! files=$(patch_files "$a" 2>/dev/null) || [ -z "$files" ]; then why="the patch is empty. Fix: make the break first, then save it with git diff --output=<patch> -- <the files you changed> before you restore them."
+-  elif dirty=$(patch_dirty $files) && [ -n "$dirty" ]; then why="$dirty has uncommitted changes. Fix: commit or stash them, then re-run."
+   elif ! patch_applies "$a"; then why="the patch does not apply. Fix: re-make it with git diff against this branch's HEAD, then re-run."
++  elif dirty=$(patch_dirty $files) && [ -n "$dirty" ]; then why="$dirty has uncommitted changes. Fix: commit or stash them, then re-run."
+   else continue; fi
+   echo "FAIL $p: $why"; refused=1
+ done

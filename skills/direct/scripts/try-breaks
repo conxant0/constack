@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -u
+[ $# -ge 2 ] && [ -n "${1//[[:space:]]/}" ] || { echo 'usage: try-breaks "<test command>" <patch>... Fix: pass the test command as one quoted argument, then at least one patch file.'; exit 2; }
+cmd=$1; shift
+root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "FAIL try-breaks: not in a git repo. Fix: cd into the repo the patches were made in, then re-run."; exit 2; }
+. "$(cd "$(dirname "$0")" && pwd)/patch-lib.sh"
+export PYTHONDONTWRITEBYTECODE=1
+abs() { echo "$(cd "$(dirname "$1")" 2>/dev/null && pwd)/$(basename "$1")"; }
+last() { [ -n "$1" ] && tail -n 1 <<<"$1" || echo '(no output)'; }
+refused=0; all=
+changed() { local c; c=$(patch_dirty $all); [ -n "$c" ] || return 1; git -C "$root" checkout -q -- $(git -C "$root" ls-files -- $all); (cd "$root" && rm -f -- $(git ls-files --others -- $all)); echo "FAIL $cmd: the test command changed $c. Fix: use a test command that only runs the tests and rewrites no source file, then re-run."; }
+for p in "$@"; do
+  a=$(abs "$p"); files=
+  if [ ! -f "$a" ]; then why="no such patch file. Fix: save the break with git diff --output=<patch> -- <the files you changed>, then re-run."
+  elif ! grep -q '[^[:space:]]' "$a"; then why="the patch is empty. Fix: make the break first, then save it with git diff --output=<patch> -- <the files you changed> before you restore them."
+  elif ! files=$(patch_files "$a" 2>/dev/null) || [ -z "$files" ]; then why="the patch is not a valid diff. Fix: save the break again with git diff --output=<patch> -- <the files you changed>, and do not edit the patch file by hand."
+  elif dirty=$(patch_dirty $files) && [ -n "$dirty" ]; then why="$dirty has uncommitted changes. Fix: commit or stash them, then re-run."
+  elif ! patch_applies "$a"; then why="the patch does not apply. Fix: re-make it with git diff against this branch's HEAD, then re-run."
+  else all="$all $files"; continue; fi
+  echo "FAIL $p: $why"; refused=1
+done
+[ $refused = 0 ] || exit 2
+out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); rc=$?
+changed && exit 2
+[ $rc = 0 ] || { echo "FAIL $cmd: the test command fails with no patch applied: $(last "$out"). Fix: correct the command so it passes on this branch, then re-run."; exit 2; }
+bad=0
+for p in "$@"; do
+  patch=$(abs "$p")
+  patch_apply "$patch"
+  out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); rc=$?
+  patch_restore
+  changed && exit 2
+  if [ $rc = 0 ]; then
+    echo "missed $p"; bad=1
+  elif line=$(grep -vE '(^|[^A-Za-z])FAIL +([^ ]+) +\[ \2 \]|^FAILED \(' <<<"$out" | grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]'); then
+    echo "caught $p: $line"
+  else
+    echo "crashed $p: $(last "$out")"; bad=1
+  fi
+done
+exit $bad
