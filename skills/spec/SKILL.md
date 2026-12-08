@@ -17,7 +17,7 @@ Synthesize the grill that just happened into a spec. The file is the handoff: ev
 4. **No file paths, function names or signatures.** They go stale. The plan names them.
 5. **Status stays `draft`** until the user explicitly approves and no `OPEN` remains.
 6. **No AC about tests.** Write no criterion whose Then is about a test, a CI job or a test helper. A criterion states what a user or caller would notice.
-7. **One AC per rule, not per input.** Cases that differ only by their input are one criterion that names every case. The build tests it with one table holding a row for each named case.
+7. **One AC per rule, not per input.** Cases that differ only by their input are one criterion that names every case. The build tests it with one table holding a row for each named case. Name a case only when the code could treat it differently from a case already named; error kinds that take the same path are one case (for example "any failure but 404").
 8. **An "only X" rule names its look-alikes.** When an AC says only one input, answer or value triggers a behaviour, its contrast cases name the inputs a careless change would most likely lump in with it (only a 404 removes the list: the contrast names 401 and 403, not just a 500 and no connection). A contrast list of obvious failures alone lets a broader rule pass every test.
 
 ## Steps
