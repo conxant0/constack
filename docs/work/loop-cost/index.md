@@ -34,4 +34,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-09, final-review (fable): test file with setup in its name forces a full run; decided: new AC US-1.AC5 covering the whole class and fix line F02; why: smaller change, one AC covers the class
 - 2026-12-09, final-review (fable): FAIL about a commit before the start skips the fix line's own full runs; decided: Out of Scope line plus TODOS.md entry, no AC; why: smaller change, rare and exit stays 1
 - 2026-12-09, final-review (owner): non-ASCII test path dropped from the narrowed run; decided: Out of Scope line plus TODOS.md entry, US-1.AC4 and F01 removed; why: 0 of 4215 files, the owner ships now
+- 2026-12-09, final-review (owner): test file with setup in its name forces a full run; decided: Out of Scope line plus TODOS.md entry, US-1.AC5 and F02 removed; why: 2 of 1157 test files, the owner ships now
 
