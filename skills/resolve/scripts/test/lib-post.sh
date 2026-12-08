@@ -7,11 +7,13 @@ log=$FAKE_GH_LOG; n=$(( $(wc -l < "$log") + 1 )); all="$*"; id=; body=
 for a in "$@"; do case $a in id=*) id=${a#id=} ;; body=*) body=${a#body=} ;; esac; done
 body=${body//$'\n'/\\n}
 case $all in
-  *addPullRequestReviewThreadReply*) echo "reply $id $body" >> "$log"; echo "https://github.com/o/r/pull/7#discussion_r$n" ;;
-  *resolveReviewThread*) echo "resolve $id" >> "$log"; echo true ;;
-  *issues/*/comments*) p=${all#*issues/}; p=${p%%/comments*}; echo "comment $p $body" >> "$log"; echo "https://github.com/o/r/pull/7#issuecomment-$n" ;;
+  *addPullRequestReviewThreadReply*) line="reply $id $body"; out="https://github.com/o/r/pull/7#discussion_r$n" ;;
+  *resolveReviewThread*) line="resolve $id"; out=true ;;
+  *issues/*/comments*) p=${all#*issues/}; p=${p%%/comments*}; line="comment $p $body"; out="https://github.com/o/r/pull/7#issuecomment-$n" ;;
   *) echo "unexpected $all" >> "$log"; exit 9 ;;
 esac
+if [ -n "${FAKE_GH_FAIL:-}" ] && [ "${line#"$FAKE_GH_FAIL"}" != "$line" ]; then echo "gh: HTTP 502 Bad Gateway" >&2; exit 1; fi
+echo "$line" >> "$log"; echo "$out"
 GH
 chmod +x "$d/bin/gh"
 export PATH="$d/bin:$PATH" FAKE_GH_LOG=$log
