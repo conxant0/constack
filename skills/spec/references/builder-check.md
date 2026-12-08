@@ -9,6 +9,7 @@ Find the places where you would have to guess, and where a wrong guess would cha
 - two parts of the spec that contradict each other
 - a behaviour the stories imply but no AC states (an error case, an empty state, who is allowed to do it)
 - a Decision line stating behaviour a caller can observe (a refusal, a default, what an empty result means) that no AC shows with an example
+- an AC where only one input, answer or value triggers a behaviour, but its contrast cases name only obvious failures and not the near look-alikes a broader rule would also catch
 - an Out of Scope line that is ambiguous enough to argue about
 - an AC that only says a removed thing stays removed, or only says what a prompt, skill or doc says: it belongs under "Changes without a test", not in the ACs
 
