@@ -69,4 +69,31 @@ want="$(fix 'tests/a.test.ts, tests/b.test.ts' 6 'beforeEach(() => {')
 $(fix 'tests/a.test.ts, tests/b.test.ts' 6 'client = make_client()')"
 [ "$out" = "$want" ] || bad "AC1 same file list sorted by first line: got '$out'"
 
+quiet() { local label=$1; shift; mk "$d/q$((++qn))" "$@"; out=$(run "$d/q$qn" "$base"); rc=$?
+  [ -z "$out" ] && [ $rc = 0 ] || bad "AC2 $label printed (exit $rc): $out"; }
+qn=0
+FIVE=$(printf '%s\n' "$SIX" | head -n 5)
+quiet 'five lines in two test files' tests/a.test.ts "$FIVE" tests/b.test.ts "$FIVE"
+GAP=$(printf '%s\n' "$SIX" | sed '3a\
+')
+quiet 'six lines with a blank line after the third' tests/a.test.ts "$GAP" tests/b.test.ts "$GAP"
+IMP=$(printf '%s\n' "$SIX" | sed "3a\\
+import { render } from 'x'")
+quiet 'six lines with an import line after the third' tests/a.test.ts "$IMP" tests/b.test.ts "$IMP"
+quiet 'one test file and one file that is not a test' tests/a.test.ts "$SIX" src/b.ts "$SIX"
+quiet 'one Python and one TypeScript test file' tests/test_a.py "$SIX" tests/b.test.ts "$SIX"
+fx_repo "$d/q-pre"; fx_commit "$d/q-pre" 'feat: old' tests/old.test.ts "$SIX" >/dev/null
+base=$(git -C "$d/q-pre" rev-parse HEAD); fx_commit "$d/q-pre" 'feat: new' tests/new.test.ts "$SIX" >/dev/null
+out=$(run "$d/q-pre" "$base"); [ -z "$out" ] || bad "AC2 a copy of lines another test file had before the branch printed: $out"
+IMPORTS="import {
+  render,
+  screen,
+  waitFor,
+  within,
+  act,
+  cleanup,
+} from '@/helpers'"
+quiet 'an eight-line import list' tests/a.test.ts "$IMPORTS" tests/b.test.ts "$IMPORTS"
+quiet 'six lines twice inside one test file' tests/a.test.ts "$(printf '%s\nmid()\n%s\n' "$SIX" "$SIX")"
+
 [ $fail = 0 ] && echo "OK dup-test-blocks-test"; exit $fail
