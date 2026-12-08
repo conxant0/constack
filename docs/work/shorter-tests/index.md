@@ -11,6 +11,11 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | shorter-tests | none | done c774b649 |
 | P2 | wording | P1 | done cc56a080 |
+| F01 | other subjects ending fix per review | none | todo |
+| F02 | more skip markers in fix per review | F01 | todo |
+| F03 | old blocks reindented or renamed | none | todo |
+| F04 | test paths holding a space | F03 | todo |
+| F05 | vi.mock calls not counted | F04 | todo |
 
 ## Open questions
 
@@ -22,9 +27,15 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 - P1: US-1.AC1, US-2.AC1, US-2.AC2, US-2.AC3; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/check-red-green-fix-per-review-test.sh, skills/direct/scripts/test/dup-test-blocks-test.sh
 - P2: none (wording); files: skills/final-review/SKILL.md, skills/direct/SKILL.md, CLAUDE.md, skills/spec/SKILL.md, DECISIONS.md
+- F01: US-1.AC1; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-fix-per-review-test.sh; fixes: review.md Acceptance criteria US-1.AC1
+- F02: US-1.AC2; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-fix-per-review-test.sh; fixes: review.md Behaviour line 1
+- F03: US-2.AC4; files: skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/dup-test-blocks-test.sh; fixes: review.md Behaviour lines 2 and 3
+- F04: US-2.AC5; files: skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/dup-test-blocks-test.sh; fixes: review.md Behaviour line 4
+- F05: US-2.AC6; files: skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/dup-test-blocks-test.sh; fixes: review.md Out of Scope line 1
 
 ## Rulings
 - 2026-12-08, Q1 (fable): import line between copied lines; reproduced: spec read, both readings pass AC2; decided: an import line ends the run like a blank line, AC2 gains that case; why: smaller change
 - 2026-12-08, Q2 (fable): runs shared by different file sets; reproduced: python probe, 6-line-window merge prints 7 for an 8-line shared run; decided: longest run per file set, AC1 gains the example; why: keeps AC1's full-length wording true
 - 2026-12-08, Q3 (fable): tabs at line ends; reproduced: dup-test-helpers reads a tab as a space; decided: spaces and tabs are dropped, a whitespace-only line is blank; why: existing behaviour stays
+- 2026-12-08, final-review (fable): fix per review commit switching a test off with an unlisted marker; decided: new AC US-1.AC2, a closed list of more markers plus a reused def test_ name; why: the smaller change, the AC is required
 
