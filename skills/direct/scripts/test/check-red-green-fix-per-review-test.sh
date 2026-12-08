@@ -7,7 +7,7 @@ printf 'guard-patch=warn\n' > "$d/c.conf"; export CHECKS_CONF=$d/c.conf
 fail=0
 bad() { echo "FAIL check-red-green-fix-per-review-test: $*"; fail=1; }
 
-later() { # later <repo> <subject> <new content of tests/ac1.sh>: red, green, then the later commit; sets base, sha
+later() {
   rm -rf "$1"; fx_repo "$1"; base=$(git -C "$1" rev-parse HEAD)
   fx_commit "$1" 'test(US-1.AC1): red' tests/ac1.sh 'grep -qx 2 app.txt' >/dev/null
   fx_commit "$1" 'feat(US-1.AC1): green' app.txt 2 >/dev/null
