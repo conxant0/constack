@@ -153,7 +153,7 @@ check_spec() {
         gsub(/^[ ,]+|[ ,.]+$/, "", wn)
       }
       if (t ~ /when (the )?(agent|model|assistant) (answers|replies|responds)|when the answer is (shown|read)|given any answer/ || t ~ ("the agent(" q "|’)s search")) p(NR, id " " model)
-      else if (wn ~ /(^|[^a-z0-9_.\/])\/[a-z][a-z0-9:-]* (runs|reruns|has)([^a-z]|$)/ || wn ~ /(^|[^a-z])runs \/[a-z]/) p(NR, id " " skill)
+      else if (wn ~ /(^|[^a-z0-9_.\/~=-])\/[a-z][a-z0-9:-]* (runs|reruns|has)([^a-z]|$)/ || wn ~ /(^|[^a-z])runs \/[a-z][a-z0-9:-]*([^a-z0-9:\/-]|$)/) p(NR, id " " skill)
       else if (wn == "read" || wn == "it is read" || wn == "they are read" || wn ~ /(^|[^a-z])(builder|agent|reviewer|grader|helper|owner|model) reads([^a-z]|$)/) p(NR, id " " wording)
       else if (th ~ /no longer exist|stays deleted|stays removed|stays gone|a test fails if/) p(NR, id " " removal)
     }
