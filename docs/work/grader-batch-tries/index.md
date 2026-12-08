@@ -25,4 +25,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 ## Rulings
 - 2026-12-08, Q1 (fable): several AC5 problems at once; reproduced: check-mutation stops at the first missing patch, and an empty patch reads as dirty if the dirty check runs first; decided: one FAIL line per bad patch (missing, empty, dirty, does not apply, first that holds), no-patch command only when no patch line; why: the smaller change, every patch is checked anyway and it saves grader turns
 - 2026-12-08, Q2 (fable): crash with no output; reproduced: tail of empty output prints 'crashed p.diff: ' with nothing after; decided: 'crashed <patch>: (no output)' only for fully empty output; why: the smaller change that keeps the line readable
+- 2026-12-08, P1 (afk): first full run failed wf-test.sh 'check-review: stale PASS' once; it passed 5 reruns here and on origin/main, and the second full run passed; this branch does not touch wf or wf-test.sh, so it is an intermittent failure outside this change
 
