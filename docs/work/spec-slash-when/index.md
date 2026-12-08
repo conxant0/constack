@@ -11,7 +11,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | spec-slash-when | none | done f87c1aba |
 | F01 | A slash command inside the Given is not read as the When | none | done aabd3a50 |
-| F02 | A path in the When is not read as a slash command | F01 | doing |
+| F02 | A path in the When is not read as a slash command | F01 | done 116ded07 |
 
 ## Open questions
 
