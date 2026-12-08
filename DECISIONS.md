@@ -207,3 +207,10 @@ Leave on. Its SubagentStart hook injects into every subagent (~3 KB each). Skill
 - Delta after a PASS: the final review runs as a delta whenever the previous review's end commit is an ancestor of HEAD, PASS or FAIL. `FULL` still forces a full run; the suites, the red-commit check and the Out of Scope check still cover the whole branch; the unattended loop still forces a full run after the base branch is merged in. Gives up: a second look at criteria nobody changed. On the measured feature that second look found about 10 tests too weak to catch a break, in the 2 December run none of them a product bug.
 - A delta whose changed files are only tests, docs and work files dispatches neither the security finder nor the behaviour finder and carries their Security and Behaviour sections from the previous end commit. Gives up: a security or behaviour look at a test or doc change, which cannot change what the product does.
 - /spec writes no criterion about a test, a CI job or a test helper, and writes cases that differ only by input as one criterion naming every case, tested with one table. Gives up: a test-only requirement now has no criterion of its own, so the grader does not check it by id; and a case named inside a table criterion is graded with that criterion, not on its own row.
+
+## /pr opens the draft without a preview (2026-12-08)
+- `/pr` pushes and opens the draft PR as soon as its checks pass, with no "go" step. Why: the owner reviews the PR on GitHub and asks for edits afterwards, so the terminal preview was a wait with no review in it.
+- `/babysit` runs `/pr` when afk-loop ends in PASS, so the draft is open by the time the owner looks.
+- `/pr` still stops without pushing on a failed step-1 check or a `check-affected` failure after 2 tries. A source diff over 800 lines no longer stops it; the split is proposed in the report instead.
+- Gives up: a look at the title and body before the branch and PR are visible to the team. The PR is a draft and its body can be rewritten with `gh pr edit`.
+- Not held by a check: the steps are skill wording.

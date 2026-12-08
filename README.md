@@ -21,7 +21,7 @@ Needs: Claude Code, `git`, `gh` (for `/pr` and `/resolve`), `node` (status line)
 | 2 | `/spec` (same session) | `docs/work/<feature>/spec.md` |
 | 3 | `/clear`, `/direct <spec>`: any size, no tickets; up to 6 ACs in one session, above that helpers build the index's parts in parallel worktrees | `index.md` (Open questions, parts) + merged, reviewed code |
 | 4 | `/clear`, `/encode-comments <Base>`, then `/clear`, `/final-review <spec>` | comment rules as tests; `review.md`; fix lines on FAIL, then `/direct <spec>` |
-| 5 | `/pr` | draft PR |
+| 5 | `/pr` (`/babysit` runs it on PASS) | draft PR, opened without a preview; review it on GitHub |
 
 Every stage after `/spec` starts fresh and reads only the files. Each acceptance criterion needs a `test(US-n.ACm): red` commit that fails before the code exists; `scripts/check-red-green.sh` and `/final-review` enforce it.
 
