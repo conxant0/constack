@@ -55,4 +55,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, final-review (fable): vi.mock call left open across an unchanged line swallows a copied block; reproduced: p4 probe printed nothing; decided: new AC US-2.AC9, an open call ends at the first line the branch did not add; why: existing behaviour stays
 - 2026-12-08, F06 (final-review): skills/direct/scripts/test/check-red-green-fix-per-review-test.sh may change: add the subject chore: test(US-1.AC1): fix per review to the refused subjects
 - 2026-12-08, F07 (final-review): skills/direct/scripts/test/dup-test-blocks-test.sh may change: add the US-2.AC4 case where a.test.ts also gains one other line
+- 2026-12-08, F08 (final-review): skills/direct/scripts/test/dup-test-blocks-vi-mock-test.sh may change: add the US-2.AC6 case with a blank line inside the vi.mock call
 
