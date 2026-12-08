@@ -27,4 +27,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, Q1 (fable): red/guard SKIP line shape; reproduced: read check-red-green.sh OK/FAIL lines; decided: SKIP red|guard <US-n.ACm> <sha8>; why: existing behaviour stays
 - 2026-12-08, Q2 (fable): helper handling without --part-tests; reproduced: red loop never reads the option; decided: applies to red/guard always, code files only, data files go full; why: smaller change
 - 2026-12-08, Q3 (fable): guard mutation run after a FAIL; reproduced: mutation run follows arrival run; decided: one SKIP guard line, no Mutation check; why: smaller change
+- 2026-12-08, P1 (direct): skills/direct/scripts/test/check-red-green-frontend-mixed-group-test.sh may change: the 'both tests pass at the red commit' case expects SKIP green HEAD and 0 full runs, because US-1.AC3 stops full runs after a FAIL line
 
