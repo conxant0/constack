@@ -22,6 +22,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F08 | decide.md's Escalate line covers only /resolve's PR reviewer | none | done 48be14dd |
 | F09 | /resolve step 3 reads every new comment in a thread that already has a row | none | done f662ad8e |
 | F10 | /resolve stops at setup while afk-loop runs on the feature's index | F09 | done 8c1d012a |
+| F11 | pr post resolves a thread only when every row of it is fixed | none | todo |
+| F12 | /resolve step 3 reads each thread from a recorded read-to url; step 1 hotfix sentence moved back | F11 | todo |
 
 ## Open questions
 
@@ -46,6 +48,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - F08: none (wording); files: skills/direct/references/decide.md; fixes: review.md Behaviour line 3, and the spec's Changes without a test line on decide.md's Escalate section
 - F09: none (wording); files: skills/resolve/SKILL.md; fixes: review.md Behaviour line 1, and the spec's Changes without a test line on thread follow-ups
 - F10: none (wording); files: skills/resolve/SKILL.md; fixes: review.md Behaviour line 2, and the spec's Changes without a test line on stopping while afk-loop runs
+- F11: US-1.AC8; files: skills/resolve/scripts/pr, skills/resolve/scripts/test/post-mixed-thread-test.sh, skills/resolve/SKILL.md; fixes: review.md Behaviour line 1
+- F12: none (wording); files: skills/resolve/SKILL.md; fixes: review.md Behaviour line 2 and the step 1 sentence in Fix lines F12, and the spec's Changes without a test line on read to
 
 ## Rulings
 - 2026-12-08, Q1 (fable): how post learns the PR number; reproduced: pr comment with an empty number calls issues//comments and exits 0; decided: pr post <pr#> <resolve file>, bad number or missing file exits 2 with Fix:; why: fetch and comment already take the number as an argument (pref 3)
@@ -76,3 +80,4 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, final-review (fable): Behaviour 1, a reviewer comment in a thread whose newest row has no reply url is never read; decided: step 3 reads each open thread that already has a row from its newest row's comment url on both sides of our reply, asks no row holds become one todo row, wording line plus Manual check step 9, Out of Scope line and TODOS entry for a comment lost when the Fixed reply resolves the thread, no AC; why: origin/main read every comment of every open thread (pref 3)
 - 2026-12-08, final-review (fable): Behaviour 2, a re-run while afk-loop still builds marks the row blocked: build and starts a second afk-loop; decided: /resolve step 1 stops with one BLOCKED line while an afk-loop runs on the feature's index, wording line plus Manual check step 10, Out of Scope line and TODOS entry for a lock in afk-loop, no AC; why: one stop line keeps steps 2, 8 and 9 as they are (pref 2)
 - 2026-12-08, F10 (fable): build note; the afk-loop check is pgrep -f "^[^ ]*bash [^ ]*afk-loop [^ ]*docs/work/<feature>/index.md" (probed on Linux only: an unanchored "afk-loop .*index.md" also matches the shell running pgrep, so every /resolve would stop); the stop goes in step 1 before the git status --short check, since a running build can leave the tree dirty
+- 2026-12-08, final-review (fable): Behaviour 1, a fixed second row resolves a thread that holds our no; decided: new US-1.AC8, pr post resolves a thread only when every row of it is fixed with a reply url, AC6 Given says two different threads, Posting decision and Manual check step 9 reworded; why: the spec already says only fixed threads are resolved and existing tests stay (pref 3)
