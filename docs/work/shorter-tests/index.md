@@ -53,4 +53,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, final-review (fable): ruling naming two files with a comma covers neither; reproduced: p1b probe, two FAIL frozen lines, exit 1; decided: new AC US-2.AC7, the ruling lookup reads a comma-joined list; why: existing behaviour stays
 - 2026-12-08, final-review (fable): test files renamed with edits flagged as copies; reproduced: p6 probe, R080 renames printed as 6 copied lines; decided: new AC US-2.AC8, git's default rename detection; why: existing behaviour stays
 - 2026-12-08, final-review (fable): vi.mock call left open across an unchanged line swallows a copied block; reproduced: p4 probe printed nothing; decided: new AC US-2.AC9, an open call ends at the first line the branch did not add; why: existing behaviour stays
+- 2026-12-08, F06 (final-review): skills/direct/scripts/test/check-red-green-fix-per-review-test.sh may change: add the subject chore: test(US-1.AC1): fix per review to the refused subjects
 
