@@ -46,5 +46,15 @@ spec "$d/s4.md" \
   "- US-1.AC3: Given a machine, when the installer runs /usr/bin/env, then it prints the path."
 expect "US-1.AC4 a path in the When is not a slash command" 0 "" check-spec "$d/s4.md"
 
+wording='only says what a text says, which a test can only pin. Fix: move it under "## Changes without a test" as "- wording: <what the text now says>"; if code builds the text, name the code in the When (when the tool replies).'
+removal='only says a removed thing stays removed. Fix: move it under "## Changes without a test" as "- removal: <what goes>"; if the code removes it while running, say what the code does in the Then (then the installer deletes the link).'
+spec "$d/s5.md" \
+  "- US-1.AC1: Given a doc, when the builder reads it, when it is long, then it splits it." \
+  "- US-1.AC2: Given a doc that, when opened, logs, when read, then it says hi." \
+  "- US-1.AC3: Given a link that when opened then stays removed, when the installer runs then it exits 0."
+first=$(grep -n -m1 '^- US-1.AC' "$d/s5.md" | cut -d: -f1)
+expect "US-1.AC5 the wording and removal lines read the When from the first when" 1 \
+  "$d/s5.md:$first: US-1.AC1 $wording"$'\n'"$d/s5.md:$((first + 2)): US-1.AC3 $removal" check-spec "$d/s5.md"
+
 [ $fail = 0 ] && echo "OK slash-when-test"
 exit $fail
