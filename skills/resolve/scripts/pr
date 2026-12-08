@@ -79,8 +79,19 @@ if nos:
 def text(r):
     o = r["outcome"]
     return "Fixed in %s: %s" % (o.split()[1], r["reply text"]) if o.startswith("fixed ") else r["reply text"]
+class Failed(Exception):
+    pass
 def call(*a):
-    return subprocess.run([pr, *a], check=True, capture_output=True, text=True).stdout.strip()
+    p = subprocess.run([pr, *a], capture_output=True, text=True)
+    if p.returncode:
+        raise Failed(p.stderr.strip() or "exit %d" % p.returncode)
+    return p.stdout.strip()
+def send(fix, *a):
+    try:
+        return call(*a)
+    except Failed as e:
+        print(fix(e), file=sys.stderr)
+        sys.exit(3)
 def save(posted, url):
     for i, r in posted:
         r["reply url"] = url
@@ -90,14 +101,17 @@ def save(posted, url):
 reviews = {}
 for i, r in todo:
     if r["thread id"]:
-        save([(i, r)], call("reply", r["thread id"], text(r)))
+        save([(i, r)], send(lambda e: "%s: %s was not posted, reply failed: %s. Fix: check gh auth status, then run pr post again." % (path, r["R#"], e),
+                            "reply", r["thread id"], text(r)))
         if r["outcome"].startswith("fixed "):
-            call("resolve", r["thread id"])
+            send(lambda e: "%s: %s got its reply but thread %s was not resolved: %s. Fix: run pr resolve %s, then run pr post again." % (path, r["R#"], r["thread id"], e, r["thread id"]),
+                 "resolve", r["thread id"])
     else:
         reviews.setdefault(r["review url"], []).append((i, r))
 for items in reviews.values():
     items.sort(key=lambda x: int(x[1]["item #"]))
-    save(items, call("comment", n, "\n\n".join("**%s.** %s" % (r["item #"], text(r)) for _, r in items)))
+    save(items, send(lambda e: "%s: %s was not posted, comment failed: %s. Fix: check gh auth status, then run pr post again." % (path, ", ".join(r["R#"] for _, r in items), e),
+                     "comment", n, "\n\n".join("**%s.** %s" % (r["item #"], text(r)) for _, r in items)))
 PY
     ;;
   *) echo "usage: pr find [pr#] | fetch <pr#> | reply <thread> <body> | resolve <thread> | comment <pr#> <body> | post <pr#> <resolve file>" >&2; exit 2 ;;
