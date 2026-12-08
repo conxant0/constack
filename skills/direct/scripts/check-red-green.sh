@@ -187,6 +187,7 @@ if [ -n "$ticket" ]; then
 fi
 
 fail=0
+skip_text='an earlier check failed. Fix: fix the FAIL lines above and run the check again.'
 reds=$(git log --reverse --format='%H %s' "$base..$head" | grep -E "^[0-9a-f]+ ${red_re#^}" | cut -d' ' -f1)
 [ -n "$reds" ] || echo "INFO no red commits in $base..$head"
 fresh=$(git rev-list "$start..$head")
@@ -199,7 +200,9 @@ for r in $reds; do
   if printf '%s\n' "$fresh" | grep -qx "$r"; then
     git checkout -q --detach "$r"
     run=$(narrowed "$(expand_helpers "$(git diff-tree --no-commit-id --name-only -r --diff-filter=AMR "$r")")")
-    if [ "$kind" = guard ]; then
+    if [ "$run" = "$verify" ] && [ $fail = 1 ]; then
+      echo "SKIP $kind $ac ${r:0:8}: $skip_text"
+    elif [ "$kind" = guard ]; then
       mut=$(git log -1 --format=%b "$r" | grep -m1 '^Mutation: ' | cut -c1-200)
       if ! run_tests "$run"; then
         echo "FAIL guard $ac ${r:0:8}: verify failed at the guard commit: $(last_line "$out"). Fix: a guard must pass on arrival; if the code is missing, make it a red commit and add a green one."; fail=1
@@ -271,7 +274,9 @@ if [ -n "$part_tests" ]; then
   grep -qvE "$pytest_re|$frontend_re" <<<"$files" || run=$(narrowed "$files")
   [ "$run" = "$verify" ] || note=': part tests only'
 fi
-if run_tests "$run"; then
+if [ "$run" = "$verify" ] && [ $fail = 1 ]; then
+  echo "SKIP green HEAD ${head:0:8}: $skip_text"
+elif run_tests "$run"; then
   echo "OK   green HEAD ${head:0:8}$note"
 else
   echo "FAIL green HEAD ${head:0:8}: $(last_line "$out"). Fix: make HEAD pass the verify command without editing a frozen test."; fail=1

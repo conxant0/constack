@@ -55,7 +55,7 @@ grep -q "^OK   red US-1.AC3 ${new:0:8}: " <<<"$out" || bad "start: no OK red lin
 ! grep -qE '^(OK  |FAIL) red US-1.AC1 ' <<<"$out" || bad "start: the red commit before the start was run again: $out"
 grep -q '^OK   frozen US-1.AC1: ' <<<"$out" || bad "start: the red commit before the start lost its frozen check: $out"
 rm -f "$COUNT"
-out=$("$s/check-red-green.sh" "$r" "$base" "$FX_VERIFY"); rc=$?
+out=$("$s/check-red-green.sh" "$r" "$base" "$FX_VERIFY" "$d/f5/index.md:F01"); rc=$?
 runs=$(wc -l < "$COUNT" | tr -d ' ')
 [ "$runs" = 3 ] && grep -q '^OK   red US-1.AC1 ' <<<"$out" || bad "no start: test runs $runs (want 3: both red commits and HEAD), exit $rc: $out"
 
