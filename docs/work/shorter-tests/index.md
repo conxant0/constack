@@ -19,9 +19,6 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F06 | fix per review subject with a prefix | none | todo |
 | F07 | old block in a changed file | none | todo |
 | F08 | blank line inside a vi.mock call | F07 | todo |
-| F09 | ruling naming several files | F06 | todo |
-| F10 | test files renamed with edits | F08 | todo |
-| F11 | vi.mock call ends at an unchanged line | F10 | todo |
 
 ## Open questions
 
@@ -41,9 +38,6 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - F06: US-1.AC1; files: skills/direct/scripts/test/check-red-green-fix-per-review-test.sh; fixes: review.md Acceptance criteria US-1.AC1
 - F07: US-2.AC4; files: skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/dup-test-blocks-test.sh; fixes: review.md Acceptance criteria US-2.AC4
 - F08: US-2.AC6; files: skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/dup-test-blocks-vi-mock-test.sh; fixes: review.md Acceptance criteria US-2.AC6
-- F09: US-2.AC7; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-fix-per-review-test.sh; fixes: review.md Behaviour line 1
-- F10: US-2.AC8; files: skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/dup-test-blocks-test.sh; fixes: review.md Behaviour line 2
-- F11: US-2.AC9; files: skills/direct/scripts/dup-test-blocks, skills/direct/scripts/test/dup-test-blocks-vi-mock-test.sh; fixes: review.md Behaviour line 3
 
 ## Rulings
 - 2026-12-08, Q1 (fable): import line between copied lines; reproduced: spec read, both readings pass AC2; decided: an import line ends the run like a blank line, AC2 gains that case; why: smaller change
@@ -68,7 +62,6 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F06 (final-review): skills/direct/scripts/test/check-red-green-fix-per-review-test.sh may change: add the subject chore: test(US-1.AC1): fix per review to the refused subjects
 - 2026-12-08, F07 (final-review): skills/direct/scripts/test/dup-test-blocks-test.sh may change: add the US-2.AC4 case where a.test.ts also gains one other line
 - 2026-12-08, F08 (final-review): skills/direct/scripts/test/dup-test-blocks-vi-mock-test.sh may change: add the US-2.AC6 case with a blank line inside the vi.mock call
-- 2026-12-08, F09 (final-review): skills/direct/scripts/test/check-red-green-fix-per-review-test.sh may change: add cases for US-2.AC7
-- 2026-12-08, F10 (final-review): skills/direct/scripts/test/dup-test-blocks-test.sh may change: add cases for US-2.AC8
-- 2026-12-08, F11 (final-review): skills/direct/scripts/test/dup-test-blocks-vi-mock-test.sh may change: add cases for US-2.AC9
 
+
+- 2026-12-08, owner: F09, F10 and F11 dropped and US-2.AC7, US-2.AC8, US-2.AC9 moved to the spec's Out of Scope; why: rare inputs to a warning-only check, and each review round was adding new ACs; only F06, F07 and F08 (tests that miss a break) are built
