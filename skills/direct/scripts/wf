@@ -142,9 +142,12 @@ check_spec() {
       t=$0
       while (match(t, /`[^`]*`/)) t=substr(t, 1, RSTART - 1) " " substr(t, RSTART + RLENGTH)
       t=tolower(t)
-      wn=""; th=""
-      if (match(t, /(^|[^a-z])when[^a-z]/)) {
-        r=substr(t, RSTART + RLENGTH - 1)
+      wn=""; th=""; r=""
+      k=index(t, ", then"); pre=(k > 0 ? substr(t, 1, k - 1) : t); s=0
+      while (match(substr(pre, s + 1), /, when[^a-z]/)) s+=RSTART + 5
+      if (s) r=substr(t, s + 1)
+      else if (match(t, /(^|[^a-z])when[^a-z]/)) r=substr(t, RSTART + RLENGTH - 1)
+      if (r != "") {
         if ((k=index(r, ", then")) > 0) { wn=substr(r, 1, k - 1); th=substr(r, k + 6) }
         else if (match(r, /[^a-z]then([^a-z]|$)/)) { wn=substr(r, 1, RSTART); th=substr(r, RSTART + 5) }
         gsub(/^[ ,]+|[ ,.]+$/, "", wn)
