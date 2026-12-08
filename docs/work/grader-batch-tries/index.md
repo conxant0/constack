@@ -48,4 +48,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F02 (final-review): skills/direct/scripts/test/try-breaks-test.sh may change: add a missed-then-caught exit-code case
 - 2026-12-08, F03 (final-review): skills/direct/scripts/test/try-breaks-test.sh may change: dirty-file fixture whose edit also stops the patch applying
 - 2026-12-08, F06 (final-review): skills/direct/scripts/test/try-breaks-test.sh may change: add empty and whitespace-only command cases to the AC6 checks
+- 2026-12-08, lead (afk): wf lead flags the AC commits of P1 (7465bbd..bcde86b), built solo before this fix round turned orchestrated (7 AC ids); none is a commit of this run, so the lead check cannot print nothing on this branch; this run's own commits are only index and merge commits
 
