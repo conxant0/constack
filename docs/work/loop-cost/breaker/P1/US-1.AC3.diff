@@ -1,0 +1,13 @@
+diff --git a/skills/direct/scripts/check-red-green.sh b/skills/direct/scripts/check-red-green.sh
+index c63e75e..20e95e4 100755
+--- a/skills/direct/scripts/check-red-green.sh
++++ b/skills/direct/scripts/check-red-green.sh
+@@ -274,7 +274,7 @@ if [ -n "$part_tests" ]; then
+   grep -qvE "$pytest_re|$frontend_re" <<<"$files" || run=$(narrowed "$files")
+   [ "$run" = "$verify" ] || note=': part tests only'
+ fi
+-if [ "$run" = "$verify" ] && [ $fail = 1 ]; then
++if [ -z "$part_tests" ] && [ $fail = 1 ]; then
+   echo "SKIP green HEAD ${head:0:8}: $skip_text"
+ elif run_tests "$run"; then
+   echo "OK   green HEAD ${head:0:8}$note"
