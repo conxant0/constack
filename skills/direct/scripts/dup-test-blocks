@@ -30,7 +30,7 @@ printf '%s\n' "$diff" | TEST_RE=$test_re OLDF=$old awk '
     if (p != lp) { lp = p; o = 0 }
     L[p, ++o] = t; if (o >= 6) { k = L[p, o - 5]; for (i = o - 4; i <= o; i++) k = k "\034" L[p, i]; OLD[p, k] = 1 }
     next }
-  /^diff --git / { f = 0; hunk = 0; seg++; next }
+  /^diff --git / { f = 0; hunk = 0; vm = 0; seg++; next }
   !hunk && /^[+][+][+] / {
     p = substr($0, 5); f = 0
     if (p == "/dev/null") next
@@ -42,7 +42,9 @@ printf '%s\n' "$diff" | TEST_RE=$test_re OLDF=$old awk '
   }
   /^@@/ { hunk = 1; seg++; next }
   f && hunk && /^[+]/ {
-    t = substr($0, 2); sub(/^[ \t]+/, "", t); sub(/[ \t]+$/, "", t)
+    t = substr($0, 2); match(t, /^[ \t]*/); ind = RLENGTH; sub(/^[ \t]+/, "", t); sub(/[ \t]+$/, "", t)
+    if (vm) { if (t != "" && ind <= vmi) vm = 0; seg++; next }
+    if (t ~ /^vi[.]mock[(]/) { q = t; if (gsub(/[(]/, "(", q) > gsub(/[)]/, ")", q)) { vm = 1; vmi = ind }; seg++; next }
     if (t == "" || t ~ /^(import |from |} from )/ || t ~ /^[A-Za-z_$][A-Za-z0-9_$]*,$/) { seg++; next }
     n[f]++; T[f, n[f]] = t; S[f, n[f]] = seg
     next
