@@ -18,6 +18,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F05 | try-breaks: a test command that rewrites a patched file is refused | F04 | done 8b89c39c |
 | F06 | try-breaks: empty test command gets the usage line | F05 | done 5c430988 |
 | F07 | try-breaks: corrupt patch and outside-a-repo messages | F06 | done 0b837b57 |
+| F08 | try-breaks: a lone FAILED ( summary of any kind is crashed | F07 | todo |
+| F09 | try-breaks: rewrite of another patch's file, and a new-file patch, are put back | F08 | todo |
 
 ## Open questions
 
@@ -35,6 +37,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - F05: US-1.AC8; files: skills/direct/scripts/try-breaks, skills/direct/scripts/test/try-breaks-test.sh, skills/direct/scripts/patch-lib.sh; fixes: review.md Behaviour try-breaks:25
 - F06: US-1.AC6; files: skills/direct/scripts/try-breaks, skills/direct/scripts/test/try-breaks-test.sh; fixes: review.md Behaviour try-breaks:3
 - F07: US-1.AC9; files: skills/direct/scripts/try-breaks, skills/direct/scripts/test/try-breaks-test.sh; fixes: review.md Behaviour try-breaks:14
+- F08: US-1.AC7; files: skills/direct/scripts/try-breaks, skills/direct/scripts/test/try-breaks-load-fail-test.sh; fixes: review.md Acceptance criteria US-1.AC7
+- F09: US-1.AC8; files: skills/direct/scripts/try-breaks, skills/direct/scripts/patch-lib.sh, skills/direct/scripts/test/try-breaks-rewrite-test.sh; fixes: review.md Acceptance criteria US-1.AC8 and Behaviour try-breaks:11
 
 ## Rulings
 - 2026-12-08, Q1 (fable): several AC5 problems at once; reproduced: check-mutation stops at the first missing patch, and an empty patch reads as dirty if the dirty check runs first; decided: one FAIL line per bad patch (missing, empty, dirty, does not apply, first that holds), no-patch command only when no patch line; why: the smaller change, every patch is checked anyway and it saves grader turns
@@ -52,4 +56,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F03 (afk): first full run after merge e75c6c9 failed check-red-green-turn-test.sh 'US-2.AC2 ... started at 1796737073, before the other run ended at 1796737074' (a 1-second timing race while another repo run went in resolve-afk); it passed 3 reruns alone and the second full run passed; F03 changed only try-breaks-test.sh and its breaker result, so the failure is outside this change
 - 2026-12-08, F04 (afk): first check-red-green run at 904fd68 failed check-red-green-turn-test.sh 'US-2.AC2 ... first full run started at 1796...' while another repo run went in resolve-afk (the same timing race logged for F03); it passed 3 reruns alone; F04 changed only try-breaks and a new try-breaks test file, so the failure is outside this change
 - 2026-12-08, F05 (afk): first check-red-green run at 8c78d7c failed check-red-green-turn-test.sh 'US-2.AC2 ... the suite script's run (1796739069 to ...' (the same timing race as F03 and F04); it passed 3 reruns alone; F05 changed only try-breaks and a new try-breaks test file, so the failure is outside this change
+- 2026-12-08, final-review (fable): new-file patch plus a rewriting test command leaves the tree dirty (try-breaks:11); reproduced: p4.sh after: [ M a.py], p4b.sh control after: []; decided: reword US-1.AC8's Given to name the new-file case, one fix line (F09) with the AC8 test gap; why: the smaller change, AC8's Then already promises an unchanged git status
 
