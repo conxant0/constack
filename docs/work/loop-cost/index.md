@@ -11,8 +11,6 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 |---|---|---|---|
 | P1 | commit check narrows on helpers and skips full runs after a FAIL | none | done ae49f5cb |
 | P2 | fix round wording in /direct | P1 | done e0fabc60 |
-| F01 | narrowed run keeps a test file with a non-ASCII path | none | todo |
-| F02 | narrowed run keeps a test file with setup in its name | F01 | todo |
 
 ## Open questions
 
@@ -24,8 +22,6 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 - P1: US-1.AC1, US-1.AC2, US-1.AC3; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-helper-narrow-test.sh, skills/direct/scripts/test/check-red-green-helper-full-test.sh, skills/direct/scripts/test/check-red-green-skip-test.sh, skills/direct/scripts/test/lib-helper-fixture.sh
 - P2: none (wording); files: skills/direct/SKILL.md
-- F01: US-1.AC4; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-nonascii-test.sh; fixes: review.md Behaviour, check-red-green.sh:110
-- F02: US-1.AC5; files: skills/direct/scripts/check-red-green.sh, skills/direct/scripts/test/check-red-green-setup-name-test.sh; fixes: review.md Behaviour, check-red-green.sh:121
 
 ## Rulings
 - 2026-12-08, Q1 (fable): red/guard SKIP line shape; reproduced: read check-red-green.sh OK/FAIL lines; decided: SKIP red|guard <US-n.ACm> <sha8>; why: existing behaviour stays
@@ -37,4 +33,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-09, final-review (fable): non-ASCII test path dropped from the narrowed run; decided: new AC US-1.AC4 and fix line F01; why: smaller change, AC of a behaviour finding is required
 - 2026-12-09, final-review (fable): test file with setup in its name forces a full run; decided: new AC US-1.AC5 covering the whole class and fix line F02; why: smaller change, one AC covers the class
 - 2026-12-09, final-review (fable): FAIL about a commit before the start skips the fix line's own full runs; decided: Out of Scope line plus TODOS.md entry, no AC; why: smaller change, rare and exit stays 1
+- 2026-12-09, final-review (owner): non-ASCII test path dropped from the narrowed run; decided: Out of Scope line plus TODOS.md entry, US-1.AC4 and F01 removed; why: 0 of 4215 files, the owner ships now
 
