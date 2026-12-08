@@ -38,4 +38,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, Q2 (fable): runs shared by different file sets; reproduced: python probe, 6-line-window merge prints 7 for an 8-line shared run; decided: longest run per file set, AC1 gains the example; why: keeps AC1's full-length wording true
 - 2026-12-08, Q3 (fable): tabs at line ends; reproduced: dup-test-helpers reads a tab as a space; decided: spaces and tabs are dropped, a whitespace-only line is blank; why: existing behaviour stays
 - 2026-12-08, final-review (fable): fix per review commit switching a test off with an unlisted marker; decided: new AC US-1.AC2, a closed list of more markers plus a reused def test_ name; why: the smaller change, the AC is required
+- 2026-12-08, final-review (fable): old block reindented or file renamed flagged as copied; decided: new AC US-2.AC4, a run a file held at the base does not count for it, an unchanged rename counts as the old file; why: the smaller change that keeps US-2's promise
 
