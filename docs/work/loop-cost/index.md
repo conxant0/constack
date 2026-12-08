@@ -36,4 +36,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, P1 (direct): skills/direct/scripts/test/delivers-test.sh may change: the order check accepts SKIP green HEAD as well as OK green, because US-1.AC3 skips HEAD's full run after a FAIL delivers line
 - 2026-12-09, final-review (fable): non-ASCII test path dropped from the narrowed run; decided: new AC US-1.AC4 and fix line F01; why: smaller change, AC of a behaviour finding is required
 - 2026-12-09, final-review (fable): test file with setup in its name forces a full run; decided: new AC US-1.AC5 covering the whole class and fix line F02; why: smaller change, one AC covers the class
+- 2026-12-09, final-review (fable): FAIL about a commit before the start skips the fix line's own full runs; decided: Out of Scope line plus TODOS.md entry, no AC; why: smaller change, rare and exit stays 1
 
