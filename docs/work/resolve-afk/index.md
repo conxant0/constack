@@ -21,7 +21,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F07 | /resolve re-run reads thread follow-ups, plans no-plan rows and settles fix-line rows | none | done 85bcccc5 |
 | F08 | decide.md's Escalate line covers only /resolve's PR reviewer | none | done 48be14dd |
 | F09 | /resolve step 3 reads every new comment in a thread that already has a row | none | todo |
-| F10 | /resolve stops at setup while afk-loop runs on the feature's index | none | todo |
+| F10 | /resolve stops at setup while afk-loop runs on the feature's index | F09 | todo |
 
 ## Open questions
 
