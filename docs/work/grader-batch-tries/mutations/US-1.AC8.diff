@@ -1,0 +1,22 @@
+diff --git a/skills/direct/scripts/try-breaks b/skills/direct/scripts/try-breaks
+index df35369..5223df2 100755
+--- a/skills/direct/scripts/try-breaks
++++ b/skills/direct/scripts/try-breaks
+@@ -8,7 +8,7 @@ export PYTHONDONTWRITEBYTECODE=1
+ abs() { echo "$(cd "$(dirname "$1")" 2>/dev/null && pwd)/$(basename "$1")"; }
+ last() { [ -n "$1" ] && tail -n 1 <<<"$1" || echo '(no output)'; }
+ refused=0; all=
+-changed() { local c; c=$(patch_dirty $all); [ -n "$c" ] || return 1; git -C "$root" checkout -q -- $all; echo "FAIL $cmd: the test command changed $c. Fix: use a test command that only runs the tests and rewrites no source file, then re-run."; }
++changed() { local c set="${*:-$all}"; c=$(patch_dirty $set); [ -n "$c" ] || return 1; git -C "$root" checkout -q -- $set; echo "FAIL $cmd: the test command changed $c. Fix: use a test command that only runs the tests and rewrites no source file, then re-run."; }
+ for p in "$@"; do
+   a=$(abs "$p"); files=
+   if [ ! -f "$a" ]; then why="no such patch file. Fix: save the break with git diff --output=<patch> -- <the files you changed>, then re-run."
+@@ -29,7 +29,7 @@ for p in "$@"; do
+   patch_apply "$patch"
+   out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); rc=$?
+   patch_restore
+-  changed && exit 2
++  changed $(patch_files "$patch") && exit 2
+   if [ $rc = 0 ]; then
+     echo "missed $p"; bad=1
+   elif line=$(grep -vE '(^|[^A-Za-z])FAIL +([^ ]+) +\[ \2 \]|^FAILED \(' <<<"$out" | grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]'); then

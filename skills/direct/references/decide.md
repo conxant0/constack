@@ -12,6 +12,7 @@ These stay the user's, whoever is asked. Each one weakens a check:
 - proving an AC through a stand-in (the rule text in a prompt, a scripted or fake model) instead of the behaviour its Then states
 - an AC that fails the final review again after a repeat decision moved it to the Manual check (`repeat-check`'s ask-the-owner line)
 - in /resolve, a decision against what the PR's reviewer asked or proposed (a /final-review or /direct review finding is not a reviewer's ask)
+- from the branch's fourth final review on, a behaviour finding that costs no money (`wf check-review` counts the reviews and refuses `Decided (fable)` on one)
 
 A repeat decision (/final-review step 8, Repeats: `tighten` or `manual check` for an AC that failed the review again) is Fable's, not an escalation. Pick `tighten` when the change that beat the AC's tests is one a builder could make by accident and the test can see it where the spec says the AC is tested; otherwise pick `manual check`. Either way, name the spec's Manual check step that covers the AC, or add one. Moving what a test cannot see to the Manual check and Out of Scope is allowed there; a repeat decision never deletes or loosens a test that exists.
 
@@ -44,6 +45,6 @@ On the reply:
 Apply them in order. The first one that settles a question decides it.
 
 1. **Money is right now.** A bug that charges wrongly or twice, or loses what a customer paid for, is fixed in this branch.
-2. **The smaller change.** Behaviour the spec did not ask for (an edge case found in review, a bug older than the branch) gets an Out of Scope line plus a `TODOS.md` entry, not a new AC. The story's promise holds: when an Out of Scope line would leave a user story's "so that" false, choose the fix. A refactor no AC needs is declined.
+2. **The smaller change.** Behaviour the spec did not ask for (an edge case found in review, a bug older than the branch) gets an Out of Scope line plus a `TODOS.md` entry, not a new AC. A review finding is never fixed by new wording alone in a skill, prompt or doc: no test holds it, and the next review finds a new edge case in it. Its options are a new AC or Out of Scope (`wf parts` refuses a `none (wording)` fix line for one). The story's promise holds: when an Out of Scope line would leave a user story's "so that" false, choose the fix. A refactor no AC needs is declined.
 3. **Existing behaviour stays.** Choose the option that leaves current product behaviour and existing tests as they are, unless an AC says otherwise.
 4. **The repo's rules bind.** The project's CLAUDE.md and `.claude/rules/` beat any option that breaks them.
