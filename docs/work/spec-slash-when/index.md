@@ -10,6 +10,8 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | Part | Title | Blocked by | Status |
 |---|---|---|---|
 | P1 | spec-slash-when | none | done f87c1aba |
+| F01 | A slash command inside the Given is not read as the When | none | todo |
+| F02 | A path in the When is not read as a slash command | none | todo |
 
 ## Open questions
 
@@ -18,5 +20,8 @@ none
 ## Parts
 
 - P1: US-1.AC1, US-1.AC2; files: skills/direct/scripts/wf, skills/direct/scripts/test/slash-when-test.sh
+- F01: US-1.AC3; files: skills/direct/scripts/wf, skills/direct/scripts/test/slash-when-test.sh; fixes: review.md Behaviour line 1 (wf:146)
+- F02: US-1.AC4; files: skills/direct/scripts/wf, skills/direct/scripts/test/slash-when-test.sh; fixes: review.md Behaviour line 2 (wf:153)
 
 ## Rulings
+- 2026-12-08, final-review (fable): Behaviour wf:146, a slash command quoted or described in the Given is read as the When; decided: new US-1.AC3 covering a quoted and an unquoted Given, and US-1.AC1's quoted Whens put in backticks so the spec passes the branch checker; why: the smaller change that still keeps the story's promise (preference 2)
