@@ -17,8 +17,19 @@ git rev-parse -q --verify "$1^{commit}" >/dev/null || die "$1 is not a commit" "
 
 diff=$(git -c core.quotePath=false diff --no-color --no-ext-diff --no-renames --src-prefix=a/ --dst-prefix=b/ -U0 "$1...HEAD" 2>/dev/null) \
   || die "cannot diff $1...HEAD" 'run git fetch --unshallow, or pass a Base that shares history with HEAD.'
-printf '%s\n' "$diff" | TEST_RE=$test_re awk '
+mb=$(git merge-base "$1" HEAD)
+old=$(mktemp); trap 'rm -f "$old"' EXIT
+git -c core.quotePath=false diff --name-status -M100% "$mb" HEAD | while IFS=$'\t' read -r st a b; do
+  case $st in R100) src=$a p=$b ;; D) continue ;; *) src=$a p=$a ;; esac
+  git cat-file -e "$mb:$src" 2>/dev/null || continue
+  git show "$mb:$src" | P=$p awk '{ t = $0; sub(/^[ \t]+/, "", t); sub(/[ \t]+$/, "", t); print ENVIRON["P"] "\t" t }'
+done > "$old"
+printf '%s\n' "$diff" | TEST_RE=$test_re OLDF=$old awk '
   BEGIN { tre = ENVIRON["TEST_RE"] }
+  FILENAME == ENVIRON["OLDF"] { i = index($0, "\t"); p = substr($0, 1, i - 1); t = substr($0, i + 1)
+    if (p != lp) { lp = p; o = 0 }
+    L[p, ++o] = t; if (o >= 6) { k = L[p, o - 5]; for (i = o - 4; i <= o; i++) k = k "\034" L[p, i]; OLD[p, k] = 1 }
+    next }
   /^diff --git / { f = 0; hunk = 0; seg++; next }
   !hunk && /^[+][+][+] / {
     p = substr($0, 5); f = 0
@@ -60,6 +71,11 @@ printf '%s\n' "$diff" | TEST_RE=$test_re awk '
   }
   END {
     for (f = 1; f <= nf; f++) for (p = 1; p + 5 <= n[f]; p++) if (S[f, p] == S[f, p + 5]) {
+      k = T[f, p]; for (i = 1; i < 6; i++) k = k "\034" T[f, p + i]
+      if ((path[f], k) in OLD) for (i = 0; i < 6; i++) X[f, p + i] = 1
+    }
+    for (f = 1; f <= nf; f++) for (p = 1; p <= n[f]; p++) if ((f, p) in X) S[f, p] = --xs
+    for (f = 1; f <= nf; f++) for (p = 1; p + 5 <= n[f]; p++) if (S[f, p] == S[f, p + 5]) {
       k = grp[f]; for (i = 0; i < 6; i++) k = k "\034" T[f, p + i]
       W[f, p] = k; OCC[k] = OCC[k] " " f ":" p
     }
@@ -80,7 +96,7 @@ printf '%s\n' "$diff" | TEST_RE=$test_re awk '
         occ = nocc; set = nset; len++
       }
     }
-  }' | sort -u -t $'\t' -k1,1 -k3 -k2,2n | while IFS=$'\t' read -r files len first; do
+  }' "$old" - | sort -u -t $'\t' -k1,1 -k3 -k2,2n | while IFS=$'\t' read -r files len first; do
   echo "$files: $len copied lines starting \"$first\". Fix: move the block into one shared test file and call it from each."
   [ -z "$log" ] || "$here/wf" warn-log "$log" dup-test-blocks final-review "$files: $first"
 done
