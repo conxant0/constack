@@ -12,7 +12,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | P1 | commit check narrows on helpers and skips full runs after a FAIL | none | done ae49f5cb |
 | P2 | fix round wording in /direct | P1 | done e0fabc60 |
 | F01 | narrowed run keeps a test file with a non-ASCII path | none | todo |
-| F02 | narrowed run keeps a test file with setup in its name | none | todo |
+| F02 | narrowed run keeps a test file with setup in its name | F01 | todo |
 
 ## Open questions
 
