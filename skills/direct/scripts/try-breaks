@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# try-breaks "<test command>" <patch>...: apply each patch alone, run the command from the repo root, put the code back.
+set -u
+cmd=$1; shift
+root=$(git rev-parse --show-toplevel)
+export PYTHONDONTWRITEBYTECODE=1
+for p in "$@"; do
+  abs=$(cd "$(dirname "$p")" && pwd)/$(basename "$p")
+  git -C "$root" apply "$abs"
+  if out=$(cd "$root" && bash -c "$cmd" </dev/null 2>&1); then
+    echo "missed $p"
+  else
+    echo "caught $p: $(grep -m1 -E '(^|[^A-Za-z])FAIL(ED)?[: ]' <<<"$out")"
+  fi
+  git -C "$root" apply -R "$abs"
+done
