@@ -16,7 +16,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 | F03 | old blocks reindented or renamed | none | done b2f6094e |
 | F04 | test paths holding a space | F03 | done acf2affd |
 | F05 | vi.mock calls not counted | F01, F02, F03, F04 | done 65d5a7ae |
-| F06 | fix per review subject with a prefix | none | todo |
+| F06 | fix per review subject with a prefix | none | doing |
 | F07 | old block in a changed file | none | blocked: dropped by owner |
 | F08 | blank line inside a vi.mock call | F07 | blocked: dropped by owner |
 
