@@ -45,4 +45,5 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 - 2026-12-08, F02 (final-review): skills/direct/scripts/test/check-red-green-fix-per-review-test.sh may change: add cases for US-1.AC2's markers
 - 2026-12-08, F03 (final-review): skills/direct/scripts/test/dup-test-blocks-test.sh may change: add cases for its AC
 - 2026-12-08, F04 (final-review): skills/direct/scripts/test/dup-test-blocks-test.sh may change: add cases for its AC
+- 2026-12-08, F05 (final-review): skills/direct/scripts/test/dup-test-blocks-test.sh may change: add cases for its AC
 
