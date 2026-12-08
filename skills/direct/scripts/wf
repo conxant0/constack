@@ -18,6 +18,7 @@
 #                            AC in <index dir>/spec.md in a part, and at most one not-done part per AC (a fix line
 #                            F<nn> may re-list an AC a done part holds). A trailing "; fixes: <note>" is neither files nor ACs;
 #                            a line with no AC ids says "none (<kind>)", kind removal, wording, test isolation or refactor.
+#                            A not-done "none (wording)" line whose fixes: names a Behaviour or Security finding is refused.
 #                            One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf gate <spec|index.md> [--final|--direct|--task]
 #                            Current branch is the file's Branch: and the tree is clean.
@@ -47,7 +48,9 @@
 #                            baseline failures. FAIL: Fix lines or OPEN is not none. Either verdict: no row says partly, a no row's Note starts "Mutation:", the Range end is a sha, an ancestor of head (default
 #                            HEAD), and nothing but tests, paths under docs/ and README.md, TODOS.md, DECISIONS.md or CHANGELOG.md changed since (every other *.md is product code); each such line names "Range end". Every "- " line under ## Behaviour
 #                            says "Common: yes|no (measured: ... <n> of <m>", and one saying "carried from <sha>" names a <file>:<line>
-#                            unchanged between that sha and the Range end. One file:line: problem. Fix: ... per line, exit 1 on any.
+#                            unchanged between that sha and the Range end. From review 4 on (3 or more "docs(review): <feature>
+#                            fix lines" commits in Base..Range end), a Behaviour finding without "money: yes" may not say
+#                            "Decided (fable)": the owner decides it. One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf verify-skill          The verify skill /final-review step 6b follows, run inside the repo under review: the repo's own
 #                            .claude/skills/verify/SKILL.md (absolute path), else the file git config constack.verify names if it
 #                            exists, else "none" (exit 0). Exit 1 with one "not run: verify skill missing: ... Fix: ..." line when
@@ -418,9 +421,25 @@ check_review() {
           if (match(t, /[^ ():,]+:[0-9]+/)) { path=substr(t, RSTART, RLENGTH); sub(/:[0-9]+$/, "", path) }
           printf "%d\t%s\t%s\t%s\n", FNR, sha, path, marker
         }' "$f")
+      rounds_cap "$f" "$root" "$spec" "$end"
     fi
   fi
   [ -z "$out" ] || { printf '%s\n' "$out"; exit 1; }
+}
+
+rounds_cap() { # rounds_cap <review.md> <root> <spec> <range end>: append to $out
+  local f=$1 root=$2 spec=$3 end=$4 feature base mb rounds n
+  feature=$(basename "$(dirname "$f")")
+  base=$(awk '/^Base:/ { gsub(/`/, ""); print $2; exit }' "$root/$spec" 2>/dev/null)
+  mb=$(git -C "$root" merge-base "${base:-none}" "$end" 2>/dev/null)
+  rounds=$(git -C "$root" log --format=%s "${mb:+$mb..}$end" | awk -v p="docs(review): $feature fix lines" 'index($0, p) == 1 { n++ } END { print n + 0 }')
+  [ "$rounds" -ge 3 ] || return 0
+  while read -r n; do
+    out="$out${out:+$'\n'}$f:$n: this is review $((rounds + 1)) of the branch, and this behaviour finding costs no money but was decided by Fable. Fix: from review 4 on, leave a finding that costs no money under OPEN for the owner and remove \"Decided (fable)\" from its line; write the owner's answer as \"Decided (owner): <answer>\"."
+  done < <(awk '
+    /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); notes=0; next }
+    /^### / { notes=(sec == "Behaviour" && $0 ~ /^### Notes *$/); next }
+    sec == "Behaviour" && !notes && /^- / && /Decided \(fable\)/ && tolower($0) !~ /money: yes/ { print FNR }' "$f")
 }
 
 verify_skill() {
@@ -462,7 +481,9 @@ parts() {
       t=$0; sub(/^- [^:]*:/, "", t); sub(/; *files:.*/, "", t)
       if (t !~ AC && t ~ /^ *none/) { wr=t; gsub(/^ +| +$/, "", wr); kd=""
         if (match(wr, /^none *\(/)) { kd=substr(wr, RLENGTH + 1); sub(/\).*/, "", kd) }
-        if (kd != "removal" && kd != "wording" && kd != "test isolation" && kd != "refactor") { printf "%s:%d: %s says %s, but a line with no AC ids needs one of the kinds removal, wording, test isolation or refactor. Fix: write none (removal), none (wording), none (test isolation) or none (refactor), or list the AC ids it delivers.\n", f, FNR, id, wr; bad=1 } }
+        if (kd != "removal" && kd != "wording" && kd != "test isolation" && kd != "refactor") { printf "%s:%d: %s says %s, but a line with no AC ids needs one of the kinds removal, wording, test isolation or refactor. Fix: write none (removal), none (wording), none (test isolation) or none (refactor), or list the AC ids it delivers.\n", f, FNR, id, wr; bad=1 }
+        fx=$0; if (match(fx, /; *fixes:.*/)) fx=tolower(substr(fx, RSTART)); else fx=""
+        if (kd == "wording" && !isdone[id] && fx ~ /behaviou?r|security/) { printf "%s:%d: %s fixes a review finding with new wording only, which no test holds and the next review probes again. Fix: give the finding a new AC and list it on this line, or move it to the spec'"'"'s Out of Scope with a TODOS.md entry and delete this line and its row (decide.md, Preferences 2).\n", f, FNR, id; bad=1 } }
       while (match(t, AC)) { a=substr(t, RSTART, RLENGTH); t=substr(t, RSTART + RLENGTH)
         in_[a]=id; n[id]++
         if (isdone[id]) continue
