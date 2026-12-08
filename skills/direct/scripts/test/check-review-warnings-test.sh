@@ -104,7 +104,7 @@ for where in finding note; do
   [ $rc = 1 ] || bad "US-1.AC1 [$where] exit $rc, want 1: $out"
   grep -qF "$F:$(lno "$B"): Behaviour line has no measured count. $fixC" <<<"$out" || bad "US-1.AC1 [$where] line: $out"
 done
-G='- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither'
+G='- a.sh:3: empty input prints nothing. Kind: parts disagree. Common: no (measured: 0 of 12 callers). neither'
 review_beh "$head" "$G" '### Notes' "$G"
 out=$("$wf" check-review "$F"); rc=$?
 [ $rc = 0 ] || bad "US-1.AC1 [counted] exit $rc, want 0: $out"
@@ -138,11 +138,11 @@ review_beh "$E" 'none' '### Notes' "$C"
 out=$("$wf" check-review "$F"); rc=$?
 [ $rc = 1 ] || bad "US-1.AC4 [changed] exit $rc, want 1: $out"
 grep -qF "$F:$(lno "$C"): note carried from $S cites a.sh, which changed between $S and the reviewed commit ${E:0:9}. Fix: re-run the note's probe and paste its output, or drop the note. After a re-run, drop \"carried from $S\" from the line." <<<"$out" || bad "US-1.AC4 [fix text] line: $out"
-P='- a.sh:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither. Probe: `cat a.sh` -> 2'
+P='- a.sh:3: empty input prints nothing. Kind: parts disagree. Common: no (measured: 0 of 12 callers). neither. Probe: `cat a.sh` -> 2'
 review_beh "$E" 'none' '### Notes' "$P"
 out=$("$wf" check-review "$F"); rc=$?
 [ $rc = 0 ] || bad "US-1.AC4 [re-run, marker dropped] exit $rc, want 0: $out"
-U="- \`a.sh\`:3: empty input prints nothing. Common: no (measured: 0 of 12 callers). neither. Carried from $T"
+U="- \`a.sh\`:3: empty input prints nothing. Kind: parts disagree. Common: no (measured: 0 of 12 callers). neither. Carried from $T"
 review_beh "$E" 'none' '### Notes' "$U"
 out=$("$wf" check-review "$F"); rc=$?
 [ $rc = 0 ] || bad "US-1.AC2 [unchanged] exit $rc, want 0: $out"
