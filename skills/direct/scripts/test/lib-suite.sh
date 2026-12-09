@@ -63,3 +63,11 @@ suite_kill_all() {
   done
   return 0
 }
+
+suite_run_log() {
+  echo "$(cd "$1" && cd "$(git rev-parse --git-common-dir)" && pwd -P)/suite-runs.tsv"
+}
+
+suite_log_lines() {
+  if [ -f "$1" ]; then wc -l < "$1" | tr -d ' '; else echo 0; fi
+}
