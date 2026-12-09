@@ -77,8 +77,13 @@ lane_clean() {
 
 lanes="full clean"
 suite_lock_take "$root" || exit 2
+state=$(suite_code_state "$root")
+began=$(suite_now)
 lane_full & wait
+suite_record "$root" full "$began" "$(suite_now)" "$suite_waited" "$state" "$(cat "$tmp/full.rc" 2> /dev/null || echo 2)" "$cmd"
+began=$(suite_now)
 lane_clean & wait
+suite_record "$root" clean-checkout "$began" "$(suite_now)" 0 "${state%%$'\t'*}"$'\t''dirty: no' "$(cat "$tmp/clean.rc" 2> /dev/null || echo 2)" "$cmd"
 suite_lock_release
 
 status=0

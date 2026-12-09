@@ -28,6 +28,7 @@ suite_lock_take() {
     return 2
   }
   lock=$common/suite-lock
+  suite_waited=0
   until mkdir "$lock" 2> /dev/null; do
     pid=$(cat "$lock/pid" 2> /dev/null)
     case $pid in
@@ -47,6 +48,7 @@ suite_lock_take() {
       return 2
     fi
     sleep 1
+    suite_waited=$((SECONDS - start))
   done
   echo $$ > "$lock/pid"
   echo "$top" > "$lock/top"
@@ -58,4 +60,19 @@ suite_lock_release() {
   [ -n "${suite_lock_dir:-}" ] || return 0
   [ "$(cat "$suite_lock_dir/pid" 2> /dev/null)" != $$ ] || rm -rf "$suite_lock_dir"
   suite_lock_dir=
+}
+
+suite_now() { date -u '+%Y-%m-%dT%H:%M:%SZ'; }
+
+suite_code_state() {
+  local dirty=no
+  [ -z "$(git -C "$1" status --porcelain 2> /dev/null)" ] || dirty=yes
+  printf '%s\tdirty: %s' "$(git -C "$1" rev-parse -q --verify HEAD 2> /dev/null || echo none)" "$dirty"
+}
+
+suite_record() {
+  local log
+  log=$(cd "$1" 2> /dev/null && cd "$(git rev-parse --git-common-dir 2> /dev/null)" && pwd -P)/suite-runs.tsv
+  { printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$3" "$4" "$5" "$2" "$6" "$7" "$1" "$8" >> "$log"; } 2> /dev/null ||
+    echo "WARN suite: the run record was not written to $log. Fix: make $log a file you can write (move away what is in its place); the next full run then leaves its record."
 }
