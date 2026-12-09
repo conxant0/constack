@@ -48,8 +48,8 @@ suite_lock_take() {
       return 2
     fi
     sleep 1
+    suite_waited=$((SECONDS - start))
   done
-  suite_waited=$((SECONDS - start))
   echo $$ > "$lock/pid"
   echo "$top" > "$lock/top"
   date '+%Y-%m-%d %H:%M:%S' > "$lock/since"
@@ -67,7 +67,7 @@ suite_now() { date -u '+%Y-%m-%dT%H:%M:%SZ'; }
 suite_code_state() {
   local dirty=no
   [ -z "$(git -C "$1" status --porcelain 2> /dev/null)" ] || dirty=yes
-  printf '%s\tdirty: %s' "$(git -C "$1" rev-parse HEAD 2> /dev/null || echo none)" "$dirty"
+  printf '%s\tdirty: %s' "$(git -C "$1" rev-parse -q --verify HEAD 2> /dev/null || echo none)" "$dirty"
 }
 
 suite_record() {
