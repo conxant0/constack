@@ -5,7 +5,9 @@ index=${1:-}
 [ -f "$index" ] || { echo "ERROR ${index:-suite}: no such index file. Fix: pass the path of an existing index.md: suite <index.md>."; exit 2; }
 suite_test_command "$index" || exit 2
 suite_lock_take "$root" || exit 2
+state=$(suite_code_state "$root") began=$(suite_now)
 cd "$root" && bash -c "$cmd"
 rc=$?
+suite_record "$root" single "$began" "$(suite_now)" "$suite_waited" "$state" "$rc" "$cmd"
 suite_lock_release
 exit $rc
