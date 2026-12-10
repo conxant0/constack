@@ -175,24 +175,23 @@ R=$v/docs/work/x/review.md
 review ""; expect "check-review clean PASS" 0 "" check-review "$R"
 git -C "$v" add -A; git -C "$v" commit -qm "docs(review): x pass"
 expect "check-review: review commit after the range is fine" 0 "" check-review "$R"
-review 's/^| US-1.AC2 | def (guard) | yes |/| US-1.AC2 | def | partly |/;s/^| US-2.AC1 .*//'
-expect "check-review: missing AC row, weak test" 1 "$R:14: US-1.AC2 says \"partly\" under Test checks the AC. Fix: grade the row yes or no (step 4): no when a production change makes the AC false and its tests still pass, else yes.
-$R:9: US-2.AC1 (spec.md:18) has no row in the AC table. Fix: judge it (step 4) and add its row; a PASS needs every AC." check-review "$R"
-review 's/^| US-1.AC1, AC1b | abc | yes | |/| US-1.AC1-AC2 | abc | yes | |/'
-expect "check-review: hyphen range" 0 "" check-review "$R"
-review 's/^| US-1.AC2 | def (guard) | yes | |/| US-1.AC2 | def | no | waived, flaky |/'
-expect "check-review: waiver without a date does not count" 1 "$R:14: US-1.AC2 says \"no\" under Test checks the AC, but Verdict is PASS. Fix: set Verdict: FAIL and write an F ticket for it (step 8).
-$R:14: US-1.AC2 says \"no\" under Test checks the AC, but its Note does not start with \"Mutation:\". Fix: start the Note with \"Mutation: <patch file beside this review>; <the test command that still passed>\", or grade the row yes." check-review "$R"
+review '/^## Acceptance criteria/,/^## Full suite/{/^## Full suite/!d;}'
+expect "check-review: a PASS review without an AC table" 0 "" check-review "$R"
+RED='s/^## Acceptance criteria$/## Red commits/;/^|---/d;/^| AC /d;/^| US-1/d'
+review "$RED;s/^| US-2.AC1 .*/US-2.AC1: no red or guard commit/"
+expect "check-review: a PASS review that lists a missing red commit" 1 "$R:11: Red commits is not none, but Verdict is PASS. Fix: set Verdict: FAIL and write a fix line listing each AC named there (step 7)." check-review "$R"
+review "$RED;s/^| US-2.AC1 .*/none/"
+expect "check-review: a PASS review whose Red commits is none" 0 "" check-review "$R"
 review '/^## Fix lines/,$d'
 expect "check-review: older review with no Fix lines or OPEN section" 0 "" check-review "$R"
 review 's/^`true`: pass/`true`: fail (2 baseline)/;/^## Fix lines/{n;n;s/none/F01 a: fixes US-1.AC2/;}'
-expect "check-review: baseline suite fail is not judged; fix tickets are" 1 "$R:50: Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 8 builds them), or mark a declined structure finding declined and remove its fix line." check-review "$R"
+expect "check-review: baseline suite fail is not judged; fix tickets are" 1 "$R:50: Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 7 builds them), or mark a declined structure finding declined and remove its fix line." check-review "$R"
 review '/^## OPEN/{n;n;s/none./Should x be y?/;}'
-expect "check-review: PASS with OPEN" 1 "$R:54: OPEN is not none, but Verdict is PASS. Fix: set Verdict: FAIL and stop: OPEN items are the user's (step 8)." check-review "$R"
+expect "check-review: PASS with OPEN" 1 "$R:54: OPEN is not none, but Verdict is PASS. Fix: set Verdict: FAIL and stop: OPEN items are the user's (step 7)." check-review "$R"
 review 's/^Verdict: PASS/Verdict: PASS (overruled by hand: J 2026-11-21)/;/^## OPEN/{n;n;s/none./Should x be y?/;}'
 expect "check-review: overruled PASS may keep OPEN" 0 "" check-review "$R"
 review 's/^not run: no verify skill/US-1.AC1: fail, got 3/'
-expect "check-review: PASS with a verify fail" 1 "$R:46: Verify row says fail, but Verdict is PASS. Fix: set Verdict: FAIL and write an F ticket citing this row (step 8)." check-review "$R"
+expect "check-review: PASS with a verify fail" 1 "$R:46: Verify row says fail, but Verdict is PASS. Fix: set Verdict: FAIL and write an F ticket citing this row (step 7)." check-review "$R"
 review ""; git -C "$v" add -A; git -C "$v" commit -q --allow-empty -m "docs(review): again"; echo c > "$v/src/a.py"; git -C "$v" commit -qam later
 expect "check-review: stale PASS" 1 "$R:5: src/a.py changed since the Range end ${end:0:9}. Fix: re-run /final-review docs/work/x/spec.md (a delta run covers only these)." check-review "$R"
 expect "check-review: explicit head" 0 "" check-review "$R" HEAD~1
@@ -204,7 +203,7 @@ git -C "$v" checkout -q -f -b rebased "$end~1"; echo z > "$v/src/z.py"; git -C "
 expect "check-review: rebased branch" 1 "$R:5: Range end ${end:0:9} is not an ancestor of HEAD. Fix: re-run /final-review docs/work/x/spec.md at this branch." check-review "$R"
 git -C "$v" checkout -q -f main
 review 's/^Verdict: PASS/Verdict: FAIL/'
-expect "check-review: FAIL with nothing to do" 1 "$R:3: Verdict is FAIL, but Fix lines and OPEN are both none. Fix: list the F lines step 8 writes, or the OPEN items for the user.
+expect "check-review: FAIL with nothing to do" 1 "$R:3: Verdict is FAIL, but Fix lines and OPEN are both none. Fix: list the F lines step 7 writes, or the OPEN items for the user.
 $R:5: src/a.py changed since the Range end ${end:0:9}. Fix: re-run /final-review docs/work/x/spec.md (a delta run covers only these)." check-review "$R"
 review 's/^Verdict: PASS/Verdict: FAIL/;/^## Fix lines/{n;n;s/none/F01 a: fixes US-1.AC2/;}'
 expect "check-review: FAIL with a ticket, fresh" 0 "" check-review "$R" HEAD~1

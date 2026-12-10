@@ -48,8 +48,8 @@ rv() {
   [ "$rc" = "$2" ] && [ "$out" = "$3" ] || { printf 'FAIL US-5.AC2 %s: exit %s, got:\n%s\nwant (exit %s):\n%s\n' "$1" "$rc" "$out" "$2" "$3"; fail=1; }
 }
 review PASS 'Fix lines' 'F01 a: fixes US-1.AC2'
-rv "PASS with a fix line" 1 "$R:15: Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 8 builds them), or mark a declined structure finding declined and remove its fix line."
+rv "PASS with a fix line" 1 "$R:15: Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 7 builds them), or mark a declined structure finding declined and remove its fix line."
 review FAIL 'Fix lines' none
-rv "FAIL with nothing to do" 1 "$R:3: Verdict is FAIL, but Fix lines and OPEN are both none. Fix: list the F lines step 8 writes, or the OPEN items for the user."
+rv "FAIL with nothing to do" 1 "$R:3: Verdict is FAIL, but Fix lines and OPEN are both none. Fix: list the F lines step 7 writes, or the OPEN items for the user."
 
 [ $fail = 0 ] && echo "OK drop-build-wf-test"; exit $fail

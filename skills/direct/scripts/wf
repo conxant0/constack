@@ -41,17 +41,15 @@
 #   wf size <index.md> [head] Non-test files changed in Base...head that cross 1000 lines, or were already
 #                            over 1000 and grew by more than 100. One path: before -> after per file, exit 1 on any.
 #   wf check-review <review.md> [head]
-#                            /final-review's review.md agrees with itself. PASS: every spec AC has a row
-#                            (rows like "US-1.AC1 to AC4, AC6" or "US-3.AC1-AC4" count), no row says no under Test checks
-#                            the AC, no Verify row says fail or not run, no Verify line starts "not run:" but "not run: no verify skill" (optionally followed by " ", "(" or "."), Fix lines and OPEN are none or absent (an "overruled by hand" PASS may keep
+#                            /final-review's review.md agrees with itself. PASS: Red commits is none or absent, no Verify row says fail or not run, no Verify line starts "not run:" but "not run: no verify skill" (optionally followed by " ", "(" or "."), Fix lines and OPEN are none or absent (an "overruled by hand" PASS may keep
 #                            OPEN; an old "## Fix tickets" heading is not read). Full suite is not judged: a PASS may record
-#                            baseline failures. FAIL: Fix lines or OPEN is not none. Either verdict: no row says partly, a no row's Note starts "Mutation:", the Range end is a sha, an ancestor of head (default
+#                            baseline failures. FAIL: Fix lines or OPEN is not none. Either verdict: the Range end is a sha, an ancestor of head (default
 #                            HEAD), and nothing but tests, paths under docs/ and README.md, TODOS.md, DECISIONS.md or CHANGELOG.md changed since (every other *.md is product code); each such line names "Range end". Every "- " line under ## Behaviour
 #                            says "Common: yes|no (measured: ... <n> of <m>", and one saying "carried from <sha>" names a <file>:<line>
 #                            unchanged between that sha and the Range end. From review 4 on (3 or more "docs(review): <feature>
 #                            fix lines" commits in Base..Range end), a Behaviour finding without "money: yes" may not say
 #                            "Decided (fable)": the owner decides it. One file:line: problem. Fix: ... per line, exit 1 on any.
-#   wf verify-skill          The verify skill /final-review step 6b follows, run inside the repo under review: the repo's own
+#   wf verify-skill          The verify skill /final-review step 5b follows, run inside the repo under review: the repo's own
 #                            .claude/skills/verify/SKILL.md (absolute path), else the file git config constack.verify names if it
 #                            exists, else "none" (exit 0). Exit 1 with one "not run: verify skill missing: ... Fix: ..." line when
 #                            that config names a missing file, or is unset while git tracks files under .claude/skills/verify/.
@@ -325,12 +323,11 @@ check_review() {
   doneids=$(tickets "$(dirname "$f")/index.md" 2>/dev/null | awk -F'\t' '$3 ~ /^done / {printf "%s ", $1}')
   root=$(git -C "$(dirname "$f")" rev-parse --show-toplevel 2>/dev/null) || { echo "$f: not in a git repo"; exit 2; }
   spec=$(awk '/^Spec:/ { gsub(/`/, ""); print $2; exit }' "$f")
-  out=$(awk -v f="$f" -v logf="$log" -v doneids="$doneids" -v spec="$root/$spec" -v specname="$(basename "${spec:-spec.md}")" -v AC='US-[0-9]+[.]AC[0-9]+[a-z]?' '
+  out=$(awk -v f="$f" -v logf="$log" -v doneids="$doneids" -v AC='US-[0-9]+[.]AC[0-9]+[a-z]?' '
     function p(n, msg) { printf "%s:%d: %s\n", f, n, msg }
     function first(sec, want) { return !(sec in at) || tolower(body[sec]) ~ ("^" want) }
     FILENAME == logf { if ($0 != "") lg[++nl]=$0; next }
     BEGIN { n=split(doneids, d, " "); for (i=1; i<=n; i++) done[d[i]]=1 }
-    NR == FNR && FILENAME == spec { if (match($0, "^- " AC ":")) { id=substr($0, 3, RLENGTH - 3); sids[++ns]=id; sln[id]=FNR }; next }
     /^Verdict:/ && !vln { vln=FNR; verdict=$2; overruled=($0 ~ /overruled by hand/) }
     /^Range:/ && !rln { rln=FNR }
     /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); at[sec]=FNR; notes=0; next }
@@ -353,47 +350,28 @@ check_review() {
       if (l !~ /kind: (no way forward|parts disagree|false reply|charge with no result|ask repeated|bad data left)/) p(FNR, "Note has no kind. Fix: write \"Kind: <kind>\" on this line, one of: no way forward, parts disagree, false reply, charge with no result, ask repeated, bad data left (references/behaviour.md, Sort).")
       else if (l ~ /caused by this branch/ && l ~ /kind: (no way forward|false reply)/) p(FNR, "Note is caused by this branch and its kind is no way forward or false reply. Fix: move it to ## Behaviour as a finding; it fails the verdict.")
     }
-    sec == "Acceptance criteria" && /^\| *US-/ {
-      split($0, cell, "|"); gsub(/-AC/, " to AC", cell[2]); n=split(cell[2], tk, /[ ,]+/); story=""; last=""
-      for (i=1; i<=n; i++) {
-        t=tk[i]
-        if (t ~ /^US-[0-9]+[.]AC[0-9]+[a-z]?$/) { story=t; sub(/[.].*/, "", story); id=t }
-        else if (t ~ /^AC[0-9]+[a-z]?$/ && story != "") id=story "." t
-        else if (t == "to") { range=1; continue }
-        else continue
-        row[id]=1
-        if (range && last != "") { lo=last; sub(/.*AC/, "", lo); hi=id; sub(/.*AC/, "", hi); for (k=lo+0; k<=hi+0; k++) num[story, k]=1 }
-        range=0; last=id
-      }
-      w=cell[4]; gsub(/^ +| +$/, "", w)
-      x=cell[2]; gsub(/^ +| +$/, "", x)
-      if (tolower(w) == "partly") p(FNR, x " says \"" w "\" under Test checks the AC. Fix: grade the row yes or no (step 4): no when a production change makes the AC false and its tests still pass, else yes.")
-      if (verdict == "PASS" && tolower(w) == "no") p(FNR, x " says \"" w "\" under Test checks the AC, but Verdict is PASS. Fix: set Verdict: FAIL and write an F ticket for it (step 8).")
-      if (tolower(w) == "no" && cell[5] !~ /^ *Mutation:/) p(FNR, x " says \"" w "\" under Test checks the AC, but its Note does not start with \"Mutation:\". Fix: start the Note with \"Mutation: <patch file beside this review>; <the test command that still passed>\", or grade the row yes.")
-    }
     sec == "Verify" && $0 ~ "^(### )?US-[0-9]+[.]AC[^:]*: *(fail|not run)" && verdict == "PASS" {
       w=$0; sub(/^[^:]*: */, "", w); w=(w ~ /^fail/) ? "fail" : "not run"
-      p(FNR, "Verify row says " w ", but Verdict is PASS. Fix: " (w == "fail" ? "set Verdict: FAIL and write an F ticket citing this row (step 8)." : "put it under OPEN and set Verdict: FAIL; the user decides (step 6b)."))
+      p(FNR, "Verify row says " w ", but Verdict is PASS. Fix: " (w == "fail" ? "set Verdict: FAIL and write an F ticket citing this row (step 7)." : "put it under OPEN and set Verdict: FAIL; the user decides (step 5b)."))
     }
     sec == "Verify" && /^not run:/ && verdict == "PASS" && $0 != "not run: no verify skill" && $0 !~ /^not run: no verify skill[ (.]/ {
-      p(FNR, "Verify says the verify skill did not run (\"" $0 "\"), but Verdict is PASS. Fix: put that line under OPEN and set Verdict: FAIL; the user decides (step 6b). Only \"not run: no verify skill\" leaves a PASS standing.")
+      p(FNR, "Verify says the verify skill did not run (\"" $0 "\"), but Verdict is PASS. Fix: put that line under OPEN and set Verdict: FAIL; the user decides (step 5b). Only \"not run: no verify skill\" leaves a PASS standing.")
     }
     END {
       if (nis > 3) p(isln, "In short has " nis " bullets, limit 3. Fix: keep the verdict, the owner'"'"'s next step and one thing worth a look, and delete the rest.")
       if (!vln) { p(1, "missing \"Verdict:\" line. Fix: write review.md from assets/review-template.md."); exit }
       if (verdict == "PASS") {
-        for (i=1; i<=ns; i++) { id=sids[i]; nm=id; sub(/.*AC/, "", nm); st=id; sub(/[.].*/, "", st)
-          if (!(id in row) && !num[st, nm + 0]) p(at["Acceptance criteria"] ? at["Acceptance criteria"] : 1, id " (" specname ":" sln[id] ") has no row in the AC table. Fix: judge it (step 4) and add its row; a PASS needs every AC.") }
-        if (!first("Fix lines", "none")) p(bln["Fix lines"] ? bln["Fix lines"] : 1, "Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 8 builds them), or mark a declined structure finding declined and remove its fix line.")
-        if (!overruled && !first("OPEN", "none")) p(bln["OPEN"] ? bln["OPEN"] : 1, "OPEN is not none, but Verdict is PASS. Fix: set Verdict: FAIL and stop: OPEN items are the user'"'"'s (step 8).")
+        if (!first("Red commits", "none")) p(bln["Red commits"] ? bln["Red commits"] : 1, "Red commits is not none, but Verdict is PASS. Fix: set Verdict: FAIL and write a fix line listing each AC named there (step 7).")
+        if (!first("Fix lines", "none")) p(bln["Fix lines"] ? bln["Fix lines"] : 1, "Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 7 builds them), or mark a declined structure finding declined and remove its fix line.")
+        if (!overruled && !first("OPEN", "none")) p(bln["OPEN"] ? bln["OPEN"] : 1, "OPEN is not none, but Verdict is PASS. Fix: set Verdict: FAIL and stop: OPEN items are the user'"'"'s (step 7).")
       } else if (first("Fix lines", "none") && first("OPEN", "none"))
-        p(vln, "Verdict is FAIL, but Fix lines and OPEN are both none. Fix: list the F lines step 8 writes, or the OPEN items for the user.")
+        p(vln, "Verdict is FAIL, but Fix lines and OPEN are both none. Fix: list the F lines step 7 writes, or the OPEN items for the user.")
       for (i=1; i<=nl; i++) { L=lg[i]; g=0
         for (j=1; j<=ncw && !g; j++) if (index(cw[j], L) == 1 && substr(cw[j], length(L) + 1) ~ /^ (real|false alarm): .+/) g=j
         if (!g) p(at["Check warnings"] ? at["Check warnings"] : 1, "check warning not graded: " L ". Fix: add \"- " L " real: <reason> (F<nn>)\" or \"- " L " false alarm: <reason>\" under ## Check warnings.")
         else if (substr(cw[g], length(L) + 1) ~ /^ real: / && match(cw[g], /\(fixed in [^)]+\)$/) ) { if (!(substr(cw[g], RSTART + 10, RLENGTH - 11) in done)) p(cwln[g], "check warning fixed-in names no done ticket: " L ". Fix: name a ticket the index records done, or grade it real: <reason> (F<nn>) with a fix ticket.") }
-        else if (substr(cw[g], length(L) + 1) ~ /^ real: / && substr(cw[g], length(L) + 1) !~ /^ real: .+\(F[0-9]+\)/) p(cwln[g], "check warning graded real names no fix ticket: " L ". Fix: end the row with (F<nn>), the fix ticket step 8 writes for it.") }
-    }' $([ -n "$spec" ] && [ -r "$root/$spec" ] && printf '%q' "$root/$spec") ${lf[@]+"${lf[@]}"} "$f")
+        else if (substr(cw[g], length(L) + 1) ~ /^ real: / && substr(cw[g], length(L) + 1) !~ /^ real: .+\(F[0-9]+\)/) p(cwln[g], "check warning graded real names no fix ticket: " L ". Fix: end the row with (F<nn>), the fix ticket step 7 writes for it.") }
+    }' ${lf[@]+"${lf[@]}"} "$f")
   [ -n "$spec" ] && [ -r "$root/$spec" ] || out="$out${out:+$'\n'}$f:1: Spec: ${spec:-(none)} cannot be read from $root. Fix: set Spec: to the spec path from the repo root."
   if grep -q '^Verdict:' "$f"; then
     ln=$(grep -n -m1 '^Range:' "$f" | cut -d: -f1)

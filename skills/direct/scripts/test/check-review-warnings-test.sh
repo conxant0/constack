@@ -59,7 +59,7 @@ out=$("$wf" check-review "$R/docs/work/f/review.md")
 printf '%s\n%s\n' "$L1" "$L2" > "$R/docs/work/f/check-warnings.log"
 review "- $L1 real: states the length rule US-3.AC1 carries" "- $L2 real: guard proves nothing (F02)"
 out=$("$wf" check-review "$R/docs/work/f/review.md")
-grep -qF "check warning graded real names no fix ticket: $L1. Fix: end the row with (F<nn>), the fix ticket step 8 writes for it." <<<"$out" || bad "AC11 L1 not named: $out"
+grep -qF "check warning graded real names no fix ticket: $L1. Fix: end the row with (F<nn>), the fix ticket step 7 writes for it." <<<"$out" || bad "AC11 L1 not named: $out"
 ! grep -qF "names no fix ticket: $L2" <<<"$out" || bad "AC11 flagged L2 that names F02: $out"
 ! grep -qF 'check warning not graded' <<<"$out" || bad "AC11 real rows counted as ungraded: $out"
 

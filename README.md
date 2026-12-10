@@ -22,7 +22,7 @@ The table is the full flow, for a change on the risk list (a new route, table, m
 | 1 | `/grill-me` | conversation only |
 | 2 | `/spec` (same session) | `docs/work/<feature>/spec.md` |
 | 3 | `/clear`, `/direct <spec>`: any size, no tickets; up to 6 ACs in one session, above that helpers build the index's parts in parallel worktrees | `index.md` (Open questions, parts) + merged, reviewed code |
-| 4 | `/clear`, `/encode-comments <Base>`, then `/clear`, `/final-review <spec>` | added comments deleted; `review.md`; fix lines on FAIL, then `/direct <spec>`; a FAIL with only test fixes is built and reviewed again in the same session |
+| 4 | `/clear`, `/encode-comments <Base>`, then `/clear`, `/final-review <spec>` | added comments deleted; `review.md`; fix lines on FAIL, then `/direct <spec>` |
 | 5 | `/pr` (`/babysit` runs it on PASS) | draft PR, opened without a preview; review it on GitHub |
 
 Every stage after `/spec` starts fresh and reads only the files. Each acceptance criterion needs a `test(US-n.ACm): red` commit that fails before the code exists; `scripts/check-red-green.sh` and `/final-review` enforce it.
