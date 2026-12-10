@@ -7,7 +7,7 @@ argument-hint: "[base branch, defaults to the spec's Base: or wf base]"
 
 # /pr
 
-A reviewer reads only the title and three short sections: what this does, how it works, and what the author needs from them. Everything else sits in one Details fold.
+A reviewer reads only the title and up to three short sections: what this does, how it works, and, only when there is a real question, what the author needs from them. Everything else sits in one Details fold.
 
 ## Hard rules
 
@@ -27,7 +27,7 @@ A reviewer reads only the title and three short sections: what this does, how it
    3. *Check each feature.* Run its tests, compare a snapshot, or read the call site and say why its behaviour holds. Write what changes for it: `nothing`, `intended: <change>`, `side effect: <change>` (one the PR did not set out to make; also name it under What I need from you), or `unknown: <why it could not be checked>`.
    Done when every grep hit sits under a feature row whose Proof names the check and the changed code it uses (with a path). With no feature outside the spec, write one `No other features` row whose Proof is the grep and its 0.
    **Open PRs.** For each open PR into the base other than this branch's own (`gh pr list --base <base> --state open --json number,headRefName`), fetch its head and run `git merge-tree --write-tree --name-only --no-messages origin/<head> HEAD`. Exit 1 is a conflict, and the lines after the tree id are its files. Write the result on one `**Open PRs:**` line: `#a, #b into <base>: no conflicts`, `#n conflicts: <files>` for each conflicting PR, or `none open into <base>` with the empty `gh pr list`.
-3. **Draft** in this shape. Only the title and the three sections above the fold show; everything else goes in the one `<details><summary>Details</summary>` fold (omit any part of the fold that would be empty, except Other features affected: with none, it holds the `No other features` row). A staging-only banner from `~/.claude/checks/pr.md` (a line starting `> `) may sit above `## What this does`.
+3. **Draft** in this shape. Only the title and the sections above the fold show; everything else goes in the one `<details><summary>Details</summary>` fold (omit any part of the fold that would be empty, except Other features affected: with none, it holds the `No other features` row). A staging-only banner from `~/.claude/checks/pr.md` (a line starting `> `) may sit above `## What this does`.
 
    ````
    Title: type(scope): imperative summary
@@ -44,7 +44,7 @@ A reviewer reads only the title and three short sections: what this does, how it
    ```
 
    ## What I need from you
-   1-3 questions the reviewer can answer. Each side effect from Other features affected is named by its feature in one of them.
+   Only when the author needs an answer: 1-3 decisions the reviewer can make that the author cannot settle alone, such as a side effect to accept or a choice the diff leaves open. Each side effect from Other features affected is named by its feature in one of them. Never a test step the author can run, and never filler. With nothing to ask, leave the whole section out.
 
    <details><summary>Details</summary>
 
@@ -80,7 +80,7 @@ A reviewer reads only the title and three short sections: what this does, how it
    </details>
    ````
 
-   The reviewer reads only the title and the three sections above the fold, so those say what the PR does and what is asked, and nothing else. Name the cost before, never "Fix bug". Skip preambles.
+   The reviewer reads only the title and the sections above the fold, so those say what the PR does and what is asked, and nothing else. Name the cost before, never "Fix bug". Skip preambles.
 
    **How it works.** 1-2 friendly pseudocode blocks, each with one caption line above it and at most 12 lines inside its fences. Numbered steps in plain English. Use a function, file or field name only when the reader needs it, and say in a few words what it is. Write the message a user sees, never an exit code. No Mermaid. For a fix, a step can say what used to happen and what happens now.
 
@@ -89,6 +89,6 @@ A reviewer reads only the title and three short sections: what this does, how it
    **Code diff.** The real diff minus docs, so a reviewer can read the code without spec and plan noise: `git diff <base>...HEAD -- . ':(exclude)docs/**' ':(exclude)*.md'`. Put its `--stat` first, then the diff in a ````` ````diff ````` block (four backticks, so backticks inside the diff can't close it). GitHub caps a body at 65,536 characters: if the diff would push past about 60,000, keep only the `--stat` and write "Diff too large to inline, see Files changed."
 
    **Door.** Spell out what a revert does or does not undo, every time, so a reader who has never heard "one-way door" still gets it. These are always one-way, whatever the diff looks like: migrations, charges, anything that emails or notifies a user, anything sent to an external service, and anything the repo's `CLAUDE.md` or `~/.claude/checks/pr.md` calls one-way. A feature flag stays two-way only until the first write lands in the new format.
-4. **Verify the draft.** Apply the humanizer skill's rules to the title and the three sections above the fold, without changing what they say. Grep the title and body for em dashes (`grep -nP '\x{2014}'`), and apply every check in `~/.claude/checks/pr.md` if it exists. Re-read the body against the diff and delete every claim the diff does not support; check each pseudocode block names only functions, files and components that exist in the diff. Other features affected rows name code outside the diff: check each path exists and re-run each search whose count you wrote. Check the door against the one-way list. Write the body to its scratchpad file and run `~/.claude/skills/pr/scripts/check-affected <file>`: apply each `Fix:` and re-run, at most 2 tries; if it still fails, stop without pushing and show the user what fails. The greps cover the prose, not the Code diff block, but flag any em dash on an added (`+`) line.
+4. **Verify the draft.** Apply the humanizer skill's rules to the title and the sections above the fold, without changing what they say. Grep the title and body for em dashes (`grep -nP '\x{2014}'`), and apply every check in `~/.claude/checks/pr.md` if it exists. Re-read the body against the diff and delete every claim the diff does not support; check each pseudocode block names only functions, files and components that exist in the diff. Other features affected rows name code outside the diff: check each path exists and re-run each search whose count you wrote. Check the door against the one-way list. Write the body to its scratchpad file and run `~/.claude/skills/pr/scripts/check-affected <file>`: apply each `Fix:` and re-run, at most 2 tries; if it still fails, stop without pushing and show the user what fails. The greps cover the prose, not the Code diff block, but flag any em dash on an added (`+`) line.
 5. **Ship.** Run `git push -u origin HEAD`, then either `gh pr create --draft --base <base> --title ... --body-file <tmp>`, or `gh pr edit <n> --title ... --body-file <tmp>` when a PR already exists. Write the body file in the scratchpad.
 6. **Report.** Give the title and the PR URL, and the split proposal from step 2 if there is one. Only if the body says `pending` or `not covered`, add: "Next: open a session in this worktree and run `/security-review`. It diffs against `main`, so if its file list is wider than `git diff --name-only origin/<base>...HEAD`, review that range by hand."
