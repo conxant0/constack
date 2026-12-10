@@ -259,8 +259,8 @@ Leave on. Its SubagentStart hook injects into every subagent (~3 KB each). Skill
 ## A trim check before a spec is approved (2026-12-10)
 - Measured on one app spec: 14 criteria against a plan that guessed one day. A read of the spec and the code after approval found two cuts, and the owner took both: 13 criteria, five of them smaller, and no new write to stored data. The grill had priced every item added on purpose; the extra came from one answer that sounded like a detail and forced a write to the saved record.
 - /spec step 4 dispatches a trim check beside the builder check when the spec has more than 6 criteria (the size above which /direct stops building in one session). It reads the spec and the code, sorts each criterion as needed, reuse or extra, and returns at most 5 cuts, each with the cheaper version, what the user loses, and any approved screen it touches. The owner marks each cut take or keep in the one question round.
-- `wf check-spec` refuses a draft over 6 criteria with no `Trim:` line, and an approved spec whose line still says `Trim: pending`. A spec approved before this change has no `Trim:` line and still passes, so no build in progress is blocked.
+- No check enforces it. A first draft had `wf check-spec` require a `Trim:` line; it was dropped because it could only prove the line was typed, not that a trim happened, and it added a header line, two rules and a test. A skipped trim check shows as a question round with no cuts list. Add a check when a real run skips the step.
 - /grill-me asks, and never assumes, an answer that forces a new route, table, migration, tool input or stored write, and puts the cheapest version that reuses existing code beside it.
-- Gives up: one more subagent run per spec over 6 criteria, and one more list for the owner to mark. The check cannot tell whether the trim check really ran, only that its result was written down.
-- Level: 2, one check changed; no spec or final review.
+- Gives up: one more subagent run per spec over 6 criteria, and one more list for the owner to mark. Nothing but the owner's eye catches a skipped trim check or a poor cut.
+- Level: 1, wording only.
 
