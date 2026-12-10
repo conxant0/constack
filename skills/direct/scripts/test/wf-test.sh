@@ -175,6 +175,8 @@ R=$v/docs/work/x/review.md
 review ""; expect "check-review clean PASS" 0 "" check-review "$R"
 git -C "$v" add -A; git -C "$v" commit -qm "docs(review): x pass"
 expect "check-review: review commit after the range is fine" 0 "" check-review "$R"
+review '/^## Acceptance criteria/,/^## Full suite/{/^## Full suite/!d;}'
+expect "check-review: a PASS review without an AC table" 0 "" check-review "$R"
 review 's/^| US-1.AC2 | def (guard) | yes |/| US-1.AC2 | def | partly |/;s/^| US-2.AC1 .*//'
 expect "check-review: missing AC row, weak test" 1 "$R:14: US-1.AC2 says \"partly\" under Test checks the AC. Fix: grade the row yes or no (step 4): no when a production change makes the AC false and its tests still pass, else yes.
 $R:9: US-2.AC1 (spec.md:18) has no row in the AC table. Fix: judge it (step 4) and add its row; a PASS needs every AC." check-review "$R"
