@@ -15,7 +15,7 @@ expect() {
 
 spec() {
   local f=$1 status=$2 id; shift 2
-  { printf '# X\n\nStatus: %s\nBranch: b\nBase: origin/main\nDate: 2026-12-02\n\n## Problem\n\np\n\n## User stories\n\n### US-1 One\n\nAs the owner, I want x.\n\n' "$status"
+  { printf '# X\n\nStatus: %s\nBranch: b\nBase: origin/main\nDate: 2026-12-02\nTrim: none proposed\n\n## Problem\n\np\n\n## User stories\n\n### US-1 One\n\nAs the owner, I want x.\n\n' "$status"
     for id in "$@"; do
       case $id in
         *-) printf -- '- US-1.AC%s: removed (the owner, 2026-12-02: not needed).\n' "${id%-}" ;;
