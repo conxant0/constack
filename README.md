@@ -22,7 +22,7 @@ The table is the full flow, for a change on the risk list (a new route, table, m
 | 1 | `/grill-me` | conversation only |
 | 2 | `/spec` (same session) | `docs/work/<feature>/spec.md` |
 | 3 | `/clear`, `/direct <spec>`: any size, no tickets; up to 6 ACs in one session, above that helpers build the index's parts in parallel worktrees | `index.md` (Open questions, parts) + merged, reviewed code |
-| 4 | `/clear`, `/encode-comments <Base>`, then `/clear`, `/final-review <spec>` | comment rules as tests; `review.md`; fix lines on FAIL, then `/direct <spec>`; a FAIL with only test fixes is built and reviewed again in the same session |
+| 4 | `/clear`, `/encode-comments <Base>`, then `/clear`, `/final-review <spec>` | added comments deleted; `review.md`; fix lines on FAIL, then `/direct <spec>`; a FAIL with only test fixes is built and reviewed again in the same session |
 | 5 | `/pr` (`/babysit` runs it on PASS) | draft PR, opened without a preview; review it on GitHub |
 
 Every stage after `/spec` starts fresh and reads only the files. Each acceptance criterion needs a `test(US-n.ACm): red` commit that fails before the code exists; `scripts/check-red-green.sh` and `/final-review` enforce it.
@@ -35,7 +35,7 @@ Extras: `/resolve` turns PR review comments into fixes and replies. `/retro` rev
 - **Private rules (optional).** Skills read extra checks from `~/.claude/checks/` when present, so a team can keep its own rules out of this repo: `spec-*` (executables `/spec` runs on each spec; exit 1 flags, 2 cannot run), `pr.md` (extra `/pr` rules), `afk-disallowed-tools` (tools `afk-loop` sessions may not use, one per line), `clean-suite-env` (env var names `/final-review` unsets for its clean-checkout run).
 - **macOS and Linux.** The scripts and tests run on both (BSD and GNU `sed`, bash 3.2 and later). `test/lint-portable.sh` fails on an in-place `sed` with no backup suffix, the form that runs on only one of them.
 - **Models.** `/direct` helpers and its quality reviewer run on Opus, as do `/final-review` and its security pass.
-- **Plugins.** `/encode-comments` needs [pstack](https://github.com/cursor/plugins) (`pstack@cursor-plugins`). The settings also enable [humanizer](https://github.com/blader/humanizer) and two built-in plugins; the other skills work without them.
+- **Plugins.** The settings enable [humanizer](https://github.com/blader/humanizer), [pstack](https://github.com/cursor/plugins) and two built-in plugins; the skills work without them.
 
 `DECISIONS.md` explains why each stage works the way it does.
 
