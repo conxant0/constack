@@ -41,7 +41,7 @@
 #   wf size <index.md> [head] Non-test files changed in Base...head that cross 1000 lines, or were already
 #                            over 1000 and grew by more than 100. One path: before -> after per file, exit 1 on any.
 #   wf check-review <review.md> [head]
-#                            /final-review's review.md agrees with itself. PASS: no Verify row says fail or not run, no Verify line starts "not run:" but "not run: no verify skill" (optionally followed by " ", "(" or "."), Fix lines and OPEN are none or absent (an "overruled by hand" PASS may keep
+#                            /final-review's review.md agrees with itself. PASS: Red commits is none or absent, no Verify row says fail or not run, no Verify line starts "not run:" but "not run: no verify skill" (optionally followed by " ", "(" or "."), Fix lines and OPEN are none or absent (an "overruled by hand" PASS may keep
 #                            OPEN; an old "## Fix tickets" heading is not read). Full suite is not judged: a PASS may record
 #                            baseline failures. FAIL: Fix lines or OPEN is not none. Either verdict: the Range end is a sha, an ancestor of head (default
 #                            HEAD), and nothing but tests, paths under docs/ and README.md, TODOS.md, DECISIONS.md or CHANGELOG.md changed since (every other *.md is product code); each such line names "Range end". Every "- " line under ## Behaviour
@@ -361,6 +361,7 @@ check_review() {
       if (nis > 3) p(isln, "In short has " nis " bullets, limit 3. Fix: keep the verdict, the owner'"'"'s next step and one thing worth a look, and delete the rest.")
       if (!vln) { p(1, "missing \"Verdict:\" line. Fix: write review.md from assets/review-template.md."); exit }
       if (verdict == "PASS") {
+        if (!first("Red commits", "none")) p(bln["Red commits"] ? bln["Red commits"] : 1, "Red commits is not none, but Verdict is PASS. Fix: set Verdict: FAIL and write a fix line listing each AC named there (step 7).")
         if (!first("Fix lines", "none")) p(bln["Fix lines"] ? bln["Fix lines"] : 1, "Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 7 builds them), or mark a declined structure finding declined and remove its fix line.")
         if (!overruled && !first("OPEN", "none")) p(bln["OPEN"] ? bln["OPEN"] : 1, "OPEN is not none, but Verdict is PASS. Fix: set Verdict: FAIL and stop: OPEN items are the user'"'"'s (step 7).")
       } else if (first("Fix lines", "none") && first("OPEN", "none"))
