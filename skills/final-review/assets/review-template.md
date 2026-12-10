@@ -10,12 +10,9 @@ Date: <YYYY-MM-DD>
 
 <At most 3 "- " bullets of at most 25 words each, for the owner: the verdict in plain words, what the owner does next, and anything worth a look. No criterion IDs and no backticks.>
 
-## Acceptance criteria
+## Red commits
 
-| AC | Red commit | Test checks the AC | Note |
-|---|---|---|---|
-| US-1.AC1 | <sha> | yes | |
-| US-1.AC2 | missing | | |
+<Each line `wf red` printed: an AC with no red or guard commit. "none" if none.>
 
 ## Full suite
 
