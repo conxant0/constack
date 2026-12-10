@@ -4,7 +4,6 @@ Status: draft
 Branch: <current branch>
 Base: <upstream, e.g. origin/main>
 Date: <YYYY-MM-DD>
-Trim: pending
 
 ## Problem
 
