@@ -10,9 +10,9 @@ Date: <YYYY-MM-DD>
 
 <At most 3 "- " bullets of at most 25 words each, for the owner: the verdict in plain words, what the owner does next, and anything worth a look. No criterion IDs and no backticks.>
 
-## Red commits
+## Missing proof
 
-<Each line `wf red` printed: an AC with no red or guard commit. "none" if none.>
+<Each AC with no test or proof commit, or whose proof failed its re-run, with why. "none" if none.>
 
 ## Full suite
 
@@ -21,11 +21,6 @@ Date: <YYYY-MM-DD>
 ## Out of Scope
 
 <Each Out of Scope line built anyway, with the file. "none" if none.>
-
-## Structure
-
-`wf size`: <its lines, or "none">
-<At most 5: file:line, the problem, the smaller structure that removes it, and the F<nn> fix line or `declined`. "none" if none.>
 
 ## Security
 
@@ -45,9 +40,9 @@ Safe because: <the one fact>. Proof: `<command>` -> <output, or "unproven">.
 
 <"not run: no verify skill", the "not run: verify skill missing: ..." line `wf verify-skill` printed (it also goes under OPEN), or one row per AC: `<AC id>: pass | fail | unreachable | not run | not observable`, then the reason or the skill's evidence block. Last line: minutes the step took.>
 
-## Check warnings
+## PR notes
 
-<`- ` and each line of check-warnings.log, then `real: <reason> (F<nn>)`, `real: <reason> (fixed in F<nn>)` (a fix line the index records done) or `false alarm: <reason>`. "none" if the log is missing or empty.>
+<Things worth a look that do not fail the verdict (a file grown large, a likely duplicate, a naming oddity), one line each. "none" if none.>
 
 ## Fix lines
 
@@ -55,4 +50,4 @@ Safe because: <the one fact>. Proof: `<command>` -> <output, or "unproven">.
 
 ## OPEN
 
-<Findings that cannot become a testable fix line (design-level), for the user. "none" if none.>
+<Findings that cannot become a fix line (design-level), for the user. "none" if none.>
