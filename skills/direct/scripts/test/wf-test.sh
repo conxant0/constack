@@ -177,15 +177,15 @@ git -C "$v" add -A; git -C "$v" commit -qm "docs(review): x pass"
 expect "check-review: review commit after the range is fine" 0 "" check-review "$R"
 review '/^## Acceptance criteria/,/^## Full suite/{/^## Full suite/!d;}'
 expect "check-review: a PASS review without an AC table" 0 "" check-review "$R"
-RED='s/^## Acceptance criteria$/## Red commits/;/^|---/d;/^| AC /d;/^| US-1/d'
-review "$RED;s/^| US-2.AC1 .*/US-2.AC1: no red or guard commit/"
-expect "check-review: a PASS review that lists a missing red commit" 1 "$R:11: Red commits is not none, but Verdict is PASS. Fix: set Verdict: FAIL and write a fix line listing each AC named there (step 7)." check-review "$R"
+RED='s/^## Acceptance criteria$/## Missing proof/;/^|---/d;/^| AC /d;/^| US-1/d'
+review "$RED;s/^| US-2.AC1 .*/US-2.AC1: no test or proof commit/"
+expect "check-review: a PASS review that lists a missing proof" 1 "$R:11: Missing proof is not none, but Verdict is PASS. Fix: set Verdict: FAIL and write a fix line listing each AC named there (step 7)." check-review "$R"
 review "$RED;s/^| US-2.AC1 .*/none/"
-expect "check-review: a PASS review whose Red commits is none" 0 "" check-review "$R"
+expect "check-review: a PASS review whose Missing proof is none" 0 "" check-review "$R"
 review '/^## Fix lines/,$d'
 expect "check-review: older review with no Fix lines or OPEN section" 0 "" check-review "$R"
 review 's/^`true`: pass/`true`: fail (2 baseline)/;/^## Fix lines/{n;n;s/none/F01 a: fixes US-1.AC2/;}'
-expect "check-review: baseline suite fail is not judged; fix tickets are" 1 "$R:50: Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 7 builds them), or mark a declined structure finding declined and remove its fix line." check-review "$R"
+expect "check-review: baseline suite fail is not judged; fix tickets are" 1 "$R:50: Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 7 builds them)." check-review "$R"
 review '/^## OPEN/{n;n;s/none./Should x be y?/;}'
 expect "check-review: PASS with OPEN" 1 "$R:54: OPEN is not none, but Verdict is PASS. Fix: set Verdict: FAIL and stop: OPEN items are the user's (step 7)." check-review "$R"
 review 's/^Verdict: PASS/Verdict: PASS (overruled by hand: J 2026-11-21)/;/^## OPEN/{n;n;s/none./Should x be y?/;}'
