@@ -32,8 +32,8 @@
 #                            Files changed in Base...head (default HEAD) that no part line's files:
 #                            (before any "; fixes:") lists (a listed path ending in / covers everything
 #                            under it). The plan's own folder is exempt. One path. Fix: ... per line, exit 1 on any.
-#   wf red <spec.md> [head]   Every spec AC (lettered ones like AC7b too) has a commit whose subject is
-#                            exactly "test(<id>): red" or "test(<id>): guard" in Base..head (Base from the spec, head
+#   wf red <spec.md> [head]   Every spec AC (lettered ones like AC7b too) has a commit whose subject starts
+#                            "test(<id>):" or "proof(<id>):" in Base..head (Base from the spec, head
 #                            default HEAD). One file:line: problem per AC without one, exit 1 on any.
 #   wf check-review <review.md> [head]
 #                            /final-review's review.md agrees with itself. PASS: Red commits is none or absent, no Verify row says fail or not run, no Verify line starts "not run:" but "not run: no verify skill" (optionally followed by " ", "(" or "."), Fix lines and OPEN are none or absent (an "overruled by hand" PASS may keep
@@ -268,7 +268,7 @@ red() {
   local n id out
   out=$(ac_uncovered "$subjects" "$f") && return 0
   while read -r n id; do
-    printf '%s:%d: %s has no "test(%s): red" or guard commit in %s\n' "$f" "$n" "$id" "$id" "$base..$head"
+    printf '%s:%d: %s has no "test(%s): ..." or "proof(%s): ..." commit in %s. Fix: commit its test as test(%s): <what it checks>, or its evidence as proof(%s): <what ran>.\n' "$f" "$n" "$id" "$id" "$id" "$base..$head" "$id" "$id"
   done <<<"$out"
   return 1
 }

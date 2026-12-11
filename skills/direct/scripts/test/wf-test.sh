@@ -149,16 +149,16 @@ extra="$(printf '%s: changed, but no part lists it after files: in %s. Fix: add 
 expect "scope extra file" 1 "$extra" scope "$c/docs/work/x/index.md"
 expect "scope explicit head" 0 "" scope "$c/docs/work/x/index.md" HEAD~1
 
-# red: every spec AC, lettered ones included, has its exact red commit
+# red: every spec AC, lettered ones included, has a test or proof commit
 e=$d/red; mkdir -p "$e"; git -C "$e" init -q -b main; git -C "$e" config user.email t@t; git -C "$e" config user.name t
 git -C "$e" commit -q --allow-empty -m base; spec redspec; sed 's/^Base: .*/Base: main/' "$d/redspec.md" > "$e/spec.md"
 git -C "$e" add -A; git -C "$e" commit -qm "docs(spec): x"
 git -C "$e" checkout -qb feature/x
 for id in US-1.AC1 US-1.AC2 US-2.AC1; do git -C "$e" commit -q --allow-empty -m "test($id): red"; done
-expect "red: lettered AC missing" 1 "$e/spec.md:13: US-1.AC1b has no \"test(US-1.AC1b): red\" or guard commit in main..HEAD" red "$e/spec.md"
+expect "red: lettered AC missing" 1 "$e/spec.md:13: US-1.AC1b has no \"test(US-1.AC1b): ...\" or \"proof(US-1.AC1b): ...\" commit in main..HEAD. Fix: commit its test as test(US-1.AC1b): <what it checks>, or its evidence as proof(US-1.AC1b): <what ran>." red "$e/spec.md"
 git -C "$e" commit -q --allow-empty -m "test(US-1.AC1b): guard"
 expect "red: guard counts" 0 "" red "$e/spec.md"
-expect "red: explicit head" 1 "$e/spec.md:13: US-1.AC1b has no \"test(US-1.AC1b): red\" or guard commit in main..HEAD~1" red "$e/spec.md" HEAD~1
+expect "red: explicit head" 1 "$e/spec.md:13: US-1.AC1b has no \"test(US-1.AC1b): ...\" or \"proof(US-1.AC1b): ...\" commit in main..HEAD~1. Fix: commit its test as test(US-1.AC1b): <what it checks>, or its evidence as proof(US-1.AC1b): <what ran>." red "$e/spec.md" HEAD~1
 sedi 's/^Base: .*/Base: `main` (abc1234)/' "$e/spec.md" "$c/docs/work/x/index.md"
 expect "red: annotated Base" 0 "" red "$e/spec.md"
 expect "scope: annotated Base" 1 "$extra" scope "$c/docs/work/x/index.md"
