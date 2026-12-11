@@ -6,8 +6,8 @@ fail=0
 bad() { echo "FAIL $1"; echo "Fix: $2"; fail=1; }
 
 b=skills/direct
-for f in scripts/wf scripts/afk-loop scripts/check-red-green.sh scripts/ac-covered.sh \
-  scripts/review-lanes scripts/state-machine scripts/test-re.sh scripts/lint-helper-git checks.conf \
+for f in scripts/wf scripts/afk-loop scripts/ac-covered.sh \
+  scripts/review-lanes scripts/state-machine scripts/test-re.sh scripts/lint-helper-git \
   references/decide.md references/quality-reviewer.md references/afk.md; do
   [ -f "$repo/$b/$f" ] || bad "AC2 repo: shared $b/$f is missing" "restore $b/$f where it was: other skills point at it."
 done

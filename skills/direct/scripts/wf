@@ -58,10 +58,6 @@
 #   wf ruling <index.md> "<ticket or stage>: <ruling, why>"
 #                            Edit the index (status cell, or a dated line under ## Rulings) and
 #                            commit only index.md. Exit 2 on a bad id, status, sha or index.
-#   wf mode delivers|guard-patch
-#                            The check's mode, warn or block: <check>=<mode> in $CHECKS_CONF, else
-#                            skills/direct/checks.conf; missing file or name: delivers=block, others warn.
-#                            Exit 0; unknown check or a value other than warn or block: exit 2.
 #   wf warn-log <feature-dir> <check> <ticket-id> "<subject>: <text>"
 #                            Append "<check> <ticket-id> <subject>: <text>" to <feature-dir>/check-warnings.log
 #                            unless that exact line is already there. Exit 0.
@@ -529,17 +525,6 @@ ruling() { # ruling <index> <text>: append "- <date>, <text>" to the Rulings sec
   commit "$1" "docs(build): ruling"
 }
 
-mode() {
-  local conf=${CHECKS_CONF:-$(cd "$(dirname "$0")/.." && pwd)/checks.conf} v line
-  case $1 in delivers) v=block ;; *) v=warn ;; esac
-  if [ -r "$conf" ]; then
-    line=$(grep -E "^$1=" "$conf" | tail -n 1)
-    [ -z "$line" ] || v=${line#*=}
-  fi
-  case $v in warn|block) echo "$v" ;;
-    *) echo "ERROR $conf: $1=$v is not warn or block. Fix: set $1=warn or $1=block in $conf."; exit 2 ;;
-  esac
-}
 
 cmd=${1:-}; shift || true
 case $cmd in
@@ -568,9 +553,6 @@ case $cmd in
     sha=$(git -C "$(dirname "$1")" rev-parse -q --verify "$3^{commit}") || { echo "not a commit: $3"; exit 2; }
     set_status "$1" "$2" "done ${sha:0:8}" ;;
   ruling) [ $# -eq 2 ] && [ -n "$2" ] || { echo 'usage: wf ruling <index.md> "<text>"'; exit 2; }; ruling "$@" ;;
-  mode)
-    case "$*" in delivers|guard-patch) ;; *) echo "usage: wf mode delivers|guard-patch"; exit 2 ;; esac
-    mode "$1" ;;
   warn-log)
     [ $# -eq 4 ] || { echo 'usage: wf warn-log <feature-dir> <check> <ticket-id> "<subject>: <text>"'; exit 2; }
     line="$2 $3 $4"
@@ -579,5 +561,5 @@ case $cmd in
       grep -qxF check-warnings.log "$gd/info/exclude" 2>/dev/null || echo check-warnings.log >> "$gd/info/exclude"
     fi
     grep -Fxq -- "$line" "$1/check-warnings.log" 2>/dev/null || printf '%s\n' "$line" >> "$1/check-warnings.log" ;;
-  *) echo "usage: wf base|frontier|check-spec|questions|parts|entry|check-review|verify-skill|gate|scope|red|lead|size|set|done|ruling|mode|warn-log <index.md> ..."; exit 2 ;;
+  *) echo "usage: wf base|frontier|check-spec|questions|parts|entry|check-review|verify-skill|gate|scope|red|lead|size|set|done|ruling|warn-log <index.md> ..."; exit 2 ;;
 esac
