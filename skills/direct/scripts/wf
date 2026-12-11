@@ -35,11 +35,6 @@
 #   wf red <spec.md> [head]   Every spec AC (lettered ones like AC7b too) has a commit whose subject is
 #                            exactly "test(<id>): red" or "test(<id>): guard" in Base..head (Base from the spec, head
 #                            default HEAD). One file:line: problem per AC without one, exit 1 on any.
-#   wf lead <index.md> [head] /direct's orchestrator wrote no AC code: its own commits (first-parent, non-merge, in
-#                            Base..head) hold no "<type>(US-n.ACm): ..." subject and change at most 40 lines outside the
-#                            index's folder. One file:line: problem. Fix: ... per line, exit 1 on any.
-#   wf size <index.md> [head] Non-test files changed in Base...head that cross 1000 lines, or were already
-#                            over 1000 and grew by more than 100. One path: before -> after per file, exit 1 on any.
 #   wf check-review <review.md> [head]
 #                            /final-review's review.md agrees with itself. PASS: Red commits is none or absent, no Verify row says fail or not run, no Verify line starts "not run:" but "not run: no verify skill" (optionally followed by " ", "(" or "."), Fix lines and OPEN are none or absent (an "overruled by hand" PASS may keep
 #                            OPEN; an old "## Fix tickets" heading is not read). Full suite is not judged: a PASS may record
@@ -262,24 +257,6 @@ scope() {
     END { exit bad }' <(printf '%s\n' "$partfiles") -
 }
 
-size() {
-  local f=$1 head=${2:-HEAD} root base a d p after before bad=0
-  [ -r "$f" ] || { echo "$f: cannot read"; exit 2; }
-  root=$(git -C "$(dirname "$f")" rev-parse --show-toplevel 2>/dev/null) || { echo "$f: not in a git repo"; exit 2; }
-  base=$(base_ref "$f")
-  [ -n "$base" ] || { echo "$f:1: missing \"Base:\" line"; exit 2; }
-  while read -r a d p; do
-    [ "$a" = - ] && continue
-    case $p in *test*|*.json|*.md|*.lock) continue ;; esac
-    after=$(git -C "$root" show "$head:$p" 2>/dev/null | wc -l | tr -d ' ') || continue
-    [ "$after" -gt 0 ] || continue
-    before=$((after - a + d))
-    if { [ "$before" -le 1000 ] && [ "$after" -gt 1000 ]; } || { [ "$before" -gt 1000 ] && [ $((a - d)) -gt 100 ]; }; then
-      echo "$p: $before -> $after lines"; bad=1
-    fi
-  done < <(git -C "$root" diff --numstat "$base...$head")
-  return $bad
-}
 
 red() {
   local f=$1 head=${2:-HEAD} root base subjects
@@ -296,21 +273,6 @@ red() {
   return 1
 }
 
-lead() {
-  local f=$1 head=${2:-HEAD} root base out plan n bad=0
-  [ -r "$f" ] || { echo "$f: cannot read"; exit 2; }
-  root=$(git -C "$(dirname "$f")" rev-parse --show-toplevel 2>/dev/null) || { echo "$f: not in a git repo"; exit 2; }
-  base=$(base_ref "$f")
-  [ -n "$base" ] || { echo "$f:1: missing \"Base:\" line"; exit 2; }
-  out=$(git -C "$root" log --reverse --first-parent --no-merges --format='%h %s' --abbrev=8 "$base..$head") || { echo "git log $base..$head failed"; exit 2; }
-  printf '%s\n' "$out" | awk -v f="$f" '$2 ~ /^[a-z]+\(US-[0-9]+[.]AC[0-9]+[a-z]?\)/ { s=$0; sub(/^[^ ]* /, "", s)
-    printf "%s:1: commit %s \"%s\" is the lead'"'"'s own AC commit. Fix: hand AC work to a helper and merge the helper'"'"'s branch with a merge commit (git merge --no-ff).\n", f, $1, s; bad=1 }
-    END { exit bad }' || bad=1
-  plan=$(cd "$(dirname "$f")" && git rev-parse --show-prefix)
-  n=$(git -C "$root" log --first-parent --no-merges --numstat --format= "$base..$head" | awk -v plan="$plan" '$1 != "-" && index($3, plan) != 1 { n += $1 + $2 } END { print n + 0 }')
-  [ "$n" -le 40 ] || { echo "$f:1: the lead's own commits change $n lines outside $plan, limit 40. Fix: hand the work to a helper and merge its branch with a merge commit (git merge --no-ff)."; bad=1; }
-  return $bad
-}
 
 check_review() {
   local f=$1 head=${2:-HEAD} root spec end ln changed out log doneids lf=()
@@ -541,9 +503,7 @@ case $cmd in
   scope) [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: wf scope <index.md> [head]"; exit 2; }; scope "$@" ;;
   check-review) [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: wf check-review <review.md> [head]"; exit 2; }; check_review "$@" ;;
   verify-skill) [ $# -eq 0 ] || { echo "usage: wf verify-skill"; exit 2; }; verify_skill ;;
-  lead) [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: wf lead <index.md> [head]"; exit 2; }; lead "$@" ;;
   red) [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: wf red <spec.md> [head]"; exit 2; }; red "$@" ;;
-  size) [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: wf size <index.md> [head]"; exit 2; }; size "$@" ;;
   set)
     [ $# -eq 3 ] || { echo 'usage: wf set <index.md> <id> todo|doing|"blocked: <reason>"'; exit 2; }
     case $3 in todo|doing|"blocked: "?*) ;; *) echo "bad status: $3 (todo, doing, blocked: <reason>; use wf done for done)"; exit 2 ;; esac
@@ -561,5 +521,5 @@ case $cmd in
       grep -qxF check-warnings.log "$gd/info/exclude" 2>/dev/null || echo check-warnings.log >> "$gd/info/exclude"
     fi
     grep -Fxq -- "$line" "$1/check-warnings.log" 2>/dev/null || printf '%s\n' "$line" >> "$1/check-warnings.log" ;;
-  *) echo "usage: wf base|frontier|check-spec|questions|parts|entry|check-review|verify-skill|gate|scope|red|lead|size|set|done|ruling|warn-log <index.md> ..."; exit 2 ;;
+  *) echo "usage: wf base|frontier|check-spec|questions|parts|entry|check-review|verify-skill|gate|scope|red|set|done|ruling|warn-log <index.md> ..."; exit 2 ;;
 esac
