@@ -25,7 +25,7 @@ The table is the full flow, for a change on the risk list (a new route, table, m
 | 4 | `/clear`, `/final-review <spec>` | `review.md`; fix lines on FAIL, then `/direct <spec>` |
 | 5 | `/pr` (`/babysit` runs it on PASS) | draft PR, opened without a preview; review it on GitHub |
 
-Every stage after `/spec` starts fresh and reads only the files. Each acceptance criterion needs one proof commit: `proof(US-n.ACm): ...` with the command and output of a real app run, or `test(US-n.ACm): ...` with a test seen failing first. `wf red` and `/final-review` enforce it, and the final review re-runs each proof command.
+Every stage after `/spec` starts fresh and reads only the files. Each acceptance criterion needs one proof commit: `proof(US-n.ACm): ...` with the command and output of a real app run, or `test(US-n.ACm): ...` with a test seen failing first. `wf red` and `/final-review` enforce it; a proof commit alone holds only while the final review's Verify step passes it.
 
 Extras: `/resolve` turns PR review comments into fixes and replies. `/retro` reviews a finished feature's workflow. `/handoff` writes a resume note before `/clear`. `/bro` restates the last answer in plain words. `skills/direct/scripts/afk-loop <index>` runs `/direct` and `/final-review` headless until PASS or a blocker; on a blocker it prints a command that opens `/unblock <index>`, which re-checks each AFK pick against the code, asks you one blocked part at a time and writes the ruling into the index. For phone pushes, put an unguessable topic name in `~/.claude/afk-ntfy-topic` and subscribe to it in the ntfy app. The shared scripts moved from `skills/build/` to `skills/direct/` (skillshare installs only folders with a SKILL.md): restart any afk-loop started from the old path.
 

@@ -6,7 +6,7 @@ After the grill, the user is out of the loop. A question a step would put to the
 
 These stay the user's, whoever is asked. Each one weakens a check:
 
-- deleting, skipping or loosening an assertion, or editing a test written on purpose so the change can pass (the pinned count, set, list or contract of /direct's hard rule 3 is still the lead's; a test named in an approved spec's removal lines is already the owner's decision)
+- deleting, skipping or loosening an assertion, or editing a test written on purpose so the change can pass (the pinned count, set, list or contract of /direct's hard rule 3 is still /direct's; a test named in an approved spec's removal lines is already the owner's decision)
 - raising a size or character limit (a `*_CHARS_MAX` constant, a description cap)
 - a Verify row `not run`, or a branch that changes its own verify skill
 - proving an AC through a stand-in (the rule text in a prompt, a scripted or fake model) instead of the behaviour its Then states
@@ -19,11 +19,11 @@ Escalating: in AFK, follow `afk.md`'s blocked line. Otherwise, AskUserQuestion, 
 
 Send every open question at this stop in one Agent call: `subagent_type: "general-purpose"`, `model: "fable"`, no isolation. Give Fable the problem, not a menu. Its prompt:
 
-1. Each question, numbered: what happened in the source's own words (the helper's BLOCKER, the reviewer's finding, the failing command and its output), where it happened (file:line, worktree path, commit range), and the spec path.
-2. Your pick as one line labelled `lead draft`, or none.
+1. Each question, numbered: what happened in the source's own words (the builder's blocker, the reviewer's finding, the failing command and its output), where it happened (file:line, worktree path, commit range), and the spec path.
+2. Your pick as one line labelled `builder draft`, or none.
 3. This instruction: "Read `~/.claude/skills/direct/references/decide.md`, section Preferences. For each question, in order:
    a. Reproduce it: run the failing test, probe or command in the named worktree, or read the cited lines, and record what you saw. Probes go in the scratchpad; leave `git status --short` as you found it.
-   b. Find the options yourself from what you reproduced. The lead draft is one candidate, written by the agent that hit the problem, and may be wrong or narrow.
+   b. Find the options yourself from what you reproduced. The builder draft is one candidate, written by the agent that hit the problem, and may be wrong or narrow.
    c. Decide by the Preferences.
    Answer each question in this shape:
    `Q<n>: REPRODUCED: <command and what it showed> | does not happen: <command and output> | could not run: <why> | n/a (nothing to run, e.g. an AC's wording) | OPTIONS: <the ones you weighed> | DECISION: <one of them> | WHY: <one sentence naming the preference that settled it> | ESCALATE: yes|no | SPEC: <the AC or Out of Scope line to add or change, or none>`
