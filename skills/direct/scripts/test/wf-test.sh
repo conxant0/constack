@@ -161,6 +161,21 @@ expect "red: guard counts" 0 "" red "$e/spec.md"
 expect "red: explicit head" 1 "$e/spec.md:13: US-1.AC1b has no \"test(US-1.AC1b): ...\" or \"proof(US-1.AC1b): ...\" commit in main..HEAD~1. Fix: commit its test as test(US-1.AC1b): <what it checks>, or its evidence as proof(US-1.AC1b): <what ran>." red "$e/spec.md" HEAD~1
 sedi 's/^Base: .*/Base: `main` (abc1234)/' "$e/spec.md" "$c/docs/work/x/index.md"
 expect "red: annotated Base" 0 "" red "$e/spec.md"
+p=$d/proof; mkdir -p "$p"; git -C "$p" init -q -b main; git -C "$p" config user.email t@t; git -C "$p" config user.name t
+git -C "$p" commit -q --allow-empty -m base; sed 's/^Base: .*/Base: main/' "$d/redspec.md" > "$p/spec.md"
+git -C "$p" add -A; git -C "$p" commit -qm "docs(spec): x"
+git -C "$p" checkout -qb feature/x
+for id in US-1.AC1 US-1.AC1b US-1.AC2; do git -C "$p" commit -q --allow-empty -m "test($id): x"; done
+git -C "$p" commit -q --allow-empty -m "proof(US-2.AC1): works" -m 'Would fail if: 404'
+pl=$(grep -n '^- US-2.AC1:' "$p/spec.md" | cut -d: -f1)
+expect "red: a proof commit with no command line" 1 "$p/spec.md:$pl: US-2.AC1 has only proof commits whose body lacks a \"\$ <command>\" line or a \"Would fail if:\" line, in main..HEAD. Fix: commit its evidence again as proof(US-2.AC1): <what ran>, with a body holding \$ <command>, its output, and Would fail if: <what the output shows when the AC is false>." red "$p/spec.md"
+git -C "$p" commit -q --allow-empty -m "proof(US-2.AC1): curl" -m '$ curl -s localhost/x
+200 ok'
+expect "red: a proof commit with no Would fail if line" 1 "$p/spec.md:$pl: US-2.AC1 has only proof commits whose body lacks a \"\$ <command>\" line or a \"Would fail if:\" line, in main..HEAD. Fix: commit its evidence again as proof(US-2.AC1): <what ran>, with a body holding \$ <command>, its output, and Would fail if: <what the output shows when the AC is false>." red "$p/spec.md"
+git -C "$p" commit -q --allow-empty -m "proof(US-2.AC1): curl" -m '$ curl -s localhost/x
+200 ok
+Would fail if: 404'
+expect "red: a full proof commit counts" 0 "" red "$p/spec.md"
 expect "scope: annotated Base" 1 "$extra" scope "$c/docs/work/x/index.md"
 
 # check-review: a PASS review agrees with itself, the spec and HEAD; a FAIL review names fix tickets or OPEN items

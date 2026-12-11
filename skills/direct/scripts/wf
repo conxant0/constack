@@ -34,7 +34,8 @@
 #                            under it). The plan's own folder is exempt. One path. Fix: ... per line, exit 1 on any.
 #   wf red <spec.md> [head]   Every spec AC (lettered ones like AC7b too) has a commit whose subject starts
 #                            "test(<id>):" or "proof(<id>):" in Base..head (Base from the spec, head
-#                            default HEAD). One file:line: problem per AC without one, exit 1 on any.
+#                            default HEAD); a proof commit counts only when its body has a "$ " line and a
+#                            "Would fail if:" line. One file:line: problem per AC without one, exit 1 on any.
 #   wf check-review <review.md> [head]
 #                            /final-review's review.md agrees with itself. PASS: Missing proof is none or absent, no Verify row says fail or not run, no Verify line starts "not run:" but "not run: no verify skill" (optionally followed by " ", "(" or "."), Fix lines and OPEN are none or absent (an "overruled by hand" PASS may keep
 #                            OPEN; an old "## Fix tickets" heading is not read). Full suite is not judged: a PASS may record
@@ -264,11 +265,25 @@ red() {
   root=$(git -C "$(dirname "$f")" rev-parse --show-toplevel 2>/dev/null) || { echo "$f: not in a git repo"; exit 2; }
   base=$(base_ref "$f")
   [ -n "$base" ] || { echo "$f:1: missing \"Base:\" line"; exit 2; }
-  subjects=$(git -C "$root" log --format=%s "$base..$head") || { echo "git log $base..$head failed"; exit 2; }
-  local n id out
+  local n id out sha subj body subjects="" weak=" "
+  git -C "$root" rev-parse -q --verify "$head^{commit}" >/dev/null && git -C "$root" log -1 "$base" >/dev/null 2>&1 || { echo "git log $base..$head failed"; exit 2; }
+  while read -r sha subj; do
+    [ -n "$sha" ] || continue
+    case $subj in proof\(*\):*)
+      body=$(git -C "$root" show -s --format=%b "$sha")
+      if ! grep -q '^\$ ' <<<"$body" || ! grep -q '^Would fail if: *[^ ]' <<<"$body"; then
+        id=${subj#proof(}; weak+="${id%%)*} "; continue
+      fi ;;
+    esac
+    subjects+="$subj"$'\n'
+  done < <(git -C "$root" log --format='%H %s' "$base..$head")
   out=$(ac_uncovered "$subjects" "$f") && return 0
   while read -r n id; do
-    printf '%s:%d: %s has no "test(%s): ..." or "proof(%s): ..." commit in %s. Fix: commit its test as test(%s): <what it checks>, or its evidence as proof(%s): <what ran>.\n' "$f" "$n" "$id" "$id" "$id" "$base..$head" "$id" "$id"
+    if [[ $weak == *" $id "* ]]; then
+      printf '%s:%d: %s has only proof commits whose body lacks a "$ <command>" line or a "Would fail if:" line, in %s. Fix: commit its evidence again as proof(%s): <what ran>, with a body holding $ <command>, its output, and Would fail if: <what the output shows when the AC is false>.\n' "$f" "$n" "$id" "$base..$head" "$id"
+    else
+      printf '%s:%d: %s has no "test(%s): ..." or "proof(%s): ..." commit in %s. Fix: commit its test as test(%s): <what it checks>, or its evidence as proof(%s): <what ran>.\n' "$f" "$n" "$id" "$id" "$id" "$base..$head" "$id" "$id"
+    fi
   done <<<"$out"
   return 1
 }
