@@ -21,7 +21,6 @@ res=$(
   has US-3.AC2 skills/unblock/SKILL.md '`wf ruling`' "where a settled part's ruling is logged"
   has US-3.AC2 skills/unblock/SKILL.md '`wf set`' "how a settled part goes back to todo"
   has US-3.AC2 skills/unblock/SKILL.md 'scripts/afk-loop' "the restart command in the hand-off"
-  has US-3.AC3 skills/direct/references/helper.md '<RULINGS>' "the placeholder /direct fills with the part's Rulings lines"
   has US-4.AC1 skills/direct/SKILL.md '(fable)' "the tag the hand-off lists rulings by"
   has US-4.AC1 skills/direct/SKILL.md 'Fable rulings: none' "the hand-off line for no rulings"
   has US-4.AC1 skills/direct/SKILL.md 'Escalations: none' "the hand-off line for no escalations"

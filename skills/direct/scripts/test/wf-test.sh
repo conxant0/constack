@@ -149,18 +149,33 @@ extra="$(printf '%s: changed, but no part lists it after files: in %s. Fix: add 
 expect "scope extra file" 1 "$extra" scope "$c/docs/work/x/index.md"
 expect "scope explicit head" 0 "" scope "$c/docs/work/x/index.md" HEAD~1
 
-# red: every spec AC, lettered ones included, has its exact red commit
+# red: every spec AC, lettered ones included, has a test or proof commit
 e=$d/red; mkdir -p "$e"; git -C "$e" init -q -b main; git -C "$e" config user.email t@t; git -C "$e" config user.name t
 git -C "$e" commit -q --allow-empty -m base; spec redspec; sed 's/^Base: .*/Base: main/' "$d/redspec.md" > "$e/spec.md"
 git -C "$e" add -A; git -C "$e" commit -qm "docs(spec): x"
 git -C "$e" checkout -qb feature/x
 for id in US-1.AC1 US-1.AC2 US-2.AC1; do git -C "$e" commit -q --allow-empty -m "test($id): red"; done
-expect "red: lettered AC missing" 1 "$e/spec.md:13: US-1.AC1b has no \"test(US-1.AC1b): red\" or guard commit in main..HEAD" red "$e/spec.md"
+expect "red: lettered AC missing" 1 "$e/spec.md:13: US-1.AC1b has no \"test(US-1.AC1b): ...\" or \"proof(US-1.AC1b): ...\" commit in main..HEAD. Fix: commit its test as test(US-1.AC1b): <what it checks>, or its evidence as proof(US-1.AC1b): <what ran>." red "$e/spec.md"
 git -C "$e" commit -q --allow-empty -m "test(US-1.AC1b): guard"
 expect "red: guard counts" 0 "" red "$e/spec.md"
-expect "red: explicit head" 1 "$e/spec.md:13: US-1.AC1b has no \"test(US-1.AC1b): red\" or guard commit in main..HEAD~1" red "$e/spec.md" HEAD~1
+expect "red: explicit head" 1 "$e/spec.md:13: US-1.AC1b has no \"test(US-1.AC1b): ...\" or \"proof(US-1.AC1b): ...\" commit in main..HEAD~1. Fix: commit its test as test(US-1.AC1b): <what it checks>, or its evidence as proof(US-1.AC1b): <what ran>." red "$e/spec.md" HEAD~1
 sedi 's/^Base: .*/Base: `main` (abc1234)/' "$e/spec.md" "$c/docs/work/x/index.md"
 expect "red: annotated Base" 0 "" red "$e/spec.md"
+p=$d/proof; mkdir -p "$p"; git -C "$p" init -q -b main; git -C "$p" config user.email t@t; git -C "$p" config user.name t
+git -C "$p" commit -q --allow-empty -m base; sed 's/^Base: .*/Base: main/' "$d/redspec.md" > "$p/spec.md"
+git -C "$p" add -A; git -C "$p" commit -qm "docs(spec): x"
+git -C "$p" checkout -qb feature/x
+for id in US-1.AC1 US-1.AC1b US-1.AC2; do git -C "$p" commit -q --allow-empty -m "test($id): x"; done
+git -C "$p" commit -q --allow-empty -m "proof(US-2.AC1): works" -m 'Would fail if: 404'
+pl=$(grep -n '^- US-2.AC1:' "$p/spec.md" | cut -d: -f1)
+expect "red: a proof commit with no command line" 1 "$p/spec.md:$pl: US-2.AC1 has only proof commits whose body lacks a \"\$ <command>\" line or a \"Would fail if:\" line, in main..HEAD. Fix: commit its evidence again as proof(US-2.AC1): <what ran>, with a body holding \$ <command>, its output, and Would fail if: <what the output shows when the AC is false>." red "$p/spec.md"
+git -C "$p" commit -q --allow-empty -m "proof(US-2.AC1): curl" -m '$ curl -s localhost/x
+200 ok'
+expect "red: a proof commit with no Would fail if line" 1 "$p/spec.md:$pl: US-2.AC1 has only proof commits whose body lacks a \"\$ <command>\" line or a \"Would fail if:\" line, in main..HEAD. Fix: commit its evidence again as proof(US-2.AC1): <what ran>, with a body holding \$ <command>, its output, and Would fail if: <what the output shows when the AC is false>." red "$p/spec.md"
+git -C "$p" commit -q --allow-empty -m "proof(US-2.AC1): curl" -m '$ curl -s localhost/x
+200 ok
+Would fail if: 404'
+expect "red: a full proof commit counts" 0 "" red "$p/spec.md"
 expect "scope: annotated Base" 1 "$extra" scope "$c/docs/work/x/index.md"
 
 # check-review: a PASS review agrees with itself, the spec and HEAD; a FAIL review names fix tickets or OPEN items
@@ -177,15 +192,15 @@ git -C "$v" add -A; git -C "$v" commit -qm "docs(review): x pass"
 expect "check-review: review commit after the range is fine" 0 "" check-review "$R"
 review '/^## Acceptance criteria/,/^## Full suite/{/^## Full suite/!d;}'
 expect "check-review: a PASS review without an AC table" 0 "" check-review "$R"
-RED='s/^## Acceptance criteria$/## Red commits/;/^|---/d;/^| AC /d;/^| US-1/d'
-review "$RED;s/^| US-2.AC1 .*/US-2.AC1: no red or guard commit/"
-expect "check-review: a PASS review that lists a missing red commit" 1 "$R:11: Red commits is not none, but Verdict is PASS. Fix: set Verdict: FAIL and write a fix line listing each AC named there (step 7)." check-review "$R"
+RED='s/^## Acceptance criteria$/## Missing proof/;/^|---/d;/^| AC /d;/^| US-1/d'
+review "$RED;s/^| US-2.AC1 .*/US-2.AC1: no test or proof commit/"
+expect "check-review: a PASS review that lists a missing proof" 1 "$R:11: Missing proof is not none, but Verdict is PASS. Fix: set Verdict: FAIL and write a fix line listing each AC named there (step 7)." check-review "$R"
 review "$RED;s/^| US-2.AC1 .*/none/"
-expect "check-review: a PASS review whose Red commits is none" 0 "" check-review "$R"
+expect "check-review: a PASS review whose Missing proof is none" 0 "" check-review "$R"
 review '/^## Fix lines/,$d'
 expect "check-review: older review with no Fix lines or OPEN section" 0 "" check-review "$R"
 review 's/^`true`: pass/`true`: fail (2 baseline)/;/^## Fix lines/{n;n;s/none/F01 a: fixes US-1.AC2/;}'
-expect "check-review: baseline suite fail is not judged; fix tickets are" 1 "$R:50: Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 7 builds them), or mark a declined structure finding declined and remove its fix line." check-review "$R"
+expect "check-review: baseline suite fail is not judged; fix tickets are" 1 "$R:50: Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 7 builds them)." check-review "$R"
 review '/^## OPEN/{n;n;s/none./Should x be y?/;}'
 expect "check-review: PASS with OPEN" 1 "$R:54: OPEN is not none, but Verdict is PASS. Fix: set Verdict: FAIL and stop: OPEN items are the user's (step 7)." check-review "$R"
 review 's/^Verdict: PASS/Verdict: PASS (overruled by hand: J 2026-11-21)/;/^## OPEN/{n;n;s/none./Should x be y?/;}'

@@ -53,12 +53,11 @@ for want in 'AFK r running [1] /direct' 'AFK r BLOCKED'; do
     echo "Fix: in afk-loop's title(), print 'AFK <worktree folder name> <status>' to \${AFK_TTY:-/dev/tty}."; fail=1; }
 done
 unset AFK_TTY
-# every headless session gets AskUserQuestion removed; /encode-comments <Base> AFK runs right before each /final-review
+# every headless session gets AskUserQuestion removed; no /encode-comments session runs (/direct strips comments itself)
 export CALLS=$d/calls; rm -f "$CALLS"; check "calls logged" 0 "afk-loop: PASS" ok
 grep -v -q -- '--disallowedTools.*AskUserQuestion' "$CALLS" && { echo "FAIL a session ran without AskUserQuestion disallowed"; fail=1; }
 order=$(sed -E 's#^-p (/[a-z-]+).*#\1#' "$CALLS" | grep -v '^/direct' | tr '\n' ' ')
-[ "$order" = "/encode-comments /final-review /encode-comments /final-review " ] || { echo "FAIL session order: $order"; fail=1; }
-grep -q -- '-p /encode-comments origin/main AFK' "$CALLS" || { echo "FAIL encode-comments not given the index Base"; fail=1; }
+[ "$order" = "/final-review /final-review " ] || { echo "FAIL session order: $order"; fail=1; }
 grep -q -- '--disallowedTools AskUserQuestion --output-format' "$CALLS" || { echo "FAIL no overlay file: want only AskUserQuestion disallowed"; fail=1; }
 # ~/.claude/checks/afk-disallowed-tools adds tools, one per line; comments and blank lines skipped
 mkdir -p "$d/.claude/checks"; printf '# paid\nmcp__paid-a\n\nmcp__paid-b  # by hand\n' > "$d/.claude/checks/afk-disallowed-tools"
@@ -91,7 +90,6 @@ newfeat() {
 newfeat; rm -f "$CALLS"; out=$(MODE=newidx WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md 2>&1)
 first=$(head -1 "$CALLS" 2>/dev/null)
 case $first in "-p /direct docs/work/x/spec.md AFK "*) ;; *) echo "FAIL US-5.AC1 no index, first session: $first"; printf '%s\n' "$out"; fail=1 ;; esac
-grep -q -- '-p /encode-comments origin/specbase AFK' "$CALLS" 2>/dev/null || { echo "FAIL US-5.AC1 encode-comments not given the spec's Base"; printf '%s\n' "$out"; fail=1; }
 grep -q -- '-p /final-review docs/work/x/spec.md AFK' "$CALLS" 2>/dev/null || { echo "FAIL US-5.AC1 no review round after /direct wrote the index"; fail=1; }
 newfeat; out=$(MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md 2>&1); rc=$?
 [ $rc = 1 ] && grep -qF '/direct wrote no index' <<<"$out" || { printf 'FAIL US-5.AC1 no index left: exit %s\n%s\n' $rc "$out"; fail=1; }

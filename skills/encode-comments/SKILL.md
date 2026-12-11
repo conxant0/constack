@@ -1,6 +1,6 @@
 ---
 name: encode-comments
-description: Delete the comments a branch added, and suggest a check only where one is clearly worth it. Runs after /direct and before /final-review on a feature's diff, or on given paths for a one-off cleanup.
+description: Delete the comments a branch added, and suggest a check only where one is clearly worth it. /direct runs its steps 1 and 2 on its own diff; run it by hand on given paths for a one-off cleanup, or on a diff built without /direct.
 disable-model-invocation: true
 argument-hint: "<base ref, e.g. origin/main | paths...> [AFK]"
 ---
@@ -23,4 +23,4 @@ A final `AFK` means `scripts/afk-loop` runs this headless: ask nothing, leave th
    - **Suggestion:** otherwise, one line in the report: `file:line: <rule> -> <the check you would write>`.
    Never write a check for a removal or for wording. Most comments need neither.
 3. **Suite.** If step 2 wrote a check, or step 1 changed anything but comment lines, run the project's test command once (through `~/.claude/skills/direct/scripts/suite <index>` in the background when a `docs/work/*/index.md` names this branch on its `Branch:` line). Otherwise skip it and say so.
-4. **Report:** deletions, kept comments with the reason, checks written, suggestions, follow-ups. End with the next step: `/clear`, then `/final-review <spec path>`; with no spec, `/pr`. Path mode: push and open a PR to the base, then run `/security-review`.
+4. **Report:** deletions, kept comments with the reason, checks written, suggestions, follow-ups. End with the next step: with a spec, `/clear`, then `/final-review <spec path>`; with no spec, `/pr`. Path mode: push and open a PR to the base, then run `/security-review`.

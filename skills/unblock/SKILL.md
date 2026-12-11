@@ -34,7 +34,6 @@ Given an index, /unblock works as the steps below say.
    - The part's line under `## Parts`, if the answer adds files the part now touches.
    - Partial work: if the `(afk)` line names a worktree with commits, check it still exists (`git worktree list`) and add `earlier commits: <worktree> <range>; cherry-pick or redo` to the ruling.
    - Log the ruling with `wf ruling` in the index's Rulings and set the part back to todo with `wf set`: `wf set <index> <id> todo`, then `wf ruling <index> "<id> (<user>): <ruling, why, what the part now does>; pick: <the AFK pick>; chose: <their answer, or "pick">"`. For each existing test the part may now change, log `wf ruling <index> "<id> (<user>): <test file> may change: <what>"` too, so the review does not read it as a weakened test. Then `git commit -q --amend --no-edit -- <spec> <index>` to fold the doc edits into that ruling commit.
-   - `blocked: review`, `blocked: conflict` and `blocked: post-merge suite` get the same treatment: the ruling says what the next helper must do differently.
 6. **Finish.** List each part: ruling, commit sha. Then hand off with the afk-loop restart command, for the user to run in a plain terminal (not in this session), with absolute paths and a trailing space after each path:
    `cd <repo root> && ~/.claude/skills/direct/scripts/afk-loop <abs index path> `
    Or, to watch one run instead: `/clear`, then `/direct <spec path> ` (the absolute path of the index's `Spec:`).
