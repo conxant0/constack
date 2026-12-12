@@ -33,7 +33,7 @@ grep -q '^LANE full: PASS start=[0-9]* end=[0-9]*$' <<<"$out" || bad "AC1 full h
 grep -q '^LANE clean: FAIL start=[0-9]* end=[0-9]* unset=1$' <<<"$out" || bad "AC1 clean header: $out"
 grep -qx '  FAILED tests/env.sh' <<<"$out" || bad "AC1 failing test not named: $out"
 fs=$(field "$out" full start) fe=$(field "$out" full end) cs=$(field "$out" clean start) ce=$(field "$out" clean end)
-[ "$fe" -le "$cs" ] || bad "AC1 the full suite did not end at or before the clean suite's start: full $fs-$fe, clean $cs-$ce"
+[ "$ce" -le "$fs" ] || bad "AC1 the clean suite did not end at or before the full suite's start: clean $cs-$ce, full $fs-$fe"
 mkrepo "$d/f" no; echo false > "$d/f/tests/bad.sh"; git -C "$d/f" add -A; git -C "$d/f" commit -qm bad
 out2=$("$s/review-lanes" "$d/f/docs/work/f/index.md" "$(git -C "$d/f" rev-parse HEAD)"); rc=$?
 [ $rc = 1 ] && grep -q '^LANE full: FAIL ' <<<"$out2" || bad "AC1 full lane FAIL not recorded (exit $rc): $out2"
@@ -48,6 +48,7 @@ git -C "$d/c" add -A; git -C "$d/c" commit -qm include
 mkdir -p "$d/c/cache"; touch "$d/c/cache/marker"
 out3=$("$s/review-lanes" "$d/c/docs/work/f/index.md" "$(git -C "$d/c" rev-parse HEAD)"); rc=$?
 [ $rc = 0 ] && grep -q '^LANE clean: PASS ' <<<"$out3" || bad "AC1 include path not symlinked into clean copy (exit $rc): $out3"
+! grep -q '^LANE full:' <<<"$out3" || bad "AC1 passing clean lane still ran full lane: $out3"
 
 grep -q '^LANE clean: FAIL .* unset=1$' <<<"$out" && grep -qx '  FAILED tests/env.sh' <<<"$out" || bad "AC3 test or variable not named: $out"
 ! grep -q 'NEEDED=1' <<<"$out" || bad "AC3 printed the value"
@@ -58,6 +59,7 @@ grep -q '^LANE full: PASS ' <<<"$out" || bad "AC3 full lane did not pass with th
 mkrepo "$d/b" no; base=$(git -C "$d/b" rev-parse HEAD)
 out=$("$s/review-lanes" "$d/b/docs/work/f/index.md" "$base"); rc=$?
 [ $rc = 0 ] && grep -q '^LANE clean: PASS ' <<<"$out" || bad "AC4 pass run (exit $rc): $out"
+! grep -q '^LANE full:' <<<"$out" || bad "AC4 passing clean lane still ran full lane: $out"
 grep -q '^LANE clean: PASS .* unset=0$' <<<"$out" || bad "US-1.AC2 clean header with nothing removed does not end unset=0: $out"
 [ "$(git -C "$d/b" worktree list | wc -l | tr -d ' ')" = 1 ] || bad "AC4 pass run left worktrees: $(git -C "$d/b" worktree list)"
 [ -z "$(ls "$TMPDIR" | grep '^review-lanes\.')" ] || bad "AC4 pass run left temp dirs"
