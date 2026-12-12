@@ -79,13 +79,20 @@ git -C "$d/r1" checkout -q -- hold.sh
 rm -f "$o"/w1.* "$o"/clean.*
 echo 0 > "$o/w1.go"; echo 3 > "$o/clean.go"
 out=$("$lanes_bin" "$d/w1/docs/work/f/index.md" HEAD 2>&1); rc=$?
-[ "$rc" = 1 ] || bad "US-1.AC1 final review: review-lanes exited '$rc' with a passing full suite and a failing clean-checkout suite, want 1: $out" \
+[ "$rc" = 1 ] || bad "US-1.AC1 final review: review-lanes exited '$rc' with a failing clean-checkout suite and a passing full suite, want 1: $out" \
   "keep review-lanes' exit code: 1 when a suite fails."
-record_is "final review's full suite" 6 full no 0 "$topw"
-record_is "final review's clean-checkout suite" 7 clean-checkout no 3 "$topw"
+record_is "final review's clean-checkout suite" 6 clean-checkout no 3 "$topw"
+record_is "final review's full suite" 7 full no 0 "$topw"
+
+rm -f "$o"/w1.* "$o"/clean.*
+echo 0 > "$o/clean.go"
+out=$("$lanes_bin" "$d/w1/docs/work/f/index.md" HEAD 2>&1); rc=$?
+[ "$rc" = 0 ] || bad "US-1.AC1 final review pass: review-lanes exited '$rc' with a passing clean-checkout suite, want 0: $out" \
+  "exit 0 when clean-checkout passes."
+record_is "final review's passing clean-checkout suite" 8 clean-checkout no 0 "$topw"
 n=$(suite_log_lines "$log")
-[ "$n" = 7 ] || bad "US-1.AC1 the run log holds $n lines after 5 runs through the suite script and one review-lanes run, want 7: $(cat "$log" 2>&1)" \
-  "write one line per full run: one in suite, and two in review-lanes (kind full, then kind clean-checkout)."
+[ "$n" = 8 ] || bad "US-1.AC1 the run log holds $n lines after 5 suite runs, one failing review-lanes (2 lines) and one passing review-lanes (1 line), want 8: $(cat "$log" 2>&1)" \
+  "write one line per full run: one in suite, one in review-lanes when clean passes, two (clean-checkout then full) when clean fails."
 
 [ $fail = 0 ] && echo "OK suite-record-test"
 exit $fail
