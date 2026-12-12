@@ -16,7 +16,7 @@ Date: <YYYY-MM-DD>
 
 ## Full suite
 
-<One plain sentence saying whether the full suite passed, in both lanes. Only for a lane that fails, then copy its LANE header and indented body.>
+<One plain sentence saying whether the suite passed (clean-checkout, and full when clean failed). Only for a lane that fails, then copy its LANE header and indented body.>
 
 ## Out of Scope
 
