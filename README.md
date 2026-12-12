@@ -18,7 +18,7 @@ The table is the full flow, for a change on the risk list (a new route, table, m
 
 | Step | Command | Writes |
 |---|---|---|
-| 0 | `git worktree add ../<feature> -b feature/<feature> <base>`, then `cd ../<feature> && claude` | |
+| 0 | `git worktree add ../worktrees/<repo>/<feature> -b feature/<feature> <base>`, then `cd ../worktrees/<repo>/<feature> && claude` | |
 | 1 | `/grill-me` | conversation only |
 | 2 | `/spec` (same session) | `docs/work/<feature>/spec.md` |
 | 3 | `/clear`, `/direct <spec>`: one session, no tickets; strips the comments it added | `index.md` (Open questions, parts) + code, each AC with a test or proof commit |

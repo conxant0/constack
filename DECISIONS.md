@@ -2,8 +2,8 @@
 
 ## Pipeline and artifacts
 All stages run inside one integration worktree, created before the grill:
-`git worktree add ../<feature> -b feature/<feature> origin/staging`
-`cd ../<feature> && claude --settings '{"worktree":{"baseRef":"head"}}'`
+`git worktree add ../worktrees/<repo>/<feature> -b feature/<feature> origin/staging`
+`cd ../worktrees/<repo>/<feature> && claude --settings '{"worktree":{"baseRef":"head"}}'`
 Each stage after spec starts in a fresh session (`/clear`).
 
 | Stage | Command | Reads | Writes (committed on integration branch) |

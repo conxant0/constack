@@ -24,8 +24,8 @@ Synthesize the grill that just happened into a spec. The file is the handoff: ev
 
 1. **Check the branch.** Run `git branch --show-current` and `git rev-parse --abbrev-ref @{upstream}`.
    - On `main`, the base (`~/.claude/skills/direct/scripts/wf base`) or another base branch: stop. Tell the user to create the integration worktree first and relaunch inside it:
-     `git worktree add ../<feature> -b feature/<feature> <base>`
-     `cd ../<feature> && claude` (terminal), or open that folder in the desktop app. `worktree.baseRef: head` is set in `~/.claude/settings.json`.
+     `git worktree add ../worktrees/<repo>/<feature> -b feature/<feature> <base>`
+     `cd ../worktrees/<repo>/<feature> && claude` (terminal), or open that folder in the desktop app. `worktree.baseRef: head` is set in `~/.claude/settings.json`.
    - No upstream: ask which base branch this work merges into.
 2. **Name it.** `<feature>` is `$ARGUMENTS` if given, else a short kebab-case slug from the grill.
 3. **Write** `docs/work/<feature>/spec.md` from `assets/spec-template.md`. Number stories `US-1`, `US-2`... and their criteria `US-1.AC1`, `US-1.AC2`... in Given/When/Then. When an AC is dropped after commits name it, leave its number out and never reuse it; the check allows the gap. Every Out of Scope item the grill named goes in Out of Scope. Every Decision line that states behaviour a user or caller can observe (a refusal, a default, an error, what an empty result means) needs at least one AC that shows it with one example; write that AC, or mark it `OPEN` if the grill gave no example. Decisions are not tested, ACs are. Then run `${CLAUDE_SKILL_DIR}/../direct/scripts/wf check-spec docs/work/<feature>/spec.md` and fix every line it prints. Then run each executable `~/.claude/checks/spec-*` as `<check> docs/work/<feature>/spec.md` and print one line naming the checks found (`spec checks: none` when there are none), so a missing overlay shows. Each check decides whether it applies to this repo.
