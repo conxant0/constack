@@ -4,21 +4,21 @@ Why: the blocking findings on heads that had passed this review were states no A
 
 ## Find
 
-Spawn one subagent on the security finder's model. Give it the spec path, `<BASE>` and the branch diff (delta: `PREV..HEAD`, plus every caller of a changed function). Do not give it `review.md` or the tickets. Its prompt:
+Spawn one subagent on the security finder's model. Give it the spec path, `<BASE>` and the source-only branch diff (delta: `PREV..HEAD`, plus direct callers of each changed function): exclude tests and docs with `-- . ':(exclude)docs/**' ':(exclude)README.md' ':(exclude)TODOS.md' ':(exclude)DECISIONS.md' ':(exclude)CHANGELOG.md' ':(glob,exclude)**/tests/**' ':(glob,exclude)**/test/**' ':(glob,exclude)**/tests_unit/**' ':(glob,exclude)**/__tests__/**' ':(glob,exclude)**/fixtures/**' ':(glob,exclude)**/test_*.py' ':(glob,exclude)**/*_test.py' ':(glob,exclude)**/*.test.*' ':(glob,exclude)**/*.spec.*'`. Do not read test files, fixtures, `CHANGELOG.md`, `docs/work/`, `review.md` or tickets. Its prompt:
 
 1. List each state the changed code branches on. Always consider: the normal path returning the wrong value, a step ran and found nothing, finished but not marked done, still running, failed, replaced by a newer run, empty input, the same call retried or a chat reopened, a paid step that charged and then errored.
 2. For each state, write what the user or client receives and what they can do next, and what the code left behind: data saved, messages sent, outside calls made. For a script or command, the user is whoever runs it: what it prints, whether it crashes or exits non-zero, and the files it writes are its reply.
 3. A bug is one of: a state with no way forward; two parts of one reply that disagree; a reply that is false in that state; a charge with no result returned; an ask repeated after it was answered; it leaves wrong, duplicate or missing data behind while the reply looks fine (reproduce this by calling the code and then reading what it saved).
-4. Reproduce each bug with a script in the scratchpad that calls the real code. If one call does not reproduce it, try two calls at the same time, a change between two calls, and a controlled clock. Drop a bug only if none of these reproduces it. No style, speed or naming bugs.
+4. Reproduce each bug with a script in the scratchpad that calls the real code (batch probes for one file into a single script where possible, and pipe output through `tail -30`). If one call does not reproduce it, try two calls at the same time, a change between two calls, and a controlled clock. Drop a bug only if none of these reproduces it. No style, speed or naming bugs.
 5. Answer two questions for each bug, yes or no:
    - **Money:** following the reply charges the customer again, loses what they paid for, or asks them to pay for something they already have.
    - **Common:** a user on the normal path meets it, with no unusual action and no database error, crash or size limit.
-6. Open the report with a coverage list: each file in `git diff --name-only <BASE>...HEAD` and the states you considered in it. Name a file even when it has no state to consider.
+6. Open the report with a coverage list: each source file in the excluded `git diff --name-only <BASE>...HEAD` above and the states you considered in it. Name a source file even when it has no state to consider.
 7. On full and delta runs alike, return every bug whose money or common is yes, and at most 5 others. Order them money first, then common, then the rest: `file:line`, the state, what the user gets, the probe command and its output, money and common, and whether the index's `Base:` gives the same reply.
 
 ## Sort
 
-First check coverage. Compare the finder's coverage list with `git diff --name-only <BASE>...HEAD`, `<BASE>` as the finder was given it (`PREV` on a delta run). If it misses files, send the missed files back to the same finder once, and sort the bugs of both its reports together. A second miss is not sent back.
+First check coverage. Compare the finder's coverage list with the same source-only `git diff --name-only <BASE>...HEAD` (`<BASE>` as the finder was given it, `PREV` on a delta run). If it misses source files, send the missed files back to the same finder once, and sort the bugs of both its reports together. A second miss is not sent back.
 
 Re-run each probe yourself and answer money and common again from its output; where your answer differs from the finder's, yours stands. Drop a bug the spec's Decisions or Out of Scope chose on purpose. Give each bug the kind from step 3 that it is: `no way forward`, `parts disagree`, `false reply`, `charge with no result`, `ask repeated` or `bad data left`. Then each bug is one of:
 

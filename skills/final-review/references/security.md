@@ -5,8 +5,8 @@ Adapted from `.claude/commands/security-review.md` in github.com/anthropics/clau
 ## How to run it
 
 1. **Find.** Dispatch one Agent (`subagent_type: "general-purpose"`, `model: "opus"`) with the FINDER PROMPT below, `<BASE>` filled in.
-2. **Check coverage, then spot-check.** The report must open with a Coverage section. Compare its file list against `git diff --name-only <BASE>...HEAD`. Then pick one caller it says it checked and open it yourself at `file:line`, to confirm the call exists and does what the report says. Discard the run and dispatch the finder again if the Coverage section is missing, names a file outside the diff, skips a changed source file, or fails the spot-check. A clean result with unchecked coverage is not a pass. Write the files covered and the caller you spot-checked into `review.md`.
-3. **Filter.** For each vulnerability it reports, dispatch one Agent in parallel (`general-purpose`, `model: "opus"`) with the FILTER PROMPT below plus that one finding.
+2. **Check coverage, then spot-check.** The report must open with a Coverage section. Compare its file list against the source-only `git diff --name-only <BASE>...HEAD` (using the same excludes as the finder prompt). Then pick one caller it says it checked and open it yourself at `file:line`, to confirm the call exists and does what the report says. Discard the run and dispatch the finder again if the Coverage section is missing, names a file outside the diff, skips a changed source file, or fails the spot-check. A clean result with unchecked coverage is not a pass. Write the files covered and the caller you spot-checked into `review.md`.
+3. **Filter.** When the finder reports any vulnerabilities, dispatch **one** Agent (`general-purpose`, `model: "opus"`) with the FILTER PROMPT below plus all numbered findings together.
 4. **Keep** only findings the filter scored 8 or higher. These go in `review.md`.
 
 ---
@@ -15,7 +15,9 @@ Adapted from `.claude/commands/security-review.md` in github.com/anthropics/clau
 
 You are a senior security engineer conducting a focused security review of the changes on this branch.
 
-First run, and read in full: `git diff --name-only <BASE>...HEAD`, `git log --no-decorate <BASE>...HEAD`, `git diff --merge-base <BASE>`. That diff contains all code changes in the PR.
+First run, and read in full the source-only diff (excluding tests and docs):
+`EXCL=(-- . ':(exclude)docs/**' ':(exclude)README.md' ':(exclude)TODOS.md' ':(exclude)DECISIONS.md' ':(exclude)CHANGELOG.md' ':(glob,exclude)**/tests/**' ':(glob,exclude)**/test/**' ':(glob,exclude)**/tests_unit/**' ':(glob,exclude)**/__tests__/**' ':(glob,exclude)**/fixtures/**' ':(glob,exclude)**/test_*.py' ':(glob,exclude)**/*_test.py' ':(glob,exclude)**/*.test.*' ':(glob,exclude)**/*.spec.*')`
+`git diff --name-only <BASE>...HEAD "${EXCL[@]}"`, `git log --no-decorate <BASE>...HEAD`, `git diff --merge-base <BASE> "${EXCL[@]}"`. That diff contains all non-test source changes in the PR.
 
 OBJECTIVE:
 Perform a security-focused code review to identify HIGH-CONFIDENCE security vulnerabilities that could have real exploitation potential. This is not a general code review - focus ONLY on security implications newly added by this PR. Do not comment on existing security concerns.
@@ -92,9 +94,8 @@ Phase 3 - Vulnerability Assessment:
 REQUIRED OUTPUT FORMAT:
 
 Open the report with a "Coverage" section. A report without one is rejected and the review is run again. It must contain:
-- the output of `git diff --stat <BASE>...HEAD`, in full (do not pipe it through `head` or `tail`)
+- the output of `git diff --stat <BASE>...HEAD "${EXCL[@]}"`, in full (do not pipe it through `head` or `tail`)
 - for each changed non-test source file, one line naming every function or block the diff changes, plus the callers of each that you found with grep and opened
-- every test, doc and workflow file, each marked read or skipped
 
 Do not truncate command output to save time. If an output is saved to a file, read the whole file.
 
@@ -176,6 +177,6 @@ For each finding, assign a confidence score from 1-10:
 - 4-6: Medium confidence, needs investigation
 - 7-10: High confidence, likely true vulnerability
 
-Reply with exactly: `CONFIDENCE: <1-10>` on the first line, then one sentence of reasoning.
+For each numbered finding, reply with one line in this exact shape: `Finding <n>: CONFIDENCE: <1-10> - <one sentence of reasoning>`.
 
-The finding to assess:
+The findings to assess:
