@@ -57,7 +57,7 @@ run() { # one fresh headless session
   [ -r ~/.claude/checks/afk-disallowed-tools ] && while read -r t _; do
     case "$t" in ''|'#'*) ;; *) extra+=("$t") ;; esac
   done < ~/.claude/checks/afk-disallowed-tools
-  claude -p "$1" --permission-mode auto --settings '{"worktree":{"baseRef":"head"}}' \
+  claude -p "$1" --model "${AFK_MODEL:-opus}" --strict-mcp-config --permission-mode auto --settings '{"worktree":{"baseRef":"head"}}' \
     --disallowedTools ${extra[@]+"${extra[@]}"} AskUserQuestion --output-format json < /dev/null > "$log/$n.json"
   python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("result", ""))' "$log/$n.json" > "$log/$n.txt" 2>&1
   peaks "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("session_id", ""))' "$log/$n.json" 2>/dev/null)" | tee -a "$log/peaks.txt"

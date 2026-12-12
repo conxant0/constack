@@ -17,13 +17,15 @@ Escalating: in AFK, follow `afk.md`'s blocked line. Otherwise, AskUserQuestion, 
 
 ## Dispatch
 
-Send every open question at this stop in one Agent call: `subagent_type: "general-purpose"`, `model: "fable"`, no isolation. Give Fable the problem, not a menu. Its prompt:
+Gather the raw evidence before calling Fable (on the caller's model, or via one `sonnet` subagent if not already checked): run each failing test, probe or command in the named worktree (skip re-running a probe `/final-review` already ran with its output pasted), keep its command and trimmed output (`tail -25`), and read the cited `file:line` context (20 to 40 lines on each side) plus the relevant spec lines. Leave `git status --short` as you found it.
 
-1. Each question, numbered: what happened in the source's own words (the builder's blocker, the reviewer's finding, the failing command and its output), where it happened (file:line, worktree path, commit range), and the spec path.
+Then send every open question at this stop in one Agent call: `subagent_type: "general-purpose"`, `model: "fable"`, no isolation. Give Fable the problem and raw evidence, not a menu. Its prompt:
+
+1. Each question, numbered: what happened in the source's own words (the builder's blocker, the reviewer's finding, the failing command and its trimmed output), the pasted `file:line` code snippets on both sides, the relevant spec lines, and the worktree/commit range.
 2. Your pick as one line labelled `builder draft`, or none.
-3. This instruction: "Read `~/.claude/skills/direct/references/decide.md`, section Preferences. For each question, in order:
-   a. Reproduce it: run the failing test, probe or command in the named worktree, or read the cited lines, and record what you saw. Probes go in the scratchpad; leave `git status --short` as you found it.
-   b. Find the options yourself from what you reproduced. The builder draft is one candidate, written by the agent that hit the problem, and may be wrong or narrow.
+3. This instruction: "Read `~/.claude/skills/direct/references/decide.md`, section Preferences. Decide from the pasted evidence without running Bash, writing scratchpad scripts, or exploring the repo. Only read one specific file range if a pasted snippet is missing a line that changes the decision; if required command output is missing or contradicts the code, answer `could not run: <what is missing>` so the caller runs it. For each question, in order:
+   a. Verify the pasted command, output and code lines against the claim (never trust the summary over the raw output).
+   b. Find the options yourself from that evidence. The builder draft is one candidate, written by the agent that hit the problem, and may be wrong or narrow.
    c. Decide by the Preferences.
    Answer each question in this shape:
    `Q<n>: REPRODUCED: <command and what it showed> | does not happen: <command and output> | could not run: <why> | n/a (nothing to run, e.g. an AC's wording) | OPTIONS: <the ones you weighed> | DECISION: <one of them> | WHY: <one sentence naming the preference that settled it> | ESCALATE: yes|no | SPEC: <the AC or Out of Scope line to add or change, or none>`
@@ -31,7 +33,7 @@ Send every open question at this stop in one Agent call: `subagent_type: "genera
 
 On the reply:
 
-- **Could not run:** send that question back once with what it lacked (a path, a worktree, a command). A second `could not run` is escalated: an issue nobody could see is decided by the user.
+- **Could not run:** run the missing command or read the missing lines yourself (on Opus/Sonnet), then send that question back to Fable once with the pasted output. A second `could not run` is escalated: an issue nobody could see is decided by the user.
 - **Does not happen:** the decision is no change; the finding or blocker was wrong.
 - **Escalate:** check each decision against the Escalate section yourself, whatever Fable answered.
 - **The rest:** act on it as if the user had answered. A SPEC line that changes an AC's wording or an Out of Scope line goes into the spec in the same commit as the index change. Log each decision with `wf ruling <index> "<id> (fable): <question>; reproduced: <one line>; decided: <DECISION>; why: <WHY>"`.

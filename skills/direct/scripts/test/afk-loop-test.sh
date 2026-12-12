@@ -56,9 +56,14 @@ unset AFK_TTY
 # every headless session gets AskUserQuestion removed; no /encode-comments session runs (/direct strips comments itself)
 export CALLS=$d/calls; rm -f "$CALLS"; check "calls logged" 0 "afk-loop: PASS" ok
 grep -v -q -- '--disallowedTools.*AskUserQuestion' "$CALLS" && { echo "FAIL a session ran without AskUserQuestion disallowed"; fail=1; }
+grep -v -q -- '--model opus' "$CALLS" && { echo "FAIL a session ran without --model opus: $(head -1 "$CALLS")"; echo "Fix: pass --model \"\${AFK_MODEL:-opus}\" to claude in afk-loop."; fail=1; }
+grep -v -q -- '--strict-mcp-config' "$CALLS" && { echo "FAIL a session ran without --strict-mcp-config: $(head -1 "$CALLS")"; echo "Fix: pass --strict-mcp-config to claude in afk-loop so idle MCP servers do not inflate context."; fail=1; }
 order=$(sed -E 's#^-p (/[a-z-]+).*#\1#' "$CALLS" | grep -v '^/direct' | tr '\n' ' ')
 [ "$order" = "/final-review /final-review " ] || { echo "FAIL session order: $order"; fail=1; }
 grep -q -- '--disallowedTools AskUserQuestion --output-format' "$CALLS" || { echo "FAIL no overlay file: want only AskUserQuestion disallowed"; fail=1; }
+# AFK_MODEL overrides the default --model opus
+repo; rm -f "$CALLS"; AFK_MODEL=sonnet MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
+grep -q -- '--model sonnet' "$CALLS" || { echo "FAIL AFK_MODEL=sonnet did not override --model: $(head -1 "$CALLS")"; echo "Fix: pass --model \"\${AFK_MODEL:-opus}\" in afk-loop."; fail=1; }
 # ~/.claude/checks/afk-disallowed-tools adds tools, one per line; comments and blank lines skipped
 mkdir -p "$d/.claude/checks"; printf '# paid\nmcp__paid-a\n\nmcp__paid-b  # by hand\n' > "$d/.claude/checks/afk-disallowed-tools"
 rm -f "$CALLS"; check "overlay tools" 0 "afk-loop: PASS" ok
