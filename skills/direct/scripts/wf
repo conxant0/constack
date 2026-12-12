@@ -46,8 +46,9 @@
 #                            fix lines" commits in Base..Range end), a Behaviour finding without "money: yes" may not say
 #                            "Decided (fable)": the owner decides it. One file:line: problem. Fix: ... per line, exit 1 on any.
 #   wf verify-skill          The verify skill /final-review step 5b follows, run inside the repo under review: the repo's own
-#                            .claude/skills/verify/SKILL.md (absolute path), else the file git config constack.verify names if it
-#                            exists, else "none" (exit 0). Exit 1 with one "not run: verify skill missing: ... Fix: ..." line when
+#                            .claude/skills/verify/SKILL.md (absolute path), else the one .claude/skills/verify-*/SKILL.md (what
+#                            /pstack:create-verification-skill writes; two or more: exit 1 with a "not run: verify skill missing:"
+#                            line), else the file git config constack.verify names if it exists, else "none" (exit 0). Exit 1 with one "not run: verify skill missing: ... Fix: ..." line when
 #                            that config names a missing file, or is unset while git tracks files under .claude/skills/verify/.
 #   wf set <index.md> <id> todo|doing|"blocked: <reason>"
 #   wf done <index.md> <id> <merge sha>
@@ -387,6 +388,13 @@ verify_skill() {
   local root cfg
   root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "wf verify-skill: not in a git repo. Fix: run it from inside the repo under review."; exit 2; }
   if [ -f "$root/.claude/skills/verify/SKILL.md" ]; then echo "$root/.claude/skills/verify/SKILL.md"; return; fi
+  local gen=() f names
+  for f in "$root"/.claude/skills/verify-*/SKILL.md; do [ -f "$f" ] && gen+=("$f"); done
+  if [ ${#gen[@]} -eq 1 ]; then echo "${gen[0]}"; return; fi
+  if [ ${#gen[@]} -gt 1 ]; then
+    names=$(for f in "${gen[@]}"; do f=${f#"$root"/}; printf '%s, ' "${f%/SKILL.md}"; done)
+    echo "not run: verify skill missing: found ${#gen[@]} verify skills (${names%, }), and only one can be followed. Fix: merge them into one .claude/skills/verify-*/ folder, or add .claude/skills/verify/SKILL.md to say which to follow."; exit 1
+  fi
   cfg=$(git -C "$root" config --get constack.verify)
   if [ -n "$cfg" ] && [ -f "$cfg" ]; then echo "$cfg"
   elif [ -n "$cfg" ]; then

@@ -47,6 +47,19 @@ git -C "$R" config --unset constack.verify
 expect "tracked verify files, config unset" "$R" 1 "$missing_unset" verify-skill
 expect "tracked verify files, config unset, from a subfolder" "$R/src" 1 "$missing_unset" verify-skill
 
+R=$d/gen; repo "$R"; mkdir -p "$R/.claude/skills/verify-app"; echo s > "$R/.claude/skills/verify-app/SKILL.md"
+gen=$(cd "$R" && pwd -P)/.claude/skills/verify-app/SKILL.md
+expect "one generated verify-* skill" "$R" 0 "$gen" verify-skill
+expect "one generated verify-* skill from a subfolder" "$R/src" 0 "$gen" verify-skill
+git -C "$R" config constack.verify "$d/gone/SKILL.md"
+expect "a generated skill wins over a config naming a missing file" "$R" 0 "$gen" verify-skill
+mkdir -p "$R/.claude/skills/verify-other"
+expect "a verify-* folder without SKILL.md does not count" "$R" 0 "$gen" verify-skill
+echo s > "$R/.claude/skills/verify-other/SKILL.md"
+expect "two generated skills" "$R" 1 "not run: verify skill missing: found 2 verify skills (.claude/skills/verify-app, .claude/skills/verify-other), and only one can be followed. Fix: merge them into one .claude/skills/verify-*/ folder, or add .claude/skills/verify/SKILL.md to say which to follow." verify-skill
+mkdir -p "$R/.claude/skills/verify"; echo s > "$R/.claude/skills/verify/SKILL.md"
+expect "the repo's own verify/ skill wins over generated ones" "$R" 0 "$(cd "$R" && pwd -P)/.claude/skills/verify/SKILL.md" verify-skill
+
 expect "outside a git repo" "$d" 2 "wf verify-skill: not in a git repo. Fix: run it from inside the repo under review." verify-skill
 expect "extra argument" "$R" 2 "usage: wf verify-skill" verify-skill x
 
