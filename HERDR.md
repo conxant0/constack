@@ -20,7 +20,8 @@ hc label <t> herdr.space=<space> herdr.tab=<tab>   # show one already running
 ```
 
 - Same space and tab as yours: it appears as a pane in your tab (tested 2026-11-30).
-- `herdr.space` alone: the app makes a new tab in that space (per the manual, untested).
+- `herdr.space` alone: the app opens it in a new tab in that space (tested 2026-12-14). Use this when the person asks for a tab: a pane next to yours is hard to read.
+- Removing `herdr.tab` from a terminal already shown does not move it to its own tab; it stays a pane (tested 2026-12-14). Pick the labels at `hc run`.
 - Left/right/down placement needs `herdr-app do pane.split`, which only runs on the Mac.
 - The app adds a `where` label once it shows a terminal: check it with `hc get <t>`.
 - Create visible terminals only when asked. Background workers stay unlabelled.
