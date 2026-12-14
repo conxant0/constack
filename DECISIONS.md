@@ -281,3 +281,10 @@ Leave on. Its SubagentStart hook injects into every subagent (~3 KB each). Skill
 - `/spec`: `trim-check` now sets `model: "sonnet"`, matching `builder-check`.
 - Gives up: Fable relies on pasted raw output instead of running its own shell commands unless it asks for a rerun; headless `afk-loop` sessions cannot call global MCP tools (none of the skills use them; `verify` uses `mcp_call.py`).
 - Level: 2, small (off the risk list; `afk-loop` flags held by `afk-loop-test.sh`).
+
+## Parallel worker lane in /direct (2026-12-14)
+- `/direct` builds solo unless a spec has 6+ ACs (or 2+ independent fix lines) that split into 2-4 parts sharing no file or folder, each with 2+ ACs. Then the lead builds `P1` (shared types, wiring, fixtures) and dispatches up to 3 worker subagents in their own worktrees (`references/worker.md`) for `P2..Pn`, merges their branches with `--no-ff`, and builds any blocked part solo. Optional Sonnet scouts map the code and gather Open question evidence before the index.
+- Reverses three earlier choices: single-session-only `/direct` (2026-12-11); a run proof right after each AC's code (now one batched verify pass with one app boot after all code is in, solo or parallel, so workers need no ports); and comment cleanup after the suite (state-machine and encode-comments now run first, so the one full suite run checks the final code).
+- `wf parts` treats a path ending in `/` as owning everything inside it: two unblocked parts where one lists `a/` and the other `a/foo.py` or `a/sub/` fail with a `Fix:` (held by `parts-test.sh`). `wf scope` already accepted folder entries.
+- Gives up: each worker's cold start (it re-reads the spec and the code), possible merge glue the lead resolves by hand, and a run proof that no longer shows a failure the moment its AC's code lands (it shows in step 6 instead). Measure on the next 2 parallel builds: wall time and cost per AC against the solo builds.
+- Level: 2, small (off the risk list; held by `parts-test.sh`).

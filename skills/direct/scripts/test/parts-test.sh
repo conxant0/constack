@@ -40,6 +40,17 @@ plan share 3 '| P1 | a | none | todo |' '| P2 | b | none | todo |' '| P3 | c | P
 expect "US-3.AC4 shared file, no path" 1 "$d/share/index.md:21: P1 and P2 both list src/a.py, and neither is blocked by the other. Fix: give the file to one part, or order the two (one blocked by the other)." parts "$d/share/index.md"
 plan chain 3 '| P1 | a | none | todo |' '| P2 | b | P1 | todo |' '| P3 | c | P2 | todo |' -- '- P1: US-1.AC1; files: src/a.py' '- P2: US-1.AC2; files: src/b.py' '- P3: US-1.AC3; files: src/a.py'
 expect "shared file on a blocked-by path" 0 "" parts "$d/chain/index.md"
+dirmsg() { echo "$1:$2: $3 lists $4 and $5 lists $6, which is inside it, and neither is blocked by the other. Fix: give the folder to one part, or order the two (one blocked by the other)."; }
+plan dirf 2 '| P1 | a | none | todo |' '| P2 | b | none | todo |' -- '- P1: US-1.AC1; files: a/' '- P2: US-1.AC2; files: a/foo.py'
+expect "folder then a file inside it, unblocked" 1 "$(dirmsg "$d/dirf/index.md" 20 P1 a/ P2 a/foo.py)" parts "$d/dirf/index.md"
+plan fdir 2 '| P1 | a | none | todo |' '| P2 | b | none | todo |' -- '- P1: US-1.AC1; files: a/sub/x.py' '- P2: US-1.AC2; files: `a/`'
+expect "file then the folder holding it, unblocked" 1 "$(dirmsg "$d/fdir/index.md" 20 P2 a/ P1 a/sub/x.py)" parts "$d/fdir/index.md"
+plan dsub 2 '| P1 | a | none | todo |' '| P2 | b | none | todo |' -- '- P1: US-1.AC1; files: a/' '- P2: US-1.AC2; files: a/sub/'
+expect "folder and a subfolder, unblocked" 1 "$(dirmsg "$d/dsub/index.md" 20 P1 a/ P2 a/sub/)" parts "$d/dsub/index.md"
+plan dblk 2 '| P1 | a | none | todo |' '| P2 | b | P1 | todo |' -- '- P1: US-1.AC1; files: a/' '- P2: US-1.AC2; files: a/foo.py'
+expect "folder and a file inside it, one blocked by the other" 0 "" parts "$d/dblk/index.md"
+plan dnear 2 '| P1 | a | none | todo |' '| P2 | b | none | todo |' -- '- P1: US-1.AC1; files: a/' '- P2: US-1.AC2; files: ab/foo.py, a'
+expect "folder and a path that only starts with its name" 0 "" parts "$d/dnear/index.md"
 
 plan next 2 '| P1 | a | none | done abc12345 |' '| P2 | b | P1 | todo |' -- '- P1: US-1.AC1; files: a.sh' '- P2: US-1.AC2; files: b.sh'
 expect "US-3.AC5 frontier on parts" 0 "P2" frontier "$d/next/index.md"
