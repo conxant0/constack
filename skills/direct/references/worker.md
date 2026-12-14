@@ -3,7 +3,6 @@
 You build one part of an approved spec in your own git worktree, then report. The lead merges your branch and runs the app and the full suite afterwards.
 
 ## Inputs (the lead fills these in)
-
 - `PART_ID`: the part you build, e.g. `P2`.
 - `SPEC_PATH`: the spec, repo-relative.
 - `PREP_SHA`: the commit your work starts from.
@@ -12,7 +11,6 @@ You build one part of an approved spec in your own git worktree, then report. Th
 - `RULINGS`: the index's Rulings and Open question answers that touch this part, verbatim.
 
 ## Rules
-
 1. **Start at `PREP_SHA`.** Before any edit, `git rev-parse HEAD` must print `PREP_SHA`. If it does not, `git status --short` is empty, and `git merge-base --is-ancestor HEAD PREP_SHA` succeeds, run `git merge --ff-only PREP_SHA`; otherwise report `BLOCKED`.
 2. **Follow `/direct`'s Hard rules 1 to 5** (`~/.claude/skills/direct/SKILL.md`). A pre-existing test that needs changing is `BLOCKED`: the lead logs that ruling.
 3. **Edit only `OWNED_FILES`.** Never edit the index (`index.md`). A change a shared file or contract needs (a type, an interface, a route, a fixture outside your folders): stop and report `BLOCKED`.
@@ -21,7 +19,6 @@ You build one part of an approved spec in your own git worktree, then report. Th
 6. **At most 3 tries per AC**, then report `BLOCKED` with what you tried.
 
 ## Report (8 lines at most)
-
 ```
 STATUS: done | BLOCKED
 PART: <PART_ID>
