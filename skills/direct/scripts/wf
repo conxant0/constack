@@ -445,8 +445,10 @@ parts() {
       for (i=1; i<=ns; i++) if (!(sa[i] in in_)) { printf "%s:%d: %s is in no part. Fix: add it to exactly one part'"'"'s line under \"## Parts\" in %s.\n", spec, sln[sa[i]], sa[i], f; bad=1 }
       for (u in rln) for (v in rln) for (x in rln) if (reach[v, u] && reach[u, x]) reach[v, x]=1
       for (i=1; i<=nf; i++) for (j=i+1; j<=nf; j++) { u=fid[i]; v=fid[j]
-        if (u == v || fpath[i] != fpath[j] || reach[u, v] || reach[v, u] || isdone[u] || isdone[v]) continue
-        printf "%s:%d: %s and %s both list %s, and neither is blocked by the other. Fix: give the file to one part, or order the two (one blocked by the other).\n", f, fln[j], u, v, fpath[i]; bad=1 }
+        if (u == v || reach[u, v] || reach[v, u] || isdone[u] || isdone[v]) continue
+        if (fpath[i] == fpath[j]) { printf "%s:%d: %s and %s both list %s, and neither is blocked by the other. Fix: give the file to one part, or order the two (one blocked by the other).\n", f, fln[j], u, v, fpath[i]; bad=1; continue }
+        if (fpath[i] ~ /\/$/ && index(fpath[j], fpath[i]) == 1) { o=i; c=j } else if (fpath[j] ~ /\/$/ && index(fpath[i], fpath[j]) == 1) { o=j; c=i } else continue
+        printf "%s:%d: %s lists %s and %s lists %s, which is inside it, and neither is blocked by the other. Fix: give the folder to one part, or order the two (one blocked by the other).\n", f, fln[j], fid[o], fpath[o], fid[c], fpath[c]; bad=1 }
       exit bad
     }' - "$spec" "$f"
 }

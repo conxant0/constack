@@ -19,7 +19,7 @@ Status values: todo | doing | done <merge sha> | blocked: <reason>
 
 ## Parts
 
-<One line per row: its ACs in spec order (at most 13) and the files it owns. A file two parts need goes to one of them, or the later part is blocked by the other.>
+<One line per row: its ACs in spec order (at most 13) and the files it owns; a path ending in `/` owns that folder and everything inside it. A file or folder two parts need goes to one of them, or the later part is blocked by the other. Parallel build: P1 holds the shared types, wiring and test fixtures (`Blocked by: none`), and P2..Pn each own disjoint files or folders, `Blocked by: P1`.>
 - P1: US-1.AC1, US-1.AC2; files: <path>, <test path>
 - P2: US-2.AC1; files: <path>, <test path>
 

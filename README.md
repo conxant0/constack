@@ -21,7 +21,7 @@ The table is the full flow, for a change on the risk list (a new route, table, m
 | 0 | `git worktree add ../worktrees/<repo>/<feature> -b feature/<feature> <base>`, then `cd ../worktrees/<repo>/<feature> && claude` | |
 | 1 | `/grill-me` | conversation only |
 | 2 | `/spec` (same session) | `docs/work/<feature>/spec.md` |
-| 3 | `/clear`, `/direct <spec>`: one session, no tickets; strips the comments it added | `index.md` (Open questions, parts) + code, each AC with a test or proof commit |
+| 3 | `/clear`, `/direct <spec>`: no tickets, solo or up to 3 parallel workers; strips the comments it added | `index.md` (Open questions, parts) + code, each AC with a test or proof commit |
 | 4 | `/clear`, `/final-review <spec>` | `review.md`; fix lines on FAIL, then `/direct <spec>` |
 | 5 | `/pr` (`/babysit` runs it on PASS) | draft PR, opened without a preview; review it on GitHub |
 
