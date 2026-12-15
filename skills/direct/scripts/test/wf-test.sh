@@ -222,6 +222,14 @@ expect "check-review: FAIL with nothing to do" 1 "$R:3: Verdict is FAIL, but Fix
 $R:5: src/a.py changed since the Range end ${end:0:9}. Fix: re-run /final-review docs/work/x/spec.md (a delta run covers only these)." check-review "$R"
 review 's/^Verdict: PASS/Verdict: FAIL/;/^## Fix lines/{n;n;s/none/F01 a: fixes US-1.AC2/;}'
 expect "check-review: FAIL with a ticket, fresh" 0 "" check-review "$R" HEAD~1
+review 's/^Spec: .*/Spec: none/'
+expect "check-review: diff-only PASS (Spec: none)" 0 "" check-review "$R" HEAD~1
+expect "check-review: diff-only stale PASS" 1 "$R:5: src/a.py changed since the Range end ${end:0:9}. Fix: re-run /final-review (a delta run covers only these)." check-review "$R"
+git -C "$v" checkout -q -f rebased; review 's/^Spec: .*/Spec: none/'
+expect "check-review: diff-only rebased branch" 1 "$R:5: Range end ${end:0:9} is not an ancestor of HEAD. Fix: re-run /final-review at this branch." check-review "$R"
+git -C "$v" checkout -q -f main
+review '/^Spec:/d'
+expect "check-review: missing Spec line" 1 "$R:1: Spec: (none) cannot be read from $v. Fix: set Spec: to the spec path from the repo root, or \"none\" for a diff-only review." check-review "$R" HEAD~1
 
 # wf base: constack.base wins, else origin/HEAD, else exit 2 with a Fix
 b=$d/base; git init -q -b main "$b"; git -C "$b" commit -q --allow-empty -m x
