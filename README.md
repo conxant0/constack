@@ -14,7 +14,7 @@ Needs: Claude Code, `git`, `gh` (for `/pr` and `/resolve`), `node` (status line)
 
 ## The flow
 
-The table is the full flow, for a change on the risk list (a new route, table, migration or tool input; a paid or auth path; a write to stored user data; more than 3 changed behaviours). A smaller change skips steps 1 to 3 and the final review: `CLAUDE.md` names the three levels.
+`CLAUDE.md` separates two choices: a **track** by kind of work (Docs, Bug fix, Scoped change, Feature) and a **fresh-context review gate** by what the diff touches (decoupled from planning). The table is the Feature track; Docs, Bug fix and Scoped change skip steps 1 to 3, and still run `/final-review` (diff mode, with no spec) whenever the diff hits a review trigger.
 
 | Step | Command | Writes |
 |---|---|---|
@@ -22,7 +22,7 @@ The table is the full flow, for a change on the risk list (a new route, table, m
 | 1 | `/grill-me` | conversation only |
 | 2 | `/spec` (same session) | `docs/work/<feature>/spec.md` |
 | 3 | `/clear`, `/direct <spec>`: no tickets, solo or up to 3 parallel workers; strips the comments it added | `index.md` (Open questions, parts) + code, each AC with a test or proof commit |
-| 4 | `/clear`, `/final-review <spec>` | `review.md`; fix lines on FAIL, then `/direct <spec>` |
+| 4 | `/clear`, `/final-review [<spec>]` | `review.md`; fix lines on FAIL, then `/direct <spec>` (or fix directly in diff mode) |
 | 5 | `/pr` (`/babysit` runs it on PASS) | draft PR, opened without a preview; review it on GitHub |
 
 Every stage after `/spec` starts fresh and reads only the files. Each acceptance criterion needs one proof commit: `proof(US-n.ACm): ...` with the command and output of a real app run, or `test(US-n.ACm): ...` with a test seen failing first. `wf red` and `/final-review` enforce it; a proof commit alone holds only while the final review's Verify step passes it.
