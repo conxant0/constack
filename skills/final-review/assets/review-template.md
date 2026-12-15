@@ -1,7 +1,7 @@
 # <Feature title>: final review
 
 Verdict: PASS | FAIL
-Spec: <spec path>
+Spec: <spec path | none>
 Range: <BASE>...<HEAD sha>
 Mode: full | delta since <PREV sha>
 Date: <YYYY-MM-DD>
