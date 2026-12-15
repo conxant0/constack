@@ -7,14 +7,14 @@ argument-hint: "[base branch, defaults to the spec's Base: or wf base]"
 
 # /pr
 
-A reviewer reads only the title and up to three short sections: what this does, how it works, and, only when there is a real question, what the author needs from them. Everything else sits in one Details fold.
+A reviewer reads only the title and up to three short sections: what this does, how it works, and, only when there is a real question, what I need from them. Everything else sits in one Details fold.
 
 ## Hard rules
 
 1. **Open it without asking.** Once step 4 passes, push and open the draft. Do not show the body and wait for "go": the user reviews the PR on GitHub and asks for edits afterwards, which you make with `gh pr edit`.
 2. **Always a draft. No reviewers, no labels.**
 3. **Base:** the argument, else `Base:` from `docs/work/<feature>/spec.md` or `index.md`, else `~/.claude/skills/direct/scripts/wf base`. Drop the `origin/` prefix for `gh`.
-4. **Repo copy rules bind the title and body:** read the repo's `CLAUDE.md` (brand voice) and, if it exists, `~/.claude/checks/pr.md` (private rules; they add to these). No em dashes. No `Co-Authored-By` line or Claude attribution.
+4. **Repo copy rules bind the title and body:** read the repo's `CLAUDE.md` (brand voice) and, if it exists, `~/.claude/checks/pr.md` (private rules; they add to these). No em dashes. Write in first person as the user, whose PR it is: "I" and "my PC", never "the author". Never write that I accepted, checked or decided something unless the user did; say "the review accepted" or "not fixed". No `Co-Authored-By` line or Claude attribution.
 
 ## Steps
 
@@ -44,7 +44,7 @@ A reviewer reads only the title and up to three short sections: what this does, 
    ```
 
    ## What I need from you
-   Only when the author needs an answer: 1-3 decisions the reviewer can make that the author cannot settle alone, such as a side effect to accept or a choice the diff leaves open. Each side effect from Other features affected is named by its feature in one of them. Never a test step the author can run, and never filler. With nothing to ask, leave the whole section out.
+   Leave this section out by default. Add it only when the PR should not merge until the user answers: 1-2 questions, each with what happens, my recommendation and why, and what a "no" means for this PR. Never ask the user to accept a trade-off or confirm a choice already made: put those in Details. Two things are always asked here: a side effect on another feature, named by its feature, and a new security or billing gap, unless the user personally accepted it (an agent's or a review's acceptance does not count). A gap that is no worse than the base goes in Details. Never a test step, never filler.
 
    <details><summary>Details</summary>
 
