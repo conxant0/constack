@@ -1,7 +1,6 @@
 ---
 name: encode-comments
 description: Delete the comments a branch added, and suggest a check only where one is clearly worth it. /direct runs its steps 1 and 2 on its own diff; run it by hand on given paths for a one-off cleanup, or on a diff built without /direct.
-disable-model-invocation: true
 argument-hint: "<base ref, e.g. origin/main | paths...> [AFK]"
 ---
 

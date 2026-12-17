@@ -1,7 +1,6 @@
 ---
 name: babysit
 description: Run afk-loop for this worktree's feature in the background and report PASS, FAILED or BLOCKED, with the next action, when it ends. On PASS it opens the draft PR.
-disable-model-invocation: true
 argument-hint: "[feature]"
 ---
 

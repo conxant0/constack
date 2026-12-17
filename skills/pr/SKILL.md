@@ -1,7 +1,6 @@
 ---
 name: pr
-description: Write a human-first PR title and body from the spec, review.md or the diff, then push and open a draft PR right away (or rewrite the body of the branch's open PR). The user reviews it on GitHub. Use when the user types /pr.
-disable-model-invocation: true
+description: Write a human-first PR title and body from the spec, review.md or the diff, then push and open a draft PR right away (or rewrite the body of the branch's open PR). The user reviews it on GitHub. Use when the user types /pr or the workflow reaches /pr.
 argument-hint: "[base branch, defaults to the spec's Base: or wf base]"
 ---
 

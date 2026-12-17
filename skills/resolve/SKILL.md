@@ -1,7 +1,6 @@
 ---
 name: resolve
 description: Work through a reviewer's PR comments hands-off: fix, answer or decide each item, post one reply per item, and stop only before telling a reviewer no, which waits for the owner's /unblock.
-disable-model-invocation: true
 argument-hint: "[pr number]"
 ---
 
