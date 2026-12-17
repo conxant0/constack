@@ -1,7 +1,6 @@
 ---
 name: spec
 description: Turn the grill conversation in this session into docs/work/<feature>/spec.md, the definition of done. Run right after the grill, in the same session.
-disable-model-invocation: true
 argument-hint: "[feature-slug]"
 ---
 

@@ -1,7 +1,6 @@
 ---
 name: handoff
 description: Write a personal handoff note to ~/.claude/handoffs/<branch>.md and print a resume prompt to paste after /clear. Never committed.
-disable-model-invocation: true
 argument-hint: "[goal for the next session]"
 ---
 
