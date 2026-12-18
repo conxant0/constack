@@ -2,13 +2,19 @@
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/suite-lock.sh"
 
-index=${1:-}; base=${2:-}
-[ $# -le 2 ] || { echo "ERROR review-lanes: unknown argument $3. Fix: use review-lanes <index.md> <base-ref>."; exit 2; }
-if [ -z "$index" ] || [ -z "$base" ] || [ ! -f "$index" ]; then
-  echo "ERROR review-lanes: usage: review-lanes <index.md> <base-ref>. Fix: pass an existing index.md and the review's BASE (or PREV)."
-  exit 2
+if [ "${1:-}" = --cmd ]; then
+  [ $# -eq 3 ] || { echo 'ERROR review-lanes: usage: review-lanes --cmd "<test command>" <base-ref>. Fix: pass --cmd "<test command>" and the review BASE (or PREV).'; exit 2; }
+  base=$3
+  suite_test_command --cmd "$2" || exit 2
+else
+  index=${1:-}; base=${2:-}
+  [ $# -le 2 ] || { echo "ERROR review-lanes: unknown argument $3. Fix: use review-lanes <index.md> <base-ref> or review-lanes --cmd \"<test command>\" <base-ref>."; exit 2; }
+  if [ -z "$index" ] || [ -z "$base" ] || [ ! -f "$index" ]; then
+    echo "ERROR review-lanes: usage: review-lanes <index.md> <base-ref> | review-lanes --cmd \"<test command>\" <base-ref>. Fix: pass an existing index.md (or --cmd) and the review BASE."
+    exit 2
+  fi
+  suite_test_command "$index" || exit 2
 fi
-suite_test_command "$index" || exit 2
 
 tmp=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/review-lanes.XXXXXX")" && pwd -P)
 cleanup() {

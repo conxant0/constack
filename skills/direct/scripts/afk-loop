@@ -1,18 +1,14 @@
 #!/usr/bin/env bash
-# afk-loop <index.md> [rounds]: run from the feature worktree after /direct wrote an index with parts,
-# or right after /spec (no index yet: the first session is /direct <spec> AFK, Base from the spec).
-# /direct <spec> AFK (it also strips the comments it added),
-# then /final-review AFK, each in a fresh headless session (= /clear), until
-# review.md says PASS, a part blocks, a run makes no progress, or rounds (default 3) run out.
-# Prints every session's peak context per agent; logs to ~/.claude/afk-logs/.
+# afk-loop <index.md> [rounds]: run /direct <spec> AFK and /final-review <spec> AFK in fresh
+# headless sessions until review.md says PASS, a part blocks, no progress is made, or rounds run out.
 set -u
-export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0  # headless -p kills background implementers 10 min after the lead idles (T05 looped 5x, 2026-11-12)
+export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 idx=$1; rounds=${2:-3}; dir=$(dirname "$idx"); spec=$dir/spec.md
 wf=$(dirname "$0")/wf
 log=~/.claude/afk-logs/$(basename "$(pwd)")-$(date +%Y_%m_%d_%H%M); mkdir -p "$log"
 [ -r "$spec" ] || { echo "no $spec"; exit 2; }
 from=$idx; [ -e "$idx" ] || from=$spec
-base=$(sed -n 's/^Base:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$from" | head -1)  # first word: "origin/main (notes)"
+base=$(sed -n 's/^Base:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$from" | head -1)
 [ -n "$base" ] || { echo "no Base: line in $from"; exit 2; }
 
 title() {
@@ -22,17 +18,17 @@ title() {
 notify() {
   case "$1" in PASS*) title PASS ;; blocked*) title BLOCKED ;; *) title FAILED ;; esac
   osascript -e "display notification \"$1\" with title \"afk-loop $(basename "$(pwd)")\"" 2>/dev/null
-  # phone: ntfy app subscribed to the topic in ~/.claude/afk-ntfy-topic (public server, keep it unguessable)
   [ -s ~/.claude/afk-ntfy-topic ] && curl -s -m 10 -H "Title: afk-loop $(basename "$(pwd)")" -d "$1" \
     "https://ntfy.sh/$(cat ~/.claude/afk-ntfy-topic)" >/dev/null
   echo "afk-loop: $1 (logs: $log)"
 }
 
-peaks() { # peak context of session $1 and each of its subagents; flags anything over 100k
+peaks() {
   local f; f=$(find ~/.claude/projects -maxdepth 2 -name "$1.jsonl" | head -1)
   [ -n "$f" ] || return
-  python3 - "$f" "${f%.jsonl}"/subagents/*.jsonl <<'EOF'
+  AFK_PEAK_WARN_K="${AFK_PEAK_WARN_K:-200}" python3 - "$f" "${f%.jsonl}"/subagents/*.jsonl <<'EOF'
 import json, sys, os
+warn_k = int(os.environ.get("AFK_PEAK_WARN_K", "200"))
 for f in sys.argv[1:]:
     if not os.path.exists(f): continue
     peak = 0
@@ -44,15 +40,13 @@ for f in sys.argv[1:]:
     who = "lead"
     if os.path.exists(meta):
         d = json.load(open(meta)); who = f"{d.get('agentType')}/{d.get('model')}: {d.get('description', '')}"
-    print(f"  {peak // 1000:>4}k{' OVER 100k' if peak > 100_000 else ''}  {who}")
+    print(f"  {peak // 1000:>4}k{' OVER ' + str(warn_k) + 'k' if peak > warn_k * 1000 else ''}  {who}")
 EOF
 }
 
 n=0
-run() { # one fresh headless session
+run() {
   n=$((n + 1)); echo "[$n] $1"; title "running [$n] ${1%% *}"
-  # no AskUserQuestion: nobody is there to answer (afk.md). ~/.claude/checks/afk-disallowed-tools adds more,
-  # one tool or MCP server per line, e.g. paid tools that only run by hand (blocks subagents too, probed 2026-10-27)
   local t extra=()
   [ -r ~/.claude/checks/afk-disallowed-tools ] && while read -r t _; do
     case "$t" in ''|'#'*) ;; *) extra+=("$t") ;; esac
@@ -86,12 +80,12 @@ full() {
 
 for ((r = 1; r <= rounds; r++)); do
   merge_base
-  for ((b = 1; b <= 10; b++)); do  # ponytail: 10 build sessions per round, raise for huge indexes
+  for ((b = 1; b <= 10; b++)); do
     front=$("$wf" frontier "$idx"); code=$?
     [ "$front" = "all done" ] && break
     [ $code -ne 0 ] && echo "$front" | grep -q ' blocked' && {
-      notify "blocked, run /unblock: $(echo "$front" | grep ' blocked' | tr '\n' ' ')"
-      echo "afk-loop: to resolve, paste: cd $(pwd) && claude --settings '{\"worktree\":{\"baseRef\":\"head\"}}' \"/unblock $(cd "$dir" && pwd)/$(basename "$idx")\""
+      notify "blocked: $(echo "$front" | grep ' blocked' | tr '\n' ' ')"
+      echo "Fix: resolve the blocked part in $idx (see ## Rulings), set it back to todo with wf set, and re-run afk-loop."
       exit 1; }
     [ $code -eq 2 ] && { notify "bad index: $front"; exit 1; }
     before=$(git rev-parse HEAD)
@@ -102,7 +96,7 @@ for ((r = 1; r <= rounds; r++)); do
   run "/final-review $spec AFK$(full)"
   grep -q '^Verdict: PASS' "$dir/review.md" 2>/dev/null && {
     bad=$("$wf" check-review "$dir/review.md" 2>&1) || { notify "review.md says PASS but wf check-review disagrees: $(printf '%s' "$bad" | head -n 1 | tr -d '"')"; exit 1; }
-    notify "PASS. Read the Fable decisions: $(grep -cE '\((afk|fable)[,)]' "$idx" "$spec" | awk -F: '{n+=$NF} END {print n}') in $idx and $spec"; exit 0; }
-  [ "$("$wf" frontier "$idx")" = "all done" ] && { notify "final-review FAIL with no fix tickets (OPEN items?), see review.md"; exit 1; }
+    notify "PASS. Check rulings in $idx and $spec"; exit 0; }
+  [ "$("$wf" frontier "$idx")" = "all done" ] && { notify "final-review FAIL with no fix items (OPEN items?), see review.md"; exit 1; }
 done
 notify "no PASS after $rounds rounds"; exit 1
