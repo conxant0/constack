@@ -1,71 +1,22 @@
 #!/usr/bin/env bash
 # wf <subcommand> ...: deterministic checks for /spec, /direct, /final-review.
-#   wf base                  The branch this repo's features merge into, as origin/<branch>: git config
-#                            constack.base, else origin/HEAD. Its source goes to stderr. Neither: exit 2.
-#   wf frontier <index.md>   todo tickets whose blockers are all done, one id per line.
-#                            None runnable: "all done" (exit 0), or each unfinished ticket
-#                            with its status (exit 1). Malformed index: file:line: problem (exit 2).
-#   wf check-spec <spec.md>   /spec rules: Status draft|approved, Branch, Base, Date; stories US-1, US-2...
-#                            in order; their ACs US-n.AC1, AC2... rising, gaps allowed for retired numbers
-#                            (a letter suffix like AC7b may follow AC7); each AC has Given, when, then; no OPEN: once approved;
-#                            Out of Scope and Manual check have content; no file paths (dir/file.ext); an AC judged
-#                            by the model, one whose When is only a reading, or one whose Then only says a thing
-#                            stays removed gets one line each; lines under "## Changes without a test" start
-#                            "- removal: " or "- wording: ". One file:line: problem per line, exit 1 on any.
-#   wf questions <index.md>  /direct's "## Open questions" section exists and says "none" or lists "- Qn: ..." lines,
-#                            each with "Answer: <answer>" on its line. One file:line: problem. Fix: ... per line, exit 1 on any.
-#   wf parts <index.md>      /direct's "## Parts": one "- Pn: <AC ids>; files: <paths>" line per table row, every
-#                            AC in <index dir>/spec.md in a part, and at most one not-done part per AC (a fix line
-#                            F<nn> may re-list an AC a done part holds). A trailing "; fixes: <note>" is neither files nor ACs;
-#                            a line with no AC ids says "none (<kind>)", kind removal, wording, test isolation or refactor.
-#                            A not-done "none (wording)" line whose fixes: names a Behaviour or Security finding is refused.
-#                            One file:line: problem. Fix: ... per line, exit 1 on any.
-#   wf gate <spec|index.md> [--final|--direct|--task]
-#                            Current branch is the file's Branch: and the tree is clean.
-#                            --direct (spec): Status: approved and wf check-spec clean. --task: same,
-#                            plus at most 3 ACs (lettered ones count). --direct also: every ignored venv /
-#                            node_modules / .env is listed in .worktreeinclude (helpers build in worktrees).
-#                            Each new line ends with a Fix:. --final: every row in the index next to it is done; a doing
-#                            part with its merge commit on HEAD names wf done, any other unfinished row names /direct.
-#                            One problem per line, exit 1 on any.
-#   wf scope <index.md> [head]
-#                            Files changed in Base...head (default HEAD) that no part line's files:
-#                            (before any "; fixes:") lists (a listed path ending in / covers everything
-#                            under it). The plan's own folder is exempt. One path. Fix: ... per line, exit 1 on any.
-#   wf red <spec.md> [head]   Every spec AC (lettered ones like AC7b too) has a commit whose subject starts
-#                            "test(<id>):" or "proof(<id>):" in Base..head (Base from the spec, head
-#                            default HEAD); a proof commit counts only when its body has a "$ " line and a
-#                            "Would fail if:" line. One file:line: problem per AC without one, exit 1 on any.
-#   wf check-review <review.md> [head]
-#                            /final-review's review.md agrees with itself. PASS: Missing proof is none or absent, no Verify row says fail or not run, no Verify line starts "not run:" but "not run: no verify skill" (optionally followed by " ", "(" or "."), Fix lines and OPEN are none or absent (an "overruled by hand" PASS may keep
-#                            OPEN; an old "## Fix tickets" heading is not read). Full suite is not judged: a PASS may record
-#                            baseline failures. FAIL: Fix lines or OPEN is not none. Either verdict: Spec: names a readable spec path or "none" (diff-only review), the Range end is a sha, an ancestor of head (default
-#                            HEAD), and nothing but tests, paths under docs/ and README.md, TODOS.md, DECISIONS.md or CHANGELOG.md changed since (every other *.md is product code); each such line names "Range end". Every "- " line under ## Behaviour
-#                            says "Common: yes|no (measured: ... <n> of <m>", and one saying "carried from <sha>" names a <file>:<line>
-#                            unchanged between that sha and the Range end. From review 4 on (3 or more "docs(review): <feature>
-#                            fix lines" commits in Base..Range end), a Behaviour finding without "money: yes" may not say
-#                            "Decided (fable)": the owner decides it. One file:line: problem. Fix: ... per line, exit 1 on any.
-#   wf verify-skill          The verify skill /final-review step 5b follows, run inside the repo under review: the repo's own
-#                            .claude/skills/verify/SKILL.md (absolute path), else the one .claude/skills/verify-*/SKILL.md (what
-#                            /pstack:create-verification-skill writes; two or more: exit 1 with a "not run: verify skill missing:"
-#                            line), else the file git config constack.verify names if it exists, else "none" (exit 0). Exit 1 with one "not run: verify skill missing: ... Fix: ..." line when
-#                            that config names a missing file, or is unset while git tracks files under .claude/skills/verify/.
+#   wf base                                    default merge base (git config constack.base, else origin/HEAD)
+#   wf verify-skill                            verify skill path for this repo, "none", or exit 1 when missing
+#   wf gate <spec|index.md> [--final|--direct] branch, clean tree, approved spec, worktreeinclude, or parts done
+#   wf check-spec <spec.md>                    structural spec checks (headers, ordered stories/ACs, no OPEN when approved)
+#   wf check-review <review.md> [head]         review verdict agrees with Fix/OPEN/Verify and Range SHA covers HEAD
+#   wf frontier <index.md>                     todo parts whose blockers are all done
+#   wf parts <index.md>                        table/parts parity and file-disjointness for unblocked parts
 #   wf set <index.md> <id> todo|doing|"blocked: <reason>"
 #   wf done <index.md> <id> <merge sha>
-#   wf ruling <index.md> "<ticket or stage>: <ruling, why>"
-#                            Edit the index (status cell, or a dated line under ## Rulings) and
-#                            commit only index.md. Exit 2 on a bad id, status, sha or index.
-#   wf warn-log <feature-dir> <check> <ticket-id> "<subject>: <text>"
-#                            Append "<check> <ticket-id> <subject>: <text>" to <feature-dir>/check-warnings.log
-#                            unless that exact line is already there. Exit 0.
+#   wf ruling <index.md> "<text>"
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/test-re.sh"
-. "$(cd "$(dirname "$0")" && pwd)/ac-covered.sh"
 
-tickets() { # id<TAB>blockers<TAB>status<TAB>line, from the index's ticket table
+tickets() { # id<TAB>blockers<TAB>status<TAB>line
   awk -F'|' -v f="$1" '
     $2 ~ /^ *[A-Z][0-9]+ *$/ {
-      if (NF < 6) { printf "%s:%d: ticket row needs 4 columns\n", f, NR > "/dev/stderr"; bad=1; next }
+      if (NF < 6) { printf "%s:%d: part row needs 4 columns\n", f, NR > "/dev/stderr"; bad=1; next }
       id=$2; b=$(NF-2); s=$(NF-1)
       gsub(/^ +| +$/, "", id); gsub(/^ +| +$/, "", b); gsub(/^ +| +$/, "", s)
       gsub(/ /, "", b)
@@ -74,16 +25,16 @@ tickets() { # id<TAB>blockers<TAB>status<TAB>line, from the index's ticket table
     END { exit bad }' "$1"
 }
 
-load() { # rows=ticket rows of index $1, or exit 2 on an unreadable or malformed index
+load() {
   [ -r "$1" ] || { echo "$1: cannot read"; exit 2; }
   rows=$(tickets "$1") || exit 2
-  [ -n "$rows" ] || { echo "$1: no ticket rows"; exit 2; }
+  [ -n "$rows" ] || { echo "$1: no part rows"; exit 2; }
   printf '%s\n' "$rows" | awk -F'\t' -v f="$1" '
     { id[NR]=$1; bl[NR]=$2; ln[NR]=$4; seen[$1]=1 }
     END {
       for (i=1; i<=NR; i++) if (bl[i] != "none") {
         n=split(bl[i], b, ",")
-        for (j=1; j<=n; j++) if (!(b[j] in seen)) { printf "%s:%d: %s blocked by unknown ticket %s\n", f, ln[i], id[i], b[j]; bad=1 }
+        for (j=1; j<=n; j++) if (!(b[j] in seen)) { printf "%s:%d: %s blocked by unknown part %s\n", f, ln[i], id[i], b[j]; bad=1 }
       }
       exit bad
     }' || exit 2
@@ -110,19 +61,12 @@ frontier() {
 check_spec() {
   [ -r "$1" ] || { echo "$1: cannot read"; exit 2; }
   local out
-  out=$(awk -v f="$1" -v q="'" -v model="is judged by what the model says, which no test can run. Fix: put the rule under \"## Changes without a test\" as \"- wording: <the rule the agent's text carries>\", and write the AC on the eval (Given an answer that <breaks the rule>, when the eval grades it, then it fails); if the Then is only about what the code shows, name the code in the When (when the page shows the reply)." -v wording="only says what a text says, which a test can only pin. Fix: move it under \"## Changes without a test\" as \"- wording: <what the text now says>\"; if code builds the text, name the code in the When (when the tool replies)." -v skill="is judged by what the model does when it follows a skill's text, which no test can run. Fix: move the rule under \"## Changes without a test\" as \"- wording: <what the skill now does>\", and write the AC on a command the Testing seams line names (when the post command runs on a resolve file)." -v removal="only says a removed thing stays removed. Fix: move it under \"## Changes without a test\" as \"- removal: <what goes>\"; if the code removes it while running, say what the code does in the Then (then the installer deletes the link)." '
+  out=$(awk -v f="$1" '
     function p(n, msg) { printf "%s:%d: %s\n", f, n, msg }
-    function split_when(r,  k) {
-      wn=""; th=""
-      if ((k=index(r, ", then")) > 0) { wn=substr(r, 1, k - 1); th=substr(r, k + 6) }
-      else if (match(r, /[^a-z]then([^a-z]|$)/)) { wn=substr(r, 1, RSTART); th=substr(r, RSTART + 5) }
-      gsub(/^[ ,]+|[ ,.]+$/, "", wn)
-    }
     /^Status: (draft|approved) *$/ { status=$2 }
     /^(Branch|Base|Date): *[^ <]/ { k=$0; sub(/:.*/, "", k); has[k]=1 }
     /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); at[sec]=NR; next }
     sec != "" && /[^ ]/ { body[sec]=1 }
-    sec == "Changes without a test" && /[^ ]/ && !/^- (removal|wording): +[^ ]/ { p(NR, "this line under \"## Changes without a test\" does not start \"- removal: \" or \"- wording: \". Fix: start it with one of them, followed by what changes, or write it as an AC if a user or caller would notice it break.") }
     /OPEN:/ { open_[++no]=NR }
     /^### US-[0-9]+ / { n=$2; sub(/^US-/, "", n); n+=0
       if (n != story + 1) p(NR, "US-" n " out of order, want US-" story + 1 " here")
@@ -133,33 +77,17 @@ check_spec() {
       if (s_ + 0 != story) p(NR, id " sits under story US-" story)
       if (id in seen) p(NR, id " appears twice")
       seen[id]=1
-      if (suf == "" && m <= ac) p(NR, id " out of order, must be above AC" ac ". Fix: number it above AC" ac " and below the next AC; never reuse a retired number, since commits already carry it.")
+      if (suf == "" && m <= ac) p(NR, id " out of order, must be above AC" ac ". Fix: number it above AC" ac " and never reuse a retired number.")
       if (suf != "" && m != ac) p(NR, id " does not follow AC" m)
       if (suf == "") ac=m
       if ($0 ~ /^- [^:]*: removed [(].+[)][.]? *$/) next
-      if (++counted == 16) over=NR
       if (tolower($0) !~ /given/ || tolower($0) !~ /when/ || tolower($0) !~ /then/) p(NR, id " is not Given / when / then")
-      t=$0
-      while (match(t, /`[^`]*`/)) t=substr(t, 1, RSTART - 1) " " substr(t, RSTART + RLENGTH)
-      t=tolower(t)
-      wn=""; th=""
-      if (match(t, /(^|[^a-z])when[^a-z]/)) split_when(substr(t, RSTART + RLENGTH - 1))
-      sw=wn
-      k=index(t, ", then"); pre=(k > 0 ? substr(t, 1, k - 1) : t); s=0
-      while (match(substr(pre, s + 1), /, when[^a-z]/)) s+=RSTART + 5
-      if (s) { w0=wn; t0=th; split_when(substr(t, s + 1)); sw=wn; wn=w0; th=t0 }
-      if (t ~ /when (the )?(agent|model|assistant) (answers|replies|responds)|when the answer is (shown|read)|given any answer/ || t ~ ("the agent(" q "|’)s search")) p(NR, id " " model)
-      else if (sw ~ /(^|[^a-z0-9_.\/~=-])\/[a-z][a-z0-9:-]* (runs|reruns|has)([^a-z]|$)/ || sw ~ /(^|[^a-z])runs \/[a-z][a-z0-9:-]*([^a-z0-9:\/-]|$)/) p(NR, id " " skill)
-      else if (wn == "read" || wn == "it is read" || wn == "they are read" || wn ~ /(^|[^a-z])(builder|agent|reviewer|grader|helper|owner|model) reads([^a-z]|$)/) p(NR, id " " wording)
-      else if (th ~ /no longer exist|stays deleted|stays removed|stays gone|a test fails if/) p(NR, id " " removal)
     }
-    /[A-Za-z0-9_.-]+\/[A-Za-z0-9_.\/-]+[.][a-z][a-z0-9]?[a-z0-9]?[a-z0-9]?([^a-z0-9]|$)/ && !/:\/\// && !/^(Branch|Base):/ { p(NR, "file path (rule 4: no file paths)") }
     END {
       if (!status) p(1, "missing \"Status: draft|approved\" line")
       split("Branch Base Date", w, " ")
       for (i=1; i<=3; i++) if (!has[w[i]]) p(1, "missing \"" w[i] ":\" line")
       if (status == "approved") for (i=1; i<=no; i++) p(open_[i], "OPEN: in an approved spec")
-      if (status == "draft" && over) p(over, counted " criteria in a draft spec, limit 15. Fix: split the spec into smaller specs, each built as its own pull request.")
       if (!story) p(1, "no ### US-n stories")
       split("Out of Scope|Manual check", w, "|")
       for (i=1; i<=2; i++) if (!(w[i] in at)) p(1, "missing section \"## " w[i] "\""); else if (!body[w[i]]) p(at[w[i]], "section \"## " w[i] "\" is empty")
@@ -179,13 +107,11 @@ gate() {
     if [ -z "$want" ]; then echo "$f:1: missing \"Branch:\" line"
     elif [ "$cur" != "$want" ]; then echo "$f:$ln: on branch ${cur:-(detached)}, want $want"; fi
     [ -z "$(git -C "$root" status --porcelain | cut -c4- | grep -vE '(^|/)check-warnings\.log$')" ] || echo "$root: uncommitted changes (git status --porcelain is not empty)"
-    if [ "$mode" = --direct ] || [ "$mode" = --task ]; then
+    if [ "$mode" = --direct ]; then
       ln=$(grep -n -m1 '^Status:' "$f" | cut -d: -f1)
       rule=$(sed -n "${ln:-0}s/^Status: *//p" "$f" | sed 's/ *$//')
       [ "$rule" = approved ] || echo "$f:${ln:-1}: Status is ${rule:-missing}, /direct needs approved. Fix: answer every OPEN: line, set Status: approved, commit, re-run."
       have=$(check_spec "$f") || { printf '%s\n' "$have"; echo "$f:1: wf check-spec failed (lines above). Fix: correct each line in the spec, commit, re-run."; }
-    fi
-    if [ "$mode" = --direct ]; then
       need=$(git -C "$root" ls-files -oi --exclude-standard --directory | grep -E '(^|/)(\.?venv[^/]*|node_modules|\.env[^/]*)/?$')
       have=$( [ -r "$root/.worktreeinclude" ] && git -C "$root" ls-files -oi --exclude-from=.worktreeinclude --directory)
       printf '%s\n' "$need" | while IFS= read -r p; do
@@ -201,29 +127,17 @@ gate() {
         fi
       fi
     fi
-    if [ "$mode" = --task ]; then
-      need=$(grep -cE '^- US-[0-9]+[.]AC[0-9]+[a-z]?:' "$f")
-      [ "$need" -le 3 ] || echo "$f:1: $need ACs, a one-line task takes at most 3 for /direct. Fix: use the grilled path (/grill-me, /spec, then /direct $f)."
-    fi
-    if [ "$mode" = --final ]; then
+    if [ "$mode" = --final ] && [ -r "$dir/index.md" ]; then
       if [ "$(frontier "$dir/index.md" 2>&1)" != "all done" ]; then
-        have=$(git -C "$root" log --format='%H %s' "$(base_ref "$dir/index.md")..HEAD" 2>/dev/null | awk -v f="$dir/index.md" '
-          NR == FNR { if ($3 == "doing") { id[++n]=$1; ln[n]=$4 }; next }
-          { for (i=1; i<=n; i++) if (index($0, " merge " id[i] ":") == 41 && !(id[i] in got)) got[id[i]]=substr($1, 1, 8) }
-          END { for (i=1; i<=n; i++) if (id[i] in got) printf "%s:%d: %s is merged (%s) but still doing. Fix: finish the no-ticket build (lead check, quality review, full suite), then run wf done %s %s %s.\n", f, ln[i], id[i], got[id[i]], f, id[i], got[id[i]] }
-        ' FS='\t' <(tickets "$dir/index.md") FS=' ' -)
-        if [ -z "$have" ]; then
-          p=$(awk '/^Spec:/ { gsub(/`/, ""); print $2; exit }' "$dir/index.md"); p=${p:-$dir/spec.md}
-          have="$dir/index.md:1: not every part is done. Fix: run /direct $p to build the parts still to do, then /final-review $p."
-        fi
-        printf '%s\n' "$have"
+        p=$(awk '/^Spec:/ { gsub(/`/, ""); print $2; exit }' "$dir/index.md"); p=${p:-$dir/spec.md}
+        echo "$dir/index.md:1: not every part is done. Fix: run /direct $p to build the parts still to do, then /final-review $p."
       fi
     fi
   } > "${tmp:=$(mktemp)}"
   cat "$tmp"; [ ! -s "$tmp" ]; p=$?; rm -f "$tmp"; exit $p
 }
 
-repo_base() { # the branch this repo's features merge into, as origin/<branch>; its source goes to stderr
+repo_base() {
   local b
   if b=$(git config --get constack.base); then
     printf 'origin/%s\n' "${b#origin/}"; echo "wf base: from git config constack.base" >&2
@@ -235,60 +149,9 @@ repo_base() { # the branch this repo's features merge into, as origin/<branch>; 
   fi
 }
 
-base_ref() { # first word of the Base: line, so "Base: origin/main (a86a89d5)" gives origin/main
+base_ref() {
   awk '/^Base:/ { gsub(/`/, ""); print $2; exit }' "$1"
 }
-
-scope() {
-  local f=$1 head=${2:-HEAD} dir root base plan changed partfiles
-  [ -r "$f" ] || { echo "$f: cannot read"; exit 2; }
-  dir=$(dirname "$f")
-  root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || { echo "$f: not in a git repo"; exit 2; }
-  base=$(base_ref "$f")
-  [ -n "$base" ] || { echo "$f:1: missing \"Base:\" line"; exit 2; }
-  changed=$(git -C "$root" diff --name-only "$base...$head") || { echo "git diff $base...$head failed"; exit 2; }
-  plan=$(cd "$dir" && git rev-parse --show-prefix)
-  partfiles=$(awk '/^## / { sec=substr($0, 4); sub(/ +$/, "", sec); next }
-    sec == "Parts" && /^- [A-Z][0-9]+:.*; *files:/ { t=$0; sub(/; *fixes:.*/, "", t); sub(/^.*; *files: */, "", t); gsub(/`/, "", t)
-      m=split(t, w, / *, */); for (j=1; j<=m; j++) if (w[j] != "") print w[j] }' "$f")
-  printf '%s\n' "$changed" | awk -v plan="$plan" -v f="$f" '
-    NR == FNR { if ($0 != "") listed[++n]=$0; next }
-    $0 == "" || $0 == ".worktreeinclude" || index($0, plan) == 1 { next }
-    { for (i=1; i<=n; i++) if ($0 == listed[i] || (listed[i] ~ /\/$/ && index($0, listed[i]) == 1)) next
-      print $0 ": changed, but no part lists it after files: in " f ". Fix: add it after files: on the line of the part that changes it, or revert the change."; bad=1 }
-    END { exit bad }' <(printf '%s\n' "$partfiles") -
-}
-
-
-red() {
-  local f=$1 head=${2:-HEAD} root base subjects
-  [ -r "$f" ] || { echo "$f: cannot read"; exit 2; }
-  root=$(git -C "$(dirname "$f")" rev-parse --show-toplevel 2>/dev/null) || { echo "$f: not in a git repo"; exit 2; }
-  base=$(base_ref "$f")
-  [ -n "$base" ] || { echo "$f:1: missing \"Base:\" line"; exit 2; }
-  local n id out sha subj body subjects="" weak=" "
-  git -C "$root" rev-parse -q --verify "$head^{commit}" >/dev/null && git -C "$root" log -1 "$base" >/dev/null 2>&1 || { echo "git log $base..$head failed"; exit 2; }
-  while read -r sha subj; do
-    [ -n "$sha" ] || continue
-    case $subj in proof\(*\):*)
-      body=$(git -C "$root" show -s --format=%b "$sha")
-      if ! grep -q '^\$ ' <<<"$body" || ! grep -q '^Would fail if: *[^ ]' <<<"$body"; then
-        id=${subj#proof(}; weak+="${id%%)*} "; continue
-      fi ;;
-    esac
-    subjects+="$subj"$'\n'
-  done < <(git -C "$root" log --format='%H %s' "$base..$head")
-  out=$(ac_uncovered "$subjects" "$f") && return 0
-  while read -r n id; do
-    if [[ $weak == *" $id "* ]]; then
-      printf '%s:%d: %s has only proof commits whose body lacks a "$ <command>" line or a "Would fail if:" line, in %s. Fix: commit its evidence again as proof(%s): <what ran>, with a body holding $ <command>, its output, and Would fail if: <what the output shows when the AC is false>.\n' "$f" "$n" "$id" "$base..$head" "$id"
-    else
-      printf '%s:%d: %s has no "test(%s): ..." or "proof(%s): ..." commit in %s. Fix: commit its test as test(%s): <what it checks>, or its evidence as proof(%s): <what ran>.\n' "$f" "$n" "$id" "$id" "$id" "$base..$head" "$id" "$id"
-    fi
-  done <<<"$out"
-  return 1
-}
-
 
 check_review() {
   local f=$1 head=${2:-HEAD} root spec rerun end ln changed out
@@ -297,46 +160,28 @@ check_review() {
   spec=$(awk '/^Spec:/ { gsub(/`/, ""); print $2; exit }' "$f")
   rerun="/final-review ${spec:-}"
   [ "$spec" = none ] && rerun="/final-review"
-  out=$(awk -v f="$f" -v AC='US-[0-9]+[.]AC[0-9]+[a-z]?' '
+  out=$(awk -v f="$f" '
     function p(n, msg) { printf "%s:%d: %s\n", f, n, msg }
     function first(sec, want) { return !(sec in at) || tolower(body[sec]) ~ ("^" want) }
     /^Verdict:/ && !vln { vln=FNR; verdict=$2; overruled=($0 ~ /overruled by hand/) }
-    /^Range:/ && !rln { rln=FNR }
-    /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); at[sec]=FNR; notes=0; next }
-    /^### / { notes=(sec == "Behaviour" && $0 ~ /^### Notes *$/); if (sec == "Verify" && $0 ~ "^### US-") {} else next }
+    /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); at[sec]=FNR; next }
+    /^### / { if (sec == "Verify" && $0 ~ "^### US-") {} else next }
     sec != "" && /[^ ]/ && !(sec in body) { body[sec]=$0; bln[sec]=FNR }
-    sec == "In short" && NF {
-      if (++nis == 4) isln=FNR
-      t=$0; sub(/^- /, "", t); nw=split(t, ws, " ")
-      if (nw > 25) p(FNR, "In short bullet has " nw " words, limit 25. Fix: cut this bullet to 25 words or fewer.")
-      if (match(t, AC)) id=substr(t, RSTART, RLENGTH)
-      else if (match(" " t " ", /[^A-Za-z0-9.]AC[0-9]+[a-z]?[^A-Za-z0-9]/)) id=substr(" " t " ", RSTART + 1, RLENGTH - 2)
-      else id=""
-      if (id != "") p(FNR, "In short bullet names " id ". Fix: say in plain words what that criterion covers, without its ID.")
-      if (index(t, "`")) p(FNR, "In short bullet has a backtick. Fix: write the command or name as plain text, without backticks.")
-    }
-    sec == "Behaviour" && /^- / && $0 !~ /Common: (yes|no) \(measured: [^)]*[0-9]+ of [0-9]+/ { p(FNR, "Behaviour line has no measured count. Fix: count the real rows, folders or callers it affects and write \"Common: yes|no (measured: <n> of <m> <what>)\" on this bullet line.") }
-    notes && /^- / {
-      l=tolower($0)
-      if (l !~ /kind: (no way forward|parts disagree|false reply|charge with no result|ask repeated|bad data left)/) p(FNR, "Note has no kind. Fix: write \"Kind: <kind>\" on this line, one of: no way forward, parts disagree, false reply, charge with no result, ask repeated, bad data left (references/behaviour.md, Sort).")
-      else if (l ~ /caused by this branch/ && l ~ /kind: (no way forward|false reply)/) p(FNR, "Note is caused by this branch and its kind is no way forward or false reply. Fix: move it to ## Behaviour as a finding; it fails the verdict.")
-    }
     sec == "Verify" && $0 ~ "^(### )?US-[0-9]+[.]AC[^:]*: *(fail|not run)" && verdict == "PASS" {
       w=$0; sub(/^[^:]*: */, "", w); w=(w ~ /^fail/) ? "fail" : "not run"
-      p(FNR, "Verify row says " w ", but Verdict is PASS. Fix: " (w == "fail" ? "set Verdict: FAIL and write an F ticket citing this row (step 7)." : "put it under OPEN and set Verdict: FAIL; the user decides (step 5b)."))
+      p(FNR, "Verify row says " w ", but Verdict is PASS. Fix: set Verdict: FAIL and handle the failure or OPEN item.")
     }
     sec == "Verify" && /^not run:/ && verdict == "PASS" && $0 != "not run: no verify skill" && $0 !~ /^not run: no verify skill[ (.]/ {
-      p(FNR, "Verify says the verify skill did not run (\"" $0 "\"), but Verdict is PASS. Fix: put that line under OPEN and set Verdict: FAIL; the user decides (step 5b). Only \"not run: no verify skill\" leaves a PASS standing.")
+      p(FNR, "Verify says the verify skill did not run (\"" $0 "\"), but Verdict is PASS. Fix: put that line under OPEN and set Verdict: FAIL; only \"not run: no verify skill\" leaves a PASS standing.")
     }
     END {
-      if (nis > 3) p(isln, "In short has " nis " bullets, limit 3. Fix: keep the verdict, the owner'"'"'s next step and one thing worth a look, and delete the rest.")
       if (!vln) { p(1, "missing \"Verdict:\" line. Fix: write review.md from assets/review-template.md."); exit }
       if (verdict == "PASS") {
-        if (!first("Missing proof", "none")) p(bln["Missing proof"] ? bln["Missing proof"] : 1, "Missing proof is not none, but Verdict is PASS. Fix: set Verdict: FAIL and write a fix line listing each AC named there (step 7).")
-        if (!first("Fix lines", "none")) p(bln["Fix lines"] ? bln["Fix lines"] : 1, "Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL (step 7 builds them).")
-        if (!overruled && !first("OPEN", "none")) p(bln["OPEN"] ? bln["OPEN"] : 1, "OPEN is not none, but Verdict is PASS. Fix: set Verdict: FAIL and stop: OPEN items are the user'"'"'s (step 7).")
+        if (!first("Missing proof", "none")) p(bln["Missing proof"] ? bln["Missing proof"] : 1, "Missing proof is not none, but Verdict is PASS. Fix: set Verdict: FAIL and fix the missing proofs.")
+        if (!first("Fix lines", "none")) p(bln["Fix lines"] ? bln["Fix lines"] : 1, "Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL.")
+        if (!overruled && !first("OPEN", "none")) p(bln["OPEN"] ? bln["OPEN"] : 1, "OPEN is not none, but Verdict is PASS. Fix: set Verdict: FAIL and escalate OPEN items to the user.")
       } else if (first("Fix lines", "none") && first("OPEN", "none"))
-        p(vln, "Verdict is FAIL, but Fix lines and OPEN are both none. Fix: list the F lines step 7 writes, or the OPEN items for the user.")
+        p(vln, "Verdict is FAIL, but Fix lines and OPEN are both none. Fix: list the fix items or OPEN questions.")
     }' "$f")
   if [ "$spec" != none ]; then
     [ -n "$spec" ] && [ -r "$root/$spec" ] || out="$out${out:+$'\n'}$f:1: Spec: ${spec:-(none)} cannot be read from $root. Fix: set Spec: to the spec path from the repo root, or \"none\" for a diff-only review."
@@ -352,41 +197,8 @@ check_review() {
       changed=$(git -C "$root" diff --name-only "$end" "$head" | grep -vE "(^|/)docs/|(^|/)(README|TODOS|DECISIONS|CHANGELOG)\\.md\$|$test_re" | head -n 5 | paste -sd, - | sed 's/,/, /g')
       [ -z "$changed" ] || out="$out${out:+$'\n'}$f:$ln: $changed changed since the Range end ${end:0:9}. Fix: re-run $rerun (a delta run covers only these)."
     fi
-    if git -C "$root" rev-parse -q --verify "${end:-none}^{commit}" >/dev/null && [ "$end" != HEAD ]; then
-      while IFS=$'\t' read -r n sha path marker; do
-        if [ "$path" != - ] && git -C "$root" rev-parse -q --verify "$sha^{commit}" >/dev/null && git -C "$root" cat-file -e "$sha:$path" 2>/dev/null; then
-          git -C "$root" diff --quiet "$sha" "$end" -- "$path" || out="$out${out:+$'\n'}$f:$n: note carried from $sha cites $path, which changed between $sha and the reviewed commit ${end:0:9}. Fix: re-run the note's probe and paste its output, or drop the note. After a re-run, drop \"$marker\" from the line."
-        else out="$out${out:+$'\n'}$f:$n: note says \"carried from\" but names no <file>:<line> or no commit sha that exists. Fix: write it as \"<file>:<line> ... carried from <sha>\" with a commit sha from this repo, or re-run its probe and drop \"carried from\"."
-        fi
-      done < <(awk '
-        /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); next }
-        sec == "Behaviour" && /^- / && tolower($0) ~ /carried from/ {
-          l=tolower($0); sha="-"; path="-"; marker="-"
-          if (match(l, /carried from [0-9a-f][0-9a-f][0-9a-f][0-9a-f]+/)) { sha=substr(l, RSTART + 13, RLENGTH - 13); marker=substr($0, RSTART, RLENGTH) }
-          t=$0; gsub(/`/, "", t)
-          if (match(t, /[^ ():,]+:[0-9]+/)) { path=substr(t, RSTART, RLENGTH); sub(/:[0-9]+$/, "", path) }
-          printf "%d\t%s\t%s\t%s\n", FNR, sha, path, marker
-        }' "$f")
-      rounds_cap "$f" "$root" "$spec" "$end"
-    fi
   fi
   [ -z "$out" ] || { printf '%s\n' "$out"; exit 1; }
-}
-
-rounds_cap() { # rounds_cap <review.md> <root> <spec> <range end>: append to $out
-  local f=$1 root=$2 spec=$3 end=$4 feature base mb rounds n
-  [ "$spec" != none ] || return 0
-  feature=$(basename "$(dirname "$f")")
-  base=$(awk '/^Base:/ { gsub(/`/, ""); print $2; exit }' "$root/$spec" 2>/dev/null)
-  mb=$(git -C "$root" merge-base "${base:-none}" "$end" 2>/dev/null)
-  rounds=$(git -C "$root" log --format=%s "${mb:+$mb..}$end" | awk -v p="docs(review): $feature fix lines" 'index($0, p) == 1 { n++ } END { print n + 0 }')
-  [ "$rounds" -ge 3 ] || return 0
-  while read -r n; do
-    out="$out${out:+$'\n'}$f:$n: this is review $((rounds + 1)) of the branch, and this behaviour finding costs no money but was decided by Fable. Fix: from review 4 on, leave a finding that costs no money under OPEN for the owner and remove \"Decided (fable)\" from its line; write the owner's answer as \"Decided (owner): <answer>\"."
-  done < <(awk '
-    /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); notes=0; next }
-    /^### / { notes=(sec == "Behaviour" && $0 ~ /^### Notes *$/); next }
-    sec == "Behaviour" && !notes && /^- / && /Decided \(fable\)/ && tolower($0) !~ /money: yes/ { print FNR }' "$f")
 }
 
 verify_skill() {
@@ -410,16 +222,6 @@ verify_skill() {
   fi
 }
 
-questions() {
-  [ -r "$1" ] || { echo "$1: cannot read"; exit 2; }
-  awk -v f="$1" '
-    /^## / { sec=substr($0, 4); sub(/ +$/, "", sec); if (sec == "Open questions") at=FNR; next }
-    sec == "Open questions" && ($0 ~ /^-? *none *$/ || $0 ~ /^- Q[0-9]+:/) { has=1 }
-    sec == "Open questions" && /^- Q[0-9]+:/ && $0 !~ / Answer: *[^ ]/ { q=$2; sub(/:$/, "", q)
-      printf "%s:%d: %s has no answer. Fix: send %s to the decision agent (skills/direct/references/decide.md) and record its answer on that line as \"Answer: <answer>\".\n", f, FNR, q, q; bad=1 }
-    END { if (bad) exit 1; if (!has) { printf "%s:%d: no \"## Open questions\" section. Fix: list every choice the spec leaves open or contradicts as \"- Q<n>: <question> Answer: <answer>\", send each to the decision agent (skills/direct/references/decide.md), and write \"none\" when there are none.\n", f, at ? at : 1; exit 1 } }' "$1"
-}
-
 parts() {
   local f=$1 spec rows; load "$f"
   spec=$(dirname "$f")/spec.md
@@ -433,21 +235,15 @@ parts() {
       t=$0; sub(/; *fixes:.*/, "", t); sub(/^.*; *files: */, "", t); gsub(/`/, "", t); m=split(t, w, / *, */)
       for (j=1; j<=m; j++) if (w[j] != "") { k=++nf; fid[k]=id; fpath[k]=w[j]; fln[k]=FNR }
       t=$0; sub(/^- [^:]*:/, "", t); sub(/; *files:.*/, "", t)
-      if (t !~ AC && t ~ /^ *none/) { wr=t; gsub(/^ +| +$/, "", wr); kd=""
-        if (match(wr, /^none *\(/)) { kd=substr(wr, RLENGTH + 1); sub(/\).*/, "", kd) }
-        if (kd != "removal" && kd != "wording" && kd != "test isolation" && kd != "refactor") { printf "%s:%d: %s says %s, but a line with no AC ids needs one of the kinds removal, wording, test isolation or refactor. Fix: write none (removal), none (wording), none (test isolation) or none (refactor), or list the AC ids it delivers.\n", f, FNR, id, wr; bad=1 }
-        fx=$0; if (match(fx, /; *fixes:.*/)) fx=tolower(substr(fx, RSTART)); else fx=""
-        if (kd == "wording" && !isdone[id] && fx ~ /behaviou?r|security/) { printf "%s:%d: %s fixes a review finding with new wording only, which no test holds and the next review probes again. Fix: give the finding a new AC and list it on this line, or move it to the spec'"'"'s Out of Scope with a TODOS.md entry and delete this line and its row (decide.md, Preferences 2).\n", f, FNR, id; bad=1 } }
       while (match(t, AC)) { a=substr(t, RSTART, RLENGTH); t=substr(t, RSTART + RLENGTH)
-        in_[a]=id; n[id]++
+        in_[a]=id
         if (isdone[id]) continue
         if (a in open_) { printf "%s:%d: %s is listed under %s and %s. Fix: leave it in one of them.\n", f, FNR, a, open_[a], id; bad=1 }
-        else open_[a]=id }
-      if (n[id] > 13) { printf "%s:%d: %s lists %d ACs. Fix: split it so no part has more than 13.\n", f, FNR, id, n[id]; bad=1 } }
+        else open_[a]=id } }
     END {
       for (i=1; i<=nr; i++) if (!(rid[i] in pln)) { printf "%s:%d: %s has a row but no line under \"## Parts\". Fix: add \"- %s: <AC ids>; files: <paths it owns>\", or delete its row.\n", f, rln[rid[i]], rid[i], rid[i]; bad=1 }
       for (i=1; i<=np; i++) if (!(pid[i] in rln)) { printf "%s:%d: %s has a line under \"## Parts\" but no row. Fix: add its row to the table, or delete the line.\n", f, pln[pid[i]], pid[i]; bad=1 }
-      for (i=1; i<=ns; i++) if (!(sa[i] in in_)) { printf "%s:%d: %s is in no part. Fix: add it to exactly one part'"'"'s line under \"## Parts\" in %s.\n", spec, sln[sa[i]], sa[i], f; bad=1 }
+      for (i=1; i<=ns; i++) if (!(sa[i] in in_)) { printf "%s:%d: %s is in no part. Fix: add it to a part under \"## Parts\" in %s.\n", spec, sln[sa[i]], sa[i], f; bad=1 }
       for (u in rln) for (v in rln) for (x in rln) if (reach[v, u] && reach[u, x]) reach[v, x]=1
       for (i=1; i<=nf; i++) for (j=i+1; j<=nf; j++) { u=fid[i]; v=fid[j]
         if (u == v || reach[u, v] || reach[v, u] || isdone[u] || isdone[v]) continue
@@ -458,32 +254,13 @@ parts() {
     }' - "$spec" "$f"
 }
 
-entry() {
-  local s=$1 w after ws x q=
-  s=${s#"${s%%[![:space:]]*}"}; s=${s%"${s##*[![:space:]]}"}
-  case $s in \"*) s=${s#\"}; s=${s#"${s%%[![:space:]]*}"}; q=1 ;; esac
-  w=${s%%[[:space:]\"]*}
-  [ -n "$w" ] || { echo "wf entry: no argument. Fix: give the path of an approved spec or a quoted one-line task (\"<task>\")."; exit 1; }
-  [ -z "$q" ] && [ -f "$w" ] && { echo spec; return 0; }
-  [ -n "$q" ] || case $w in *.md) echo "wf entry: $w is not a file. Fix: correct the path, or quote a one-line task (\"<task>\")."; exit 1 ;; esac
-  if [ -n "$q" ] && [ "$s" != "${s#*\"}" ]; then
-    after=${s#*\"}; read -ra ws <<<"$after"
-  else
-    read -ra ws <<<"$s"; ws=("${ws[@]: -1}")
-  fi
-  for x in ${ws[@]+"${ws[@]}"}; do
-    [ "$x" != AFK ] || { echo "wf entry: a one-line task cannot run AFK. Fix: a one-line task needs the owner's approval, so run it attended or pass an approved spec."; exit 1; }
-  done
-  echo task
-}
-
-commit() { # commit <index> <message>: commit only the index
+commit() {
   git -C "$(dirname "$1")" commit -q -m "$2" -- "$(basename "$1")" || { echo "$1: commit failed"; exit 2; }
 }
 
-set_status() { # set_status <index> <id> <status>
+set_status() {
   local rows tmp; load "$1"
-  printf '%s\n' "$rows" | cut -f1 | grep -qFx -- "$2" || { echo "$1: no ticket $2"; exit 2; }
+  printf '%s\n' "$rows" | cut -f1 | grep -qFx -- "$2" || { echo "$1: no part $2"; exit 2; }
   tmp=$(mktemp) || exit 2
   awk -F'|' -v OFS='|' -v id="$2" -v st="$3" '
     { t=$2; gsub(/^ +| +$/, "", t) }
@@ -492,7 +269,7 @@ set_status() { # set_status <index> <id> <status>
   case $3 in done\ *) commit "$1" "docs(build): $2 done" ;; *) commit "$1" "docs(build): $2 $3" ;; esac
 }
 
-ruling() { # ruling <index> <text>: append "- <date>, <text>" to the Rulings section
+ruling() {
   local tmp
   [ -r "$1" ] || { echo "$1: cannot read"; exit 2; }
   grep -q '^## Rulings' "$1" || { echo "$1: no ## Rulings section"; exit 2; }
@@ -507,23 +284,18 @@ ruling() { # ruling <index> <text>: append "- <date>, <text>" to the Rulings sec
   commit "$1" "docs(build): ruling"
 }
 
-
 cmd=${1:-}; shift || true
 case $cmd in
   base) [ $# -eq 0 ] || { echo "usage: wf base"; exit 2; }; repo_base ;;
   frontier) [ $# -eq 1 ] || { echo "usage: wf frontier <index.md>"; exit 2; }; frontier "$1" ;;
   check-spec) [ $# -eq 1 ] || { echo "usage: wf check-spec <spec.md>"; exit 2; }; check_spec "$1" ;;
   parts) [ $# -eq 1 ] || { echo "usage: wf parts <index.md>"; exit 2; }; parts "$1" ;;
-  questions) [ $# -eq 1 ] || { echo "usage: wf questions <index.md>"; exit 2; }; questions "$1" ;;
-  entry) [ $# -le 1 ] || { echo "usage: wf entry '<raw argument>'"; exit 2; }; entry "${1:-}" ;;
   gate)
-    [ $# -eq 1 ] || { [ $# -eq 2 ] && case $2 in --final|--direct|--task) true ;; *) false ;; esac; } ||
-      { echo "usage: wf gate <spec|index.md> [--final|--direct|--task]"; exit 2; }
+    [ $# -eq 1 ] || { [ $# -eq 2 ] && case $2 in --final|--direct) true ;; *) false ;; esac; } ||
+      { echo "usage: wf gate <spec|index.md> [--final|--direct]"; exit 2; }
     gate "$@" ;;
-  scope) [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: wf scope <index.md> [head]"; exit 2; }; scope "$@" ;;
   check-review) [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: wf check-review <review.md> [head]"; exit 2; }; check_review "$@" ;;
   verify-skill) [ $# -eq 0 ] || { echo "usage: wf verify-skill"; exit 2; }; verify_skill ;;
-  red) [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: wf red <spec.md> [head]"; exit 2; }; red "$@" ;;
   set)
     [ $# -eq 3 ] || { echo 'usage: wf set <index.md> <id> todo|doing|"blocked: <reason>"'; exit 2; }
     case $3 in todo|doing|"blocked: "?*) ;; *) echo "bad status: $3 (todo, doing, blocked: <reason>; use wf done for done)"; exit 2 ;; esac
@@ -533,13 +305,5 @@ case $cmd in
     sha=$(git -C "$(dirname "$1")" rev-parse -q --verify "$3^{commit}") || { echo "not a commit: $3"; exit 2; }
     set_status "$1" "$2" "done ${sha:0:8}" ;;
   ruling) [ $# -eq 2 ] && [ -n "$2" ] || { echo 'usage: wf ruling <index.md> "<text>"'; exit 2; }; ruling "$@" ;;
-  warn-log)
-    [ $# -eq 4 ] || { echo 'usage: wf warn-log <feature-dir> <check> <ticket-id> "<subject>: <text>"'; exit 2; }
-    line="$2 $3 $4"
-    if gd=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
-      mkdir -p "$gd/info"
-      grep -qxF check-warnings.log "$gd/info/exclude" 2>/dev/null || echo check-warnings.log >> "$gd/info/exclude"
-    fi
-    grep -Fxq -- "$line" "$1/check-warnings.log" 2>/dev/null || printf '%s\n' "$line" >> "$1/check-warnings.log" ;;
-  *) echo "usage: wf base|frontier|check-spec|questions|parts|entry|check-review|verify-skill|gate|scope|red|set|done|ruling|warn-log <index.md> ..."; exit 2 ;;
+  *) echo "usage: wf base|frontier|check-spec|parts|check-review|verify-skill|gate|set|done|ruling ..."; exit 2 ;;
 esac

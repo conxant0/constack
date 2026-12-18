@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/suite-lock.sh"
-index=${1:-}
-[ -f "$index" ] || { echo "ERROR ${index:-suite}: no such index file. Fix: pass the path of an existing index.md: suite <index.md>."; exit 2; }
-suite_test_command "$index" || exit 2
+if [ "${1:-}" = --cmd ]; then
+  [ $# -eq 2 ] || { echo 'ERROR suite: usage: suite <index.md> | suite --cmd "<test command>". Fix: pass an index.md or --cmd "<test command>".'; exit 2; }
+  suite_test_command --cmd "$2" || exit 2
+else
+  index=${1:-}
+  [ -f "$index" ] || { echo "ERROR ${index:-suite}: no such index file. Fix: pass the path of an existing index.md: suite <index.md>."; exit 2; }
+  suite_test_command "$index" || exit 2
+fi
 suite_lock_take "$root" || exit 2
 state=$(suite_code_state "$root") began=$(suite_now)
 cd "$root" && bash -c "$cmd"

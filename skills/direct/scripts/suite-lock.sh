@@ -1,7 +1,19 @@
 suite_test_command() {
   local after
+  if [ "${1:-}" = --cmd ]; then
+    cmd=${2:-}
+    root=$(git rev-parse --show-toplevel 2> /dev/null) || {
+      echo "ERROR suite: not inside a git repo. Fix: run from inside the repo worktree."
+      return 2
+    }
+    [ -n "$cmd" ] || {
+      echo "ERROR suite: empty command after --cmd. Fix: pass --cmd \"<test command>\"."
+      return 2
+    }
+    return 0
+  fi
   root=$(git -C "$(dirname "$1")" rev-parse --show-toplevel 2> /dev/null) || {
-    echo "ERROR $1: not inside a git repo. Fix: pass the index.md of the branch under review."
+    echo "ERROR $1: not inside a git repo. Fix: pass the index.md of the branch under review, or --cmd \"<test command>\"."
     return 2
   }
   cmd=$(sed -n 's/^Test command:[[:space:]]*//p' "$1" | head -1)

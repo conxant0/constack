@@ -2,19 +2,27 @@
 import collections, json, os, re, sys
 from pathlib import Path
 
-worktree = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.getcwd())
-projects = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
-name = re.sub(r"[^A-Za-z0-9]", "-", worktree)
-main = projects / name
-if not main.is_dir():
-    print("no logs on this machine")
-    sys.exit(0)
-
-sessions = sorted(main.glob("*.jsonl"))
-folders = [main] + [
-    p for p in sorted(projects.iterdir())
-    if p.is_dir() and any(f"{name}-{s.stem}-scratchpad" in p.name for s in sessions)
-]
+args = sys.argv[1:]
+if len(args) >= 2 and args[0] == "--log-dir":
+    main = Path(args[1]).resolve()
+    folders = [main] if main.is_dir() else []
+    sessions = sorted(main.glob("*.jsonl")) if main.is_dir() else ([main] if main.is_file() else [])
+    if not sessions and not folders:
+        print("no logs at given path")
+        sys.exit(0)
+else:
+    worktree = os.path.abspath(args[0] if args else os.getcwd())
+    projects = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
+    name = re.sub(r"[^A-Za-z0-9]", "-", worktree)
+    main = projects / name
+    if not main.is_dir():
+        print("no logs on this machine")
+        sys.exit(0)
+    sessions = sorted(main.glob("*.jsonl"))
+    folders = [main] + [
+        p for p in sorted(projects.iterdir())
+        if p.is_dir() and any(f"{name}-{s.stem}-scratchpad" in p.name for s in sessions)
+    ]
 
 
 def rows(path):
@@ -40,14 +48,18 @@ def strip(t):
 
 
 errors = collections.Counter()
-for folder in folders:
-    for log in sorted(folder.glob("*.jsonl")) + sorted(folder.glob("*/subagents/*.jsonl")):
-        for row in rows(log):
-            content = (row.get("message") or {}).get("content") if row.get("type") == "user" else None
-            if isinstance(content, list):
-                for block in content:
-                    if isinstance(block, dict) and block.get("type") == "tool_result" and block.get("is_error"):
-                        errors[strip(text(block.get("content") or ""))] += 1
+log_files = [
+    log for folder in folders
+    for log in sorted(folder.glob("*.jsonl")) + sorted(folder.glob("*/subagents/*.jsonl"))
+] if folders else sessions
+for log in log_files:
+    for row in rows(log):
+        content = (row.get("message") or {}).get("content") if row.get("type") == "user" else None
+        if isinstance(content, list):
+            for block in content:
+                if isinstance(block, dict) and block.get("type") == "tool_result" and block.get("is_error"):
+                    errors[strip(text(block.get("content") or ""))] += 1
+
 
 def tag(t, name):
     m = re.search(rf"<{name}>(.*?)</{name}>", t, re.S)
