@@ -3,8 +3,6 @@ name: grill-me
 description: Align on the goal, propose the smallest design that reuses existing code, and ask only the few decisions that genuinely matter. Use when the user says 'grill me' or wants alignment before building.
 ---
 
-<!-- Adapted from mattpocock/skills (grill-me + grilling), MIT License, (c) 2026 Matt Pocock. -->
-
 Reach shared understanding fast without interrogating the user or overengineering. Read the relevant code first, open with a concrete minimal proposal, make routine craft calls yourself, and ask only the few real forks that change what gets built.
 
 ## How to run it
