@@ -38,6 +38,54 @@ for st in done none; do
   fi
 done
 
+review() {
+  local verdict=$1 label=$2 sha
+  sha=$(git rev-parse HEAD)
+  printf '# X: final review\n\nVerdict: %s\nSpec: docs/work/x/spec.md\nRange: origin/main...%s\nMode: full\nDate: 2026-12-02\n\n## Fix lines\n\n%s\n' \
+    "$verdict" "$sha" "$([ "$verdict" = FAIL ] && echo 'F01 fix: fixes US-1.AC1' || echo none)" > docs/work/x/review.md
+  git add -A; git commit -qm "review $label"
+}
+
+review FAIL with-index-done
+index '| F01 | fix | none | done abc1234 |' done-with-fail-review; gate
+if [ $rc != 0 ] || [ -n "$out" ]; then
+  printf 'FAIL base-merge gate: done F01 in index.md with FAIL review.md: exit %s, got:\n%s\n' $rc "$out"
+  echo "Fix: in wf gate --direct, let index.md take precedence over review.md when index.md exists."
+  fail=1
+fi
+
+git rm -q docs/work/x/index.md; git commit -qm "remove index"
+review FAIL solo-fail; gate
+if [ $rc != 1 ] || ! grep -q "$want\$" <<<"$out"; then
+  printf 'FAIL solo fail-review gate: FAIL review.md without index.md on a branch lacking origin/main: exit %s, got:\n%s\n' $rc "$out"
+  echo "Fix: in wf gate --direct, print a line ending '$want' and exit 1 when index.md is absent, review.md beside the spec has Verdict: FAIL, and HEAD does not contain Base."
+  fail=1
+fi
+
+review PASS solo-pass; gate
+if [ $rc != 0 ] || [ -n "$out" ]; then
+  printf 'FAIL solo pass-review gate: PASS review.md without index.md on a branch lacking origin/main: exit %s, got:\n%s\n' $rc "$out"
+  echo "Fix: in wf gate --direct, refuse a solo branch lacking Base only when review.md has Verdict: FAIL."
+  fail=1
+fi
+
+git update-ref -d refs/remotes/origin/main
+review FAIL solo-unresolved; gate
+if [ $rc != 0 ] || [ -n "$out" ]; then
+  printf 'FAIL solo unresolved-base gate: FAIL review.md with a Base that does not resolve: exit %s, got:\n%s\n' $rc "$out"
+  echo "Fix: in wf gate --direct, refuse only when git merge-base --is-ancestor <Base> HEAD exits 1; a Base that does not resolve prints nothing."
+  fail=1
+fi
+
+git update-ref refs/remotes/origin/main main
+git merge -q --no-edit origin/main
+review FAIL solo-merged; gate
+if [ $rc != 0 ] || [ -n "$out" ]; then
+  printf 'FAIL solo merged-base gate: FAIL review.md after merging origin/main: exit %s, got:\n%s\n' $rc "$out"
+  echo "Fix: in wf gate --direct, pass when HEAD already contains Base."
+  fail=1
+fi
+
 git update-ref -d refs/remotes/origin/main
 index '| F01 | fix | none | todo |' unresolved; gate
 if [ $rc != 0 ] || [ -n "$out" ]; then

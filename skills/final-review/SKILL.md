@@ -14,7 +14,7 @@ Verify that the branch works, meets the spec (or stated change in diff mode), an
 1. **Diff against the real base:** `Base:` from `spec.md`/`index.md` (or the base argument / `wf base` in diff mode), never hardcoded `main`.
 2. **Read-only on product code.** Do not fix production code in this session. Record failures so `/direct` (or the user in diff mode) fixes them cleanly.
 3. **Fail only on real problems:** missing/failing AC proof, failing test suite, Verify failure, out-of-scope code, confirmed security flaw, or a reproduced behaviour bug.
-4. **Never invent requirements.** Unspecced design questions or escalations go under `## OPEN` for the user (`references/decide.md`).
+4. **Never invent requirements.** Unspecced design questions or escalations go under `## OPEN` for the user (`${CLAUDE_SKILL_DIR}/../direct/references/decide.md`).
 5. **Keep command output concise** (`2>&1 | tail -40`, targeted reads/greps).
 
 ## Steps
@@ -45,5 +45,5 @@ Verify that the branch works, meets the spec (or stated change in diff mode), an
    - **PASS** only when suite, proofs, Out of Scope, Security, Verify, Behaviour, and `OPEN` have zero failures.
    - **Diff mode:** do not write `docs/work/`. Print the verdict, any failures/notes, and on PASS include the exact line `Security review: done (/final-review <Date>, <short range>): <findings, or "none">` for `/pr`.
    - **Spec mode:** write `$REVIEW` from `assets/review-template.md` and validate with `${CLAUDE_SKILL_DIR}/../direct/scripts/wf check-review "$REVIEW"`.
-     - **On FAIL:** resolve non-escalated questions via `${CLAUDE_SKILL_DIR}/../direct/references/decide.md`, escalate any items on its Escalate list to the user (or stop in AFK), add any new ACs/Out of Scope updates to `spec.md`, and list `F<nn>` fix items in `review.md` (and in `index.md` if present, validated with `wf parts`). Commit `docs(review): <feature> fix lines`, then tell the user: `/clear`, then `/direct <spec path>`, then `/final-review <spec path>`.
+     - **On FAIL:** resolve non-escalated questions via `${CLAUDE_SKILL_DIR}/../direct/references/decide.md`, escalate any items on its Escalate list to the user (or stop in AFK), add any new ACs/Out of Scope updates to `spec.md`, and list `F<nn>` fix items in `review.md` (and if `index.md` exists, add both a `todo` table row and a matching `- F<nn>: <AC IDs or none>; files: <paths>` line under `## Parts` for each `F<nn>`, validated with `wf parts`). Commit `docs(review): <feature> fix lines`, then tell the user: `/clear`, then `/direct <spec path>`, then `/final-review <spec path>`.
      - **On PASS:** commit `$REVIEW` (plus any spec/`TODOS.md` updates) as `docs(review): <feature> pass`, and tell the user it is ready for their manual check and `/pr`.
