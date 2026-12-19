@@ -1,15 +1,20 @@
 ---
 name: grill-me
-description: Grill the user on the decisions that matter in a plan, decision, or design to stress-test it. Use when the user says 'grill me' or wants their thinking pressure-tested.
+description: Align on the goal, propose the smallest design that reuses existing code, and ask only the few decisions that genuinely matter. Use when the user says 'grill me' or wants alignment before building.
 ---
 
-<!-- Adapted from mattpocock/skills (grill-me + grilling), MIT License, (c) 2026 Matt Pocock. -->
+Reach shared understanding fast without interrogating the user or overengineering. Read the relevant code first, open with a concrete minimal proposal, make routine craft calls yourself, and ask only the few real forks that change what gets built.
 
-Interview the user until you reach a shared understanding. Map decisions as a **design tree** and work through it in **rounds**: ask every unsettled decision whose prerequisites are already answered (the current frontier), highest level first (goal and users, then behaviour, then scope and irreversible choices), with a numbered recommendation for each. Wait for answers before asking downstream questions.
+## How to run it
 
-## Core guidelines
-
-- **Ask vs assume.** Ask only when the user would notice or care which option you pick: purpose, visible behaviour, cost, scope, or anything hard to undo. Put implementation defaults on a compact **Assumed** list (numbered `A1`, `A2`, ... across the session, flagging close calls first) so the user can skim and override any item. Recommend the smallest option that meets the core ask. If the user says "defaults for the rest", move open design questions to Assumed, but still confirm scope additions explicitly.
-- **Look up facts yourself.** Never ask the user for facts you can read from the repo, git history, or tools. If you dispatch a subagent to check a fact, ask the rest of the current frontier immediately and hold only questions downstream of that lookup.
-- **Surface scope and data-model consequences.** Whenever a recommended answer adds new work (a new story, endpoint, tool, or UI surface) or forces a new route, table, migration, or persistent write: inspect what existing code already stores first, state the rough effort and the cheaper alternative that reuses existing code (plus what the user loses), and recommend the cheaper option unless the core ask fails without the full one. Never bury a scope or persistence change in the Assumed list.
-- **Close cleanly.** You are done when every user-visible decision is settled. Print the consolidated Assumed list grouped by area (reflecting any overrides) and confirm shared understanding before acting or moving to `/spec`.
+1. **Read before asking.** Look up repo facts, existing conventions, data models, and callers yourself (or via a subagent). Never ask the user for facts you can read from the codebase, git history, or tools.
+2. **Lead with alignment.** Open turn 1 with:
+   - **Goal:** 1–2 lines restating what the user is actually trying to achieve.
+   - **Proposed shape:** the smallest version that solves the goal by reusing existing code, plus what you are explicitly **not** building.
+   - **Calls I'm making (`A1`, `A2`, ...):** compact, scannable list of defaults you are deciding yourself (flag close calls first) so the user can override any item with `A2: ...` instead of being asked about it.
+3. **Ask only genuine forks (aim for 0–3 questions, 1 round).** Ask a numbered question (with your recommended answer, biased toward the smallest option) only when **both** hold:
+   - Two reasonable people with full repo context would genuinely pick differently (product intent, scope, UX tradeoff, or risk tolerance), not a craft, convention, or routine edge-case call you should just get right.
+   - The answer materially changes what gets built, stored, exposed, or costs.
+   Aim to settle in **one round**. Only ask a second round if an answer genuinely opens a new major fork; never invent follow-up questions to fill out a tree. If the user says "defaults for the rest", move open design questions to `A#` calls, while still confirming explicit scope additions.
+4. **Price scope and persistence honestly.** Before recommending anything that adds a new story, endpoint, tool, UI surface, route, table, migration, or persistent write: inspect what existing code already stores, state the cheaper alternative that reuses existing code (plus what the user loses), and recommend the cheaper option unless the core ask fails without the full one. Never bury a scope expansion or new persistent write inside `A#` calls.
+5. **Close cleanly.** If there are no genuine forks, say so and ask only for a quick confirm on the proposal and `A#` calls. Once settled, print the consolidated `A#` list reflecting any overrides (skip repeating it if nothing changed from turn 1) and confirm before acting or moving to `/spec`.
