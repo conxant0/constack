@@ -125,6 +125,15 @@ gate() {
           git -C "$root" merge-base --is-ancestor "$rule" HEAD 2>/dev/null
           [ $? != 1 ] || echo "$dir/index.md:${fl#*:}: ${fl%%:*} is todo and HEAD lacks $rule. Fix: run git merge $rule, then re-run."
         fi
+      elif [ -r "$dir/review.md" ]; then
+        fl=$(awk '/^Verdict:/ { if ($2 == "FAIL") print NR; exit }' "$dir/review.md")
+        rule=$(base_ref "$f")
+        [ -n "$rule" ] || rule=$(base_ref "$dir/review.md")
+        [ -n "$rule" ] || rule=$(awk '/^Range:.*\.\.\./ { gsub(/`/, ""); sub(/^Range:[[:space:]]*/, ""); sub(/\.\.\..*/, ""); print $1; exit }' "$dir/review.md")
+        if [ -n "$fl" ] && [ -n "$rule" ]; then
+          git -C "$root" merge-base --is-ancestor "$rule" HEAD 2>/dev/null
+          [ $? != 1 ] || echo "$dir/review.md:$fl: Verdict is FAIL and HEAD lacks $rule. Fix: run git merge $rule, then re-run."
+        fi
       fi
     fi
     if [ "$mode" = --final ] && [ -r "$dir/index.md" ]; then
