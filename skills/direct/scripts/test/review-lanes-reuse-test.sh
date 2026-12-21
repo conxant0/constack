@@ -157,5 +157,68 @@ rm -f "$mark4"
 out=$("$s/review-lanes" --reuse "$r4/docs/work/f/index.md" HEAD 2>&1); rc=$?
 [ "$rc" = 0 ] && [ -f "$mark4" ] && ! grep -q 'reused=' <<<"$out" || bad "failed git diff still reused previous pass (rc=$rc): $out"
 
+sub=$d/sub
+mkdir -p "$sub"
+git -C "$sub" init -q -b main
+git -C "$sub" config user.email t@t
+git -C "$sub" config user.name t
+echo 'v1' > "$sub/lib.txt"
+git -C "$sub" add -A
+git -C "$sub" commit -qm sub1
+sub_sha1=$(git -C "$sub" rev-parse HEAD)
+r5=$d/repo-sub
+mkdir -p "$r5/docs/work/f"
+git -C "$r5" init -q -b main
+git -C "$r5" config user.email t@t
+git -C "$r5" config user.name t
+git -C "$r5" -c protocol.file.allow=always submodule add -q "$sub" sub
+git -C "$r5" config -f "$r5/.gitmodules" submodule.sub.ignore all
+mark5=$d/ran5
+cat > "$r5/run.sh" <<EOF
+#!/usr/bin/env bash
+echo ran >> "$mark5"
+[ "\$(git rev-parse HEAD:sub)" = "$sub_sha1" ]
+EOF
+printf 'Test command: `bash run.sh`\n' > "$r5/docs/work/f/index.md"
+git -C "$r5" add -A
+git -C "$r5" commit -qm init
+"$s/review-lanes" "$r5/docs/work/f/index.md" HEAD >/dev/null 2>&1 || bad "submodule initial run failed"
+echo 'v2' > "$sub/lib.txt"
+git -C "$sub" commit -qam sub2
+git -C "$r5/sub" -c protocol.file.allow=always pull -q
+git -C "$r5" add sub
+git -C "$r5" commit -qm 'bump submodule'
+rm -f "$mark5"
+out=$("$s/review-lanes" --reuse "$r5/docs/work/f/index.md" HEAD 2>&1); rc=$?
+[ "$rc" = 1 ] && [ -f "$mark5" ] && ! grep -q 'reused=' <<<"$out" || bad "submodule ignore=all bump reused previous pass (rc=$rc): $out"
+
+r6=$d/repo-wti
+mkdir -p "$r6/docs/work/f" "$r6/cache"
+git -C "$r6" init -q -b main
+git -C "$r6" config user.email t@t
+git -C "$r6" config user.name t
+echo 'cache/' > "$r6/.gitignore"
+: > "$r6/.worktreeinclude"
+touch "$r6/cache/marker"
+cat > "$r6/run.sh" <<'EOF'
+#!/usr/bin/env bash
+[ -f cache/marker ]
+EOF
+printf 'Test command: `bash run.sh`\n' > "$r6/docs/work/f/index.md"
+git -C "$r6" add -A
+git -C "$r6" commit -qm init
+echo 'cache/' > "$r6/.worktreeinclude"
+"$s/review-lanes" "$r6/docs/work/f/index.md" HEAD >/dev/null 2>&1 || true
+git -C "$r6" checkout -q -- .worktreeinclude
+out=$("$s/review-lanes" --reuse "$r6/docs/work/f/index.md" HEAD 2>&1); rc=$?
+[ "$rc" = 1 ] && ! grep -q 'reused=' <<<"$out" || bad "dirty .worktreeinclude poisoned clean reuse (rc=$rc): $out"
+
+echo 'note' > "$r/docs/work/f/notes–1.md"
+git -C "$r" add -A
+git -C "$r" commit -qm 'docs(work): non-ascii filename'
+rm -f "$mark"
+out=$("$s/review-lanes" --reuse "$r/docs/work/f/index.md" HEAD 2>&1); rc=$?
+[ "$rc" = 0 ] && [ ! -f "$mark" ] && grep -q '^LANE clean: PASS reused=' <<<"$out" || bad "non-ASCII docs/work filename did not reuse (rc=$rc): $out"
+
 [ $fail = 0 ] && echo "OK review-lanes-reuse-test"
 exit $fail

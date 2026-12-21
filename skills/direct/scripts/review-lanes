@@ -39,8 +39,9 @@ trap cleanup EXIT
 trap 'jobs -p | xargs kill 2>/dev/null; exit 2' INT TERM
 
 includes=""
-[ -f "$root/.worktreeinclude" ] &&
-  includes=$(cd "$root" && git ls-files -oi --exclude-from=.worktreeinclude --directory)
+if git -C "$root" show HEAD:.worktreeinclude > "$tmp/worktreeinclude" 2>/dev/null; then
+  includes=$(cd "$root" && git ls-files -oi --exclude-from="$tmp/worktreeinclude" --directory)
+fi
 
 env_files="" link_paths=""
 while IFS= read -r p; do

@@ -114,7 +114,7 @@ suite_clean_reusable() {
     [ -n "$rec_sha" ] || continue
     if [ "$rec_sha" != "$head" ]; then
       git -C "$1" merge-base --is-ancestor "$rec_sha" "$head" 2> /dev/null || continue
-      diff=$(git -C "$1" diff --no-renames --name-only "$rec_sha" "$head" -- 2> /dev/null) || continue
+      diff=$(git -C "$1" -c core.quotePath=false diff --no-renames --ignore-submodules=none --name-only "$rec_sha" "$head" -- 2> /dev/null) || continue
       [ -z "$(printf '%s\n' "$diff" | grep -vE '^(docs/work/|$)')" ] || continue
     fi
     if [ "$rec_rc" = 0 ]; then
