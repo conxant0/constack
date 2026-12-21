@@ -24,7 +24,7 @@ Open a clean, scannable draft PR right away so the user can review it on GitHub.
    - **Above the fold (always concise):**
      - `## What this does` — 2–3 plain sentences stating the problem/cost before and what changes now.
      - `## How it works` — brief walkthrough (plain steps or small diagram when it adds clarity; skip on trivial diffs).
-     - `## What I need from you` — omit unless there is a genuine decision blocking merge (side effect on another feature, unaccepted security/billing trade-off, or open question). Include your recommendation and what "no" means.
+     - **No section that asks the reader for anything.** A reviewer reads the PR, not the author. A fact the reviewer must know (a side effect on another feature, a check that was not run, a security or billing trade-off nobody accepted) goes under Details as a plain statement in the section it belongs to, never as a question. A decision that is the author's to make goes in your final reply (step 5), not in the PR.
    - **Details** (directly below on tiny Docs/Bug-fix diffs, or inside one `<details><summary>Details</summary>` fold on larger PRs):
      - **Verification / Evidence:** before vs after (test/command + output, or screenshot note for UI changes).
      - **Reversibility (Door):** state clearly whether a revert fully undoes this (`Two-way`) or not (`One-way` — always true for migrations, billing/charges, user notifications, or writes to external services).
@@ -34,4 +34,4 @@ Open a clean, scannable draft PR right away so the user can review it on GitHub.
      - **Other features affected:** for non-trivial changes touching shared code, check callers outside this PR's own scope and note any side effects or unchanged callers (skip on Docs or isolated single-file fixes).
      - **Manual check / Out of scope:** include from `spec.md` when present.
 4. **Polish & verify.** Tighten prose using `humanizer` principles (no AI filler, no em dashes), verify every claim and file/symbol reference against the diff, and apply any extra checks from `~/.claude/checks/pr.md`.
-5. **Ship & report.** `git push -u origin HEAD`, then `gh pr create --draft --base <base> --title ... --body-file <tmp>` (or `gh pr edit <n> ...`). Report the title, PR URL, any split suggestion, and (only if security review is `pending` or stale) note that `/final-review` is needed.
+5. **Ship & report.** `git push -u origin HEAD`, then `gh pr create --draft --base <base> --title ... --body-file <tmp>` (or `gh pr edit <n> ...`). Report the title, PR URL, any split suggestion, any decision that is the user's to make before merge (with your recommendation and what "no" means), and (only if security review is `pending` or stale) note that `/final-review` is needed.
