@@ -12,4 +12,4 @@ argument-hint: "[feature]"
    `AFK_TTY=/dev/null ~/.claude/skills/direct/scripts/afk-loop docs/work/<feature>/index.md`
    Tell the user it started, that closing this session stops it, and that you will report when it ends. Do not poll.
 3. When it exits, read its last 20 lines (and any log or `review.md` it names on non-PASS). Reply in two lines: the result, then the single next action.
-4. On PASS, open the draft PR right away by following `~/.claude/skills/pr/SKILL.md` with no argument. Reply with PASS, the PR title and URL, and the next action (manual check + PR review on GitHub). If `/pr` stops before pushing, reply with PASS, what stopped it, and `/pr` as the next action.
+4. On PASS, open the draft PR right away by following `~/.claude/skills/pr/SKILL.md` with no argument. Reply with PASS, the PR title and URL, any decision `/pr` reported as the user's to make, and the next action (manual check + PR review on GitHub). If `/pr` stops before pushing, reply with PASS, what stopped it, and `/pr` as the next action.
