@@ -84,20 +84,21 @@ suite_code_state() {
 
 suite_record() {
   local log
+  case $1$8 in *$'\t'* | *$'\r'* | *$'\n'*) return 0 ;; esac
   log=$(cd "$1" 2> /dev/null && cd "$(git rev-parse --git-common-dir 2> /dev/null)" && pwd -P)/suite-runs.tsv
   { printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$3" "$4" "$5" "$2" "$6" "$7" "$1" "$8" >> "$log"; } 2> /dev/null ||
     echo "WARN suite: the run record was not written to $log. Fix: make $log a file you can write (move away what is in its place); the next full run then leaves its record."
 }
 
 suite_clean_reusable() {
-  local log head rows rec_sha rec_rc rec_end diff
-  [ -z "$(git -C "$1" status --porcelain 2> /dev/null)" ] || return 1
+  local log head rows rec_sha rec_rc rec_end diff st
+  st=$(git -C "$1" status --porcelain 2> /dev/null) && [ -z "$st" ] || return 1
   log=$(cd "$1" 2> /dev/null && cd "$(git rev-parse --git-common-dir 2> /dev/null)" && pwd -P)/suite-runs.tsv
-  [ -r "$log" ] || return 1
+  [ -f "$log" ] && [ -r "$log" ] || return 1
   head=$(git -C "$1" rev-parse -q --verify HEAD 2> /dev/null) || return 1
   rows=$(SUITE_CMD="$2" awk '
     BEGIN { FS = "\t"; cmd = ENVIRON["SUITE_CMD"] }
-    $4 == "clean-checkout" && $6 == "dirty: no" && $9 == cmd {
+    NF == 9 && $2 != "" && $4 == "clean-checkout" && length($5) >= 40 && length($5) <= 64 && $5 ~ /^[0-9a-f]+$/ && $6 == "dirty: no" && $7 ~ /^[0-9]+$/ && $9 == cmd {
       n++; sha[n] = $5; rc[n] = $7; end[n] = $2
     }
     END {
@@ -113,7 +114,7 @@ suite_clean_reusable() {
     [ -n "$rec_sha" ] || continue
     if [ "$rec_sha" != "$head" ]; then
       git -C "$1" merge-base --is-ancestor "$rec_sha" "$head" 2> /dev/null || continue
-      diff=$(git -C "$1" diff --name-only "$rec_sha" "$head" 2> /dev/null)
+      diff=$(git -C "$1" diff --no-renames --name-only "$rec_sha" "$head" -- 2> /dev/null) || continue
       [ -z "$(printf '%s\n' "$diff" | grep -vE '^(docs/work/|$)')" ] || continue
     fi
     if [ "$rec_rc" = 0 ]; then
