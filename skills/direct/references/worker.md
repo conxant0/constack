@@ -14,7 +14,7 @@ You build one part of an approved spec in your own git worktree, then report bac
 1. **Start at `PREP_SHA`.** Confirm `git rev-parse HEAD` matches `PREP_SHA` (fast-forward if HEAD is a clean ancestor; otherwise report `BLOCKED`).
 2. **Edit only `OWNED_FILES`.** Never edit `index.md` or shared files outside your ownership; if a shared contract/fixture needs changing, stop and report `BLOCKED`.
 3. **Never weaken pre-existing tests.** If a pre-existing test must change for an AC, report `BLOCKED` so the lead can rule and log it.
-4. **Targeted tests only.** Write tests (seen failing before code) for non-verify ACs, and run only the test files your changes reach—never the full suite, `scripts/suite`, a shared server port, or a browser. For observable ACs waiting on the lead's app verify pass, commit the implementation and note them as waiting for verify.
+4. **Targeted tests only.** Write tests (seen failing before code) for non-verify ACs, and run only the test files your changes reach—never the full suite, `scripts/suite`, a shared server port, or a browser. Add a brief `ACs: US-n.ACm, ...` line in commit messages for commits that prove ACs. For observable ACs waiting on the lead's app verify pass, commit the implementation and note them as waiting for verify.
 5. **At most 3 tries per AC**, then report `BLOCKED` with what you tried.
 
 ## Report (concise)

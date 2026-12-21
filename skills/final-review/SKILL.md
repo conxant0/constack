@@ -26,10 +26,10 @@ Verify that the branch works, meets the spec (or stated change in diff mode), an
 
 2. **Start parallel checks.**
    - Launch the security pass (`references/security.md`) and behaviour bug hunt (`references/behaviour.md`) as independent subagents (unless a test-only delta).
-   - Run the clean-checkout test suite in the background via `${CLAUDE_SKILL_DIR}/../direct/scripts/review-lanes` (`review-lanes <index> <BASE>` if `index.md` exists, else `review-lanes --cmd "<test command>" <BASE>`). It runs an isolated `.env`-free worktree first and only runs the full-checkout lane on failure to separate env-dependent breaks from real bugs. If a test fails in only one lane, run it alone 3 times—passing all 3 records it as a flake/load failure rather than a review failure.
+   - Run the clean-checkout test suite in the background via `${CLAUDE_SKILL_DIR}/../direct/scripts/review-lanes` (`review-lanes --reuse <index> <BASE>` if `index.md` exists, else `review-lanes --reuse --cmd "<test command>" <BASE>`; omit `--reuse` when `FULL` is passed). With `--reuse`, it skips re-running when `suite-runs.tsv` already records a passing clean-checkout run on this clean `HEAD` (or with only `docs/work/` changes since). Otherwise it runs an isolated `.env`-free worktree first and only runs the full-checkout lane on failure to separate env-dependent breaks from real bugs. If a test fails in only one lane, run it alone 3 times—passing all 3 records it as a flake/load failure rather than a review failure.
 
 3. **Proof & Out of Scope (spec mode only).**
-   - Verify every AC in `spec.md` has real proof on this branch: either a test that exercises the AC's behaviour (not a stand-in) or a passing Verify check from step 5. List any missing/weak proof under `## Missing proof`.
+   - Verify every AC in `spec.md` has real proof on this branch: either a test that exercises the AC's behaviour (not a stand-in) or a passing Verify check from step 5. Check `git log <BASE>..HEAD` for `ACs:` commit hints first to locate each AC's test quickly, then read the test itself. List any missing/weak proof under `## Missing proof`.
    - Check the diff against every `## Out of Scope` line (anything built that was excluded fails) and every `## Changes without a test` line (anything omitted fails).
 
 4. **Security.** Follow `references/security.md`. State the key safety invariant this change relies on and prove it with a targeted test or script run against the real code (in a scratch path, not committed). A failed or unproven safety check is a security finding.
