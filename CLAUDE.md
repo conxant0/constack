@@ -14,7 +14,7 @@ Tracks (pick by kind of work, not size):
 
 Fresh-context review is decoupled from planning. Run it whenever the diff touches a review trigger, regardless of track: auth or permissions; billing or paid calls; writes to stored user data; migrations; new routes or external/tool inputs; concurrency, locking or state transitions; destructive shell or git operations; or skills, prompts or `CLAUDE.md` rules that change agent decisions.
 
-- With a spec (Feature track, or `/direct "<one-line task>"`): `/clear`, then `/final-review <spec>`.
+- With a spec (Feature track): `/clear`, then `/final-review <spec>`.
 - Without a spec (Bug fix or Scoped change hitting a review trigger): `/clear`, then `/final-review` (diff mode: clean-checkout suite, security pass, behaviour bug hunt and Verify when a verify skill exists, reported directly without committing to `docs/work/`).
 - Off the review triggers with no spec: go straight to `/pr` (the PR says "Security review: not run (off review triggers)", or "not run (docs only)" on the Docs track).
 

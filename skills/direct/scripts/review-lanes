@@ -2,18 +2,29 @@
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/suite-lock.sh"
 
+reuse=0
+if [ "${1:-}" = --reuse ]; then
+  reuse=1
+  shift
+fi
+
 if [ "${1:-}" = --cmd ]; then
-  [ $# -eq 3 ] || { echo 'ERROR review-lanes: usage: review-lanes --cmd "<test command>" <base-ref>. Fix: pass --cmd "<test command>" and the review BASE (or PREV).'; exit 2; }
+  [ $# -eq 3 ] || { echo 'ERROR review-lanes: usage: review-lanes [--reuse] --cmd "<test command>" <base-ref>. Fix: pass --cmd "<test command>" and the review BASE (or PREV).'; exit 2; }
   base=$3
   suite_test_command --cmd "$2" || exit 2
 else
   index=${1:-}; base=${2:-}
-  [ $# -le 2 ] || { echo "ERROR review-lanes: unknown argument $3. Fix: use review-lanes <index.md> <base-ref> or review-lanes --cmd \"<test command>\" <base-ref>."; exit 2; }
+  [ $# -le 2 ] || { echo "ERROR review-lanes: unknown argument $3. Fix: use review-lanes [--reuse] <index.md> <base-ref> or review-lanes [--reuse] --cmd \"<test command>\" <base-ref>."; exit 2; }
   if [ -z "$index" ] || [ -z "$base" ] || [ ! -f "$index" ]; then
-    echo "ERROR review-lanes: usage: review-lanes <index.md> <base-ref> | review-lanes --cmd \"<test command>\" <base-ref>. Fix: pass an existing index.md (or --cmd) and the review BASE."
+    echo "ERROR review-lanes: usage: review-lanes [--reuse] <index.md> <base-ref> | review-lanes [--reuse] --cmd \"<test command>\" <base-ref>. Fix: pass an existing index.md (or --cmd) and the review BASE."
     exit 2
   fi
   suite_test_command "$index" || exit 2
+fi
+
+if [ "$reuse" = 1 ] && suite_clean_reusable "$root" "$cmd"; then
+  echo "LANE clean: PASS reused=${suite_reused_sha:0:8} at=$suite_reused_at"
+  exit 0
 fi
 
 tmp=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/review-lanes.XXXXXX")" && pwd -P)
@@ -28,8 +39,9 @@ trap cleanup EXIT
 trap 'jobs -p | xargs kill 2>/dev/null; exit 2' INT TERM
 
 includes=""
-[ -f "$root/.worktreeinclude" ] &&
-  includes=$(cd "$root" && git ls-files -oi --exclude-from=.worktreeinclude --directory)
+if git -C "$root" show HEAD:.worktreeinclude > "$tmp/worktreeinclude" 2>/dev/null; then
+  includes=$(cd "$root" && git ls-files -oi --exclude-from="$tmp/worktreeinclude" --directory)
+fi
 
 env_files="" link_paths=""
 while IFS= read -r p; do
