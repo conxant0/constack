@@ -26,7 +26,7 @@ Open a clean, scannable draft PR right away so the user can review it on GitHub.
      - `## How it works` — brief walkthrough (plain steps or small diagram when it adds clarity; skip on trivial diffs).
      - **No section that asks the reader for anything.** A reviewer reads the PR, not the author. A fact the reviewer must know (a side effect on another feature, a check that was not run, a security or billing trade-off nobody accepted) goes under Details as a plain statement, never as a question: a check that was not run under Verification, a side effect under Other features affected, a trade-off under Security review. A decision that is the author's to make goes in your final reply (step 5), not in the PR.
    - **Details** (directly below on tiny Docs/Bug-fix diffs, or inside one `<details><summary>Details</summary>` fold on larger PRs):
-     - **Verification / Evidence:** before vs after (test/command + output, or screenshot note for UI changes).
+     - **Verification / Evidence:** before vs after (test/command + output, or screenshots for UI changes, attached with `--attach <file>` on `gh pr create`, `gh pr edit` or `gh pr comment` and referenced as `![alt](./file.png)`; never push images to a branch).
      - **Reversibility (Door):** state clearly whether a revert fully undoes this (`Two-way`) or not (`One-way` — always true for migrations, billing/charges, user notifications, or writes to external services).
      - **Security review:**
        - If `docs/work/<feature>/review.md` exists, check it with `~/.claude/skills/direct/scripts/wf check-review` and write `done (/final-review <Date>, <short range>): <findings or "none">` (or flag what changed after Range end).
