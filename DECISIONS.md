@@ -315,3 +315,11 @@ Leave on. Its SubagentStart hook injects into every subagent (~3 KB each). Skill
 - Why: an agent hand-wrote about 50 lines that kept loaded pages and shared requests under way, in an app that already used React Query for both. It had seen React Query in the repo and never compared the two, so the rule asks for a stated reason and not only a search. The next agent copies the code it finds.
 - Rejected: "always follow best practice" (nothing to act on), a rule for one library (covers one case), and a `/final-review` check (it fails only on real problems, never on style).
 - Watch: wording alone did not hold for the test helper rule. If this happens again, have `/final-review` list hand-written mechanisms under PR notes. If the rule has changed nothing by late January 2027, delete it.
+
+## Finished work folders and repeated tests are deleted (2026-12-23)
+- `docs/work/` is empty again: the folders of 37 finished features went (9,764 of 14,676 lines). No skill reads a finished folder; git keeps them. New features still write `docs/work/<feature>/`.
+- 27 test scripts under `skills/direct/scripts/test/` became 6, on one shared helper file (`lib-fixture.sh`). Cases that set up the same repo now share it, and assertions in these tests no longer carry a `Fix:` message, as `CLAUDE.md` asks.
+- Dropped with no replacement: the run without `flock` (no script calls it), the 246-character limit on `/final-review`'s description, the check that `/retro`'s first step names its script, and `test/run-all.sh`'s demand for a python with pytest (no test uses it).
+- `test/lint-skill-paths.sh` now also checks `${CLAUDE_SKILL_DIR}/...` paths inside a skill's own folder, which replaces the list of files `one-lane-files-test.sh` held.
+- Why: two thirds of the repo was paperwork for merged work, and most test files repeated the setup of the one beside them.
+- Gives up: a review of a finished feature takes a `git log` to find.

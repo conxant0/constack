@@ -66,4 +66,12 @@ run "$h"
 [ -d "$h/.claude/skills/mine" ] && [ ! -L "$h/.claude/skills/mine" ] || f "keep: real folder removed"
 grep -q '^pruned' <<<"$out" && f "keep: pruned something: $out"
 
+# every script that starts with #! is executable after an install, even when a copy lost its modes
+src=$d/copy; mkdir -p "$src/skills/direct" "$d/modes"
+cp "$repo/install.sh" "$repo/settings.example.json" "$src/"
+cp -R "$repo/skills/direct/scripts" "$src/skills/direct/"; cp -R "$repo/hooks" "$src/"
+scripts=$(grep -lE '^#!' "$src"/skills/direct/scripts/* "$src"/hooks/* 2>/dev/null); chmod -x $scripts
+HOME=$d/modes bash "$src/install.sh" >/dev/null 2>&1
+for p in $scripts; do [ -x "$p" ] || f "modes: ${p#"$src/"} is not executable after install.sh"; done
+
 [ $fail = 0 ] && echo "OK install-test"; exit $fail
