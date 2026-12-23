@@ -18,7 +18,7 @@ cleaned_up pass
 
 printf 'NEEDED=1\nexport OTHER=2\n' > .env; printf 'OTHER\nEXTRA\n' > "$d/.claude/checks/clean-suite-env"
 export NEEDED=1 OTHER=2 EXTRA=3
-lanes 'v=$NEEDED$OTHER$EXTRA; [ "$v" = 123 ] || { sleep 1; echo "FAILED env [$v]"; false; }'
+lanes '[ -f .git ] && [ -e .env ] && { echo "FAILED .env is in the clean checkout"; exit 1; }; v=$NEEDED$OTHER$EXTRA; [ "$v" = 123 ] || { sleep 1; echo "FAILED env [$v]"; false; }'
 [ $rc = 1 ] && [[ $out =~ ^LANE\ clean:\ FAIL\ start=[0-9]+\ end=([0-9]+)\ unset=3$'\n' ]] || bad "clean lane without the env names: exit $rc: $out"
 ended=${BASH_REMATCH[1]:-0}
 same "clean lane output" "$(body clean | sort -u)" "  FAILED env []"
