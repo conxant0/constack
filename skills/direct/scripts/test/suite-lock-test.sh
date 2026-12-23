@@ -55,9 +55,11 @@ IFS=$'\t' read -r start _ waited _ <<<"$(sed -n 2p "$log")"
 suite r1; let_go r1; exits r1 0
 same "a free turn prints no WAIT line" "$(cat "$o/r1.out")" ""; : > "$o/events"
 
-held "$d/a/same"; held "$d/b/same"
-suite a/same; started a-same; suite b/same; started b-same 3
-same "another repo with the same folder name does not wait" "$(cat "$o/b-same.out")" ""
+for r in a b; do
+  held "$d/$r/same"; echo "Test command: bash $d/hold.sh" > "$d/$r/same/index.md"
+  run "$r-same" "$d" "$s/suite" "$d/$r/same/index.md"; started "$r-same" 3
+done
+same "another repo with the same folder name does not wait, started from outside both" "$(cat "$o/b-same.out")" ""
 let_go a-same; let_go b-same; exits a-same 0; exits b-same 0; : > "$o/events"
 
 suite r1; started r1; suite w1; waits w1

@@ -24,8 +24,11 @@ fixture main; sha=$(git rev-parse HEAD)
 fresh "no run yet"
 reused "same commit"
 same "a reused run leaves no record" "$(wc -l < "$log" | tr -d ' ')" 1
-lanes --reuse docs/work/f/index.md; [[ $out == *reused=* ]] || bad "command from the index: $out"
-lanes --cmd "bash run.sh"; [ -e "$MARK" ] || bad "without --reuse the suite did not run: $out"
+cd "$d" || exit 1
+lanes --reuse "$r/docs/work/f/index.md"; [[ $out == *reused=* ]] || bad "command from the index, started outside the repo: $out"
+lanes "$r/docs/work/f/index.md"; [ -e "$MARK" ] || bad "without --reuse the suite did not run: $out"
+cd "$r" || exit 1
+same "a run started outside the repo is recorded in it" "$(wc -l < "$log" | tr -d ' ')" 2
 echo note > docs/work/f/notes–1.md; save .
 reused "only docs/work changed since, in a file with a non-ASCII name"
 fresh "another command" "bash run.sh && true"
