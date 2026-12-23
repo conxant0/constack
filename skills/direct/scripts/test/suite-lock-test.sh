@@ -84,7 +84,7 @@ same "review-lanes holds the turn from the clean lane to the end of the full lan
 let_go w2; let_go w3; exits w2 0; exits w3 0
 
 command sleep 60 & other=$!; echo $other > "$o/other.pid"
-(. "$s/suite-lock.sh"; suite_lock_take "$d/r1" && echo $other > "$suite_lock_dir/pid"; suite_lock_release)
+(. "$s/suite-lock.sh"; suite_lock_take "$d/r1" && echo $other > "$suite_lock_dir/pid" && suite_lock_release) || bad "a run could not take the free turn"
 (. "$s/suite-lock.sh"; SUITE_LOCK_LIMIT_SECONDS=0 suite_lock_take "$d/r1" > /dev/null) && bad "a run gave back a turn another live run had taken over"
 
 exit $fail
