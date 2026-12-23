@@ -1,6 +1,6 @@
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 s=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-d=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$d"' EXIT
+d=$(mktemp -d) && d=$(cd "$d" && pwd -P) || exit 1; trap 'rm -rf "$d"' EXIT
 fail=0
 
 bad() { echo "FAIL $*"; fail=1; }
