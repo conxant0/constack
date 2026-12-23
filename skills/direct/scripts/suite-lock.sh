@@ -1,5 +1,7 @@
+suite_shared_git_dir() { cd "$1" 2> /dev/null && cd "$(git rev-parse --git-common-dir 2> /dev/null)" && pwd -P; }
+
 suite_test_command() {
-  local after
+  local text_after_command='^`[^`]*`.*[^[:space:]]'
   if [ "${1:-}" = --cmd ]; then
     cmd=${2:-}
     root=$(git rev-parse --show-toplevel 2> /dev/null) || {
@@ -17,14 +19,10 @@ suite_test_command() {
     return 2
   }
   cmd=$(sed -n 's/^Test command:[[:space:]]*//p' "$1" | head -1)
-  case $cmd in
-    '`'*'`'*[![:space:]]*)
-      after=${cmd#?}; after=${after#*'`'}
-      case $after in *[![:space:]]*)
-        echo "ERROR $1: the \"Test command:\" line has text after the closing backtick. Fix: keep only the command on that line."
-        return 2 ;;
-      esac ;;
-  esac
+  if [[ $cmd =~ $text_after_command ]]; then
+    echo "ERROR $1: the \"Test command:\" line has text after the closing backtick. Fix: keep only the command on that line."
+    return 2
+  fi
   cmd=$(printf '%s' "$cmd" | tr -d '`')
   if [ -z "$cmd" ]; then
     echo "ERROR $1: no \"Test command:\" line. Fix: add the full suite command to the index (skills/direct/assets/index-template.md)."
@@ -34,7 +32,7 @@ suite_test_command() {
 
 suite_lock_take() {
   local common top lock pid holder at said= span start=$SECONDS limit=${SUITE_LOCK_LIMIT_SECONDS:-3600}
-  common=$(cd "$1" 2> /dev/null && cd "$(git rev-parse --git-common-dir 2> /dev/null)" && pwd -P) &&
+  common=$(suite_shared_git_dir "$1") &&
     top=$(git -C "$1" rev-parse --show-toplevel 2> /dev/null) || {
     echo "ERROR suite: $1 is not inside a git worktree. Fix: pass a folder inside a worktree of the repo whose full run this is."
     return 2
@@ -85,7 +83,7 @@ suite_code_state() {
 suite_record() {
   local log
   case $1$8 in *$'\t'* | *$'\r'* | *$'\n'*) return 0 ;; esac
-  log=$(cd "$1" 2> /dev/null && cd "$(git rev-parse --git-common-dir 2> /dev/null)" && pwd -P)/suite-runs.tsv
+  log=$(suite_shared_git_dir "$1")/suite-runs.tsv
   { printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$3" "$4" "$5" "$2" "$6" "$7" "$1" "$8" >> "$log"; } 2> /dev/null ||
     echo "WARN suite: the run record was not written to $log. Fix: make $log a file you can write (move away what is in its place); the next full run then leaves its record."
 }
@@ -93,7 +91,7 @@ suite_record() {
 suite_clean_reusable() {
   local log head rows rec_sha rec_rc rec_end diff st
   st=$(git -C "$1" status --porcelain 2> /dev/null) && [ -z "$st" ] || return 1
-  log=$(cd "$1" 2> /dev/null && cd "$(git rev-parse --git-common-dir 2> /dev/null)" && pwd -P)/suite-runs.tsv
+  log=$(suite_shared_git_dir "$1")/suite-runs.tsv
   [ -f "$log" ] && [ -r "$log" ] || return 1
   head=$(git -C "$1" rev-parse -q --verify HEAD 2> /dev/null) || return 1
   rows=$(SUITE_CMD="$2" awk '
