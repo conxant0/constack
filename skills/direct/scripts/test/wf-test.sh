@@ -2,7 +2,7 @@
 # wf-test.sh: runs wf against small index, spec, and review fixtures. Prints FAIL lines, exit 1 on any.
 set -u
 wf=$(cd "$(dirname "$0")/.." && pwd)/wf
-d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+d=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$d"' EXIT
 . "$(dirname "$0")/lib-fixture.sh"
 fail=0
 
