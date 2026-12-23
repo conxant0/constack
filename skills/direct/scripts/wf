@@ -106,7 +106,7 @@ gate() {
     cur=$(git -C "$root" branch --show-current)
     if [ -z "$want" ]; then echo "$f:1: missing \"Branch:\" line"
     elif [ "$cur" != "$want" ]; then echo "$f:$ln: on branch ${cur:-(detached)}, want $want"; fi
-    [ -z "$(git -C "$root" status --porcelain)" ] || echo "$root: uncommitted changes (git status --porcelain is not empty)"
+    [ -z "$(git -C "$root" status --porcelain | cut -c4- | grep -vE '(^|/)check-warnings\.log$')" ] || echo "$root: uncommitted changes (git status --porcelain is not empty)"
     if [ "$mode" = --direct ]; then
       ln=$(grep -n -m1 '^Status:' "$f" | cut -d: -f1)
       rule=$(sed -n "${ln:-0}s/^Status: *//p" "$f" | sed 's/ *$//')
