@@ -45,14 +45,13 @@ Why the rules in this repo are the way they are. Only decisions still in force a
 
 ## This repo
 - **Finished `docs/work/` folders are deleted (2026-12-23).** Why: they were two thirds of the repo, and no skill reads a finished one. Gives up: an old review takes a `git log` to find.
-- **Tests that share a setup share a file (2026-12-23).** 27 test scripts for `/direct` became 6, on one helper (`lib-fixture.sh`). Dropped with no replacement: the run without `flock`, the 246-character limit on `/final-review`'s description, the check that `/retro`'s first step names its script, and `test/run-all.sh`'s demand for pytest.
+- **Tests that share a setup share a file (2026-12-23).** 27 test scripts for `/direct` became 6, on one helper (`lib-fixture.sh`), and `test/lint-skill-paths.sh` took over checking that the files a skill names exist. Dropped with no replacement: the run without `flock`, the 246-character limit on `/final-review`'s description, the check that `/retro`'s first step names its script, and `test/run-all.sh`'s demand for pytest.
 - **Scripts and tests run on macOS and Linux (2026-11-28).** Why: 4 of 27 test scripts failed on Linux. Every cause sat in the tests, mostly the macOS form of `sed -i`, which `test/lint-portable.sh` now refuses. A `SKIP` line counts as a failure, so a missing tool cannot look like a pass.
 - **`install.sh` removes dead links that point into this checkout, and no others (2026-11-28).** Why: a deleted skill would otherwise leave a dead command.
 
 ## Tried and dropped
-Do not bring these back without new evidence.
 - **One file per ticket (`/slice`, then `/build`), dropped 2026-12-01.** It wrote 1,913 lines of planning where 56 did the job, and the tests were about as strong (4 replays).
-- **Breaking the code once per criterion to test its test, dropped 2026-12-11.** In a replay of 12 past tickets (2026-11-09) it caught 0 of 4 tests that could never fail. A second reviewer, asked only about test quality, caught 3 of 4 for about the same cost. That reviewer went with the ticket files; it is the best evidence we have if weak tests reach PRs again.
+- **Breaking the code once per criterion to test its test, dropped 2026-12-11.** In a replay of 12 past tickets (2026-11-09) it caught 0 of 4 tests that could never fail. A second reviewer, asked only about test quality, caught 3 of 4 for about the same cost. That reviewer was dropped on 2026-12-11 too, when `/direct` went back to building in one session.
 - **Grading each criterion's test again in the final review, dropped 2026-12-10.** It repeated work the build had just done.
 - **Scripts that flag copied test code, dropped 2026-12-11** to make the build lighter.
 - **Tests that pin the wording of a prompt or skill, dropped 2026-12-01.** Every rewording cost an edit, and they caught nothing a user would notice.
