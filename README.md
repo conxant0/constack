@@ -35,7 +35,7 @@ Extras: `/encode-comments` strips prose comments on a diff or given paths. `/res
 - **Private rules (optional).** Skills read extra checks from `~/.claude/checks/` when present: `spec-*` (executables `/spec` runs on each spec), `pr.md` (extra `/pr` rules), `afk-disallowed-tools` (tools `afk-loop` sessions may not use), `clean-suite-env` (env var names `/final-review` unsets for its clean-checkout run).
 - **macOS and Linux.** The scripts and tests run on both (BSD and GNU `sed`, bash 3.2 and later). `test/lint-portable.sh` fails on an in-place `sed` with no backup suffix.
 
-`DECISIONS.md` records the history behind each design choice.
+`DECISIONS.md` says why each rule is there, and what was tried and dropped.
 
 ## Credits
 
