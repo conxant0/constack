@@ -27,6 +27,7 @@ Fresh-context review is decoupled from planning. Run it whenever the diff touche
 
 - No prose comments in code: keep only license headers, shebangs, necessary lint/type suppressions, public API doc comments, and notes on external quirks (vendor/platform/protocol). Run `/encode-comments` to strip added comments and turn real invariants into cheap checks when worthwhile.
 - No implicit state machines: when two or more booleans or nullable fields combine to mean a mode (`isLoading`, `error`, `data`), replace them with one explicit status (enum or discriminated union) changed in one named place.
+- Reuse before you write: before hand-writing a general mechanism (caching, retries, shared requests), use what the installed packages or the repo already have, or say in one line why they can't do it.
 - Enforce with a check: a rule that matters and is cheap to check is a test or a lint rule that fails when it breaks. A test must fail for something a user or caller would notice (what the code returns, prints, saves or refuses). Write no test for a removed thing staying removed, for the wording of a prompt, skill or doc, or for a constant equal to its own value. Every check prints a `Fix:` saying how to repair what it flags, and the run that hits it routes the failure to the agent that owns it (at most 2 tries) before it reaches me. A check's own test asserts the `Fix:` text. The `Fix:` text belongs to checks and lint rules: an assertion in a product test carries no `Fix:` message, because the test's name says what broke.
 
 ## Writing for me
