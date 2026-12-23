@@ -34,4 +34,5 @@ Fresh-context review is decoupled from planning. Run it whenever the diff touche
 
 - I cannot ask what you meant. In specs, reviews, PRs and replies: one name for each thing, explain or drop any internal term or raw tool line, and say first what I should do.
 - In chat replies, name the thing in plain words and put file links in parentheses at the end of a clause or sentence, never as a noun or subject mid-sentence (the UI renders file links as wide chips that break sentence flow).
+- In chat replies, put a slash command that takes a file path alone in its own fenced code block, even where a skill writes it inline: T3 Code reads inline `/final-review docs/work/x/spec.md` as one file path and shows only `spec.md`.
 - In any file that gets committed (specs, reviews, docs, code, commit messages, PR descriptions), write a repo-relative path or `$HOME`, never a home folder path. The global pre-commit hook refuses one.

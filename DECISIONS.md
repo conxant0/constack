@@ -315,3 +315,9 @@ Leave on. Its SubagentStart hook injects into every subagent (~3 KB each). Skill
 - Why: an agent hand-wrote about 50 lines that kept loaded pages and shared requests under way, in an app that already used React Query for both. It had seen React Query in the repo and never compared the two, so the rule asks for a stated reason and not only a search. The next agent copies the code it finds.
 - Rejected: "always follow best practice" (nothing to act on), a rule for one library (covers one case), and a `/final-review` check (it fails only on real problems, never on style).
 - Watch: wording alone did not hold for the test helper rule. If this happens again, have `/final-review` list hand-written mechanisms under PR notes. If the rule has changed nothing by late January 2027, delete it.
+
+## Slash commands with a path go in a code block (2026-12-23)
+- Adds one rule under Writing for me in `CLAUDE.md`: in chat replies, a slash command that takes a file path sits alone in a fenced code block.
+- Why: T3 Code 0.1.17 treats inline code that starts with `/`, has a space and another `/`, and ends in a file extension as one absolute path with a space in a folder name. `/final-review docs/work/x/spec.md` then shows as a `spec.md` link and the command is lost. Fenced blocks skip that check.
+- Rejected: quoting the path (also skips the check, but the quotes reach the skill as part of its argument) and dropping the path (the skills take a spec path).
+- Delete the rule once T3 Code shows the inline form in full (`isSpacedAbsoluteFilePath` in its `packages/shared/src/markdownLinks.ts`).
