@@ -8,7 +8,7 @@ Spec-driven, test-first feature building for coding agents: grill the idea, writ
 git clone <this repo> && cd constack && ./install.sh
 ```
 
-It links each skill, the hooks and the status line into `~/.claude`, so `git pull` here updates them. Each session start pulls this checkout (`hooks/update-constack.sh`, wired in `settings.example.json`) and warns when it is off its default branch or does not match origin: change constack in a worktree, never in this folder. Your `~/.claude/CLAUDE.md` gets one import line (`@<this repo>/CLAUDE.md`), so your own rules stay. `settings.json` is copied only when you have none; otherwise merge `settings.example.json` by hand. Anything already there is left alone and listed; `./install.sh --replace` moves those to `~/.claude/backups/` first. Tests: `test/run-all.sh <python with pytest>` runs every test script plus `test/lint-portable.sh` and `test/lint-skill-paths.sh`.
+It links each skill, the hooks and the status line into `~/.claude`, so `git pull` here updates them. Each session start pulls this checkout (`hooks/update-constack.sh`, wired in `settings.example.json`) and warns when it is off its default branch or does not match origin: change constack in a worktree, never in this folder. Your `~/.claude/CLAUDE.md` gets one import line (`@<this repo>/CLAUDE.md`), so your own rules stay. `settings.json` is copied only when you have none; otherwise merge `settings.example.json` by hand. Anything already there is left alone and listed; `./install.sh --replace` moves those to `~/.claude/backups/` first. Tests: `test/run-all.sh` runs every test script plus `test/lint-portable.sh` and `test/lint-skill-paths.sh`.
 
 Needs: `git`, `gh` (for `/pr` and `/resolve`), `node` (status line), `python3` (`afk-loop`, `resolve/scripts/pr`, `retro-log`). Optional: [rtk](https://github.com/rtk-ai/rtk), herdr (`HERDR.md`).
 
@@ -35,7 +35,7 @@ Extras: `/encode-comments` strips prose comments on a diff or given paths. `/res
 - **Private rules (optional).** Skills read extra checks from `~/.claude/checks/` when present: `spec-*` (executables `/spec` runs on each spec), `pr.md` (extra `/pr` rules), `afk-disallowed-tools` (tools `afk-loop` sessions may not use), `clean-suite-env` (env var names `/final-review` unsets for its clean-checkout run).
 - **macOS and Linux.** The scripts and tests run on both (BSD and GNU `sed`, bash 3.2 and later). `test/lint-portable.sh` fails on an in-place `sed` with no backup suffix.
 
-`DECISIONS.md` records the history behind each design choice.
+`DECISIONS.md` says why each rule is there, and what was tried and dropped.
 
 ## Credits
 

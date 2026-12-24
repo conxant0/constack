@@ -11,20 +11,6 @@ expect() {
 
 expect "US-1.AC1 real repo" "$repo" 0 ""
 
-h=$d/home; mkdir -p "$h/.claude/skills"
-for s in "$repo"/skills/*/; do [ -f "$s/SKILL.md" ] && ln -s "${s%/}" "$h/.claude/skills/$(basename "$s")"; done
-want=$(cd "$repo" && bash "$repo/skills/direct/scripts/wf" base 2>&1)
-got=$(cd "$repo" && HOME=$h "$h/.claude/skills/direct/scripts/wf" base 2>&1); rc=$?
-[ $rc = 0 ] && [ -n "$got" ] && [ "$got" = "$want" ] || { printf 'FAIL US-1.AC1 wf base through the installed direct skill: exit %s, got: %s\n' "$rc" "$got"; fail=1; }
-
-unresolved=$(for s in "$h"/.claude/skills/*; do
-  grep -noE '\$\{CLAUDE_SKILL_DIR\}/\.\./[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+' "$s/SKILL.md" | while IFS=: read -r ln ref; do
-    p=${ref#*/../}; p=${p%.}
-    [ -e "$h/.claude/skills/$p" ] || echo "skills/$(basename "$s")/SKILL.md:$ln: $ref"
-  done
-done)
-[ -z "$unresolved" ] || { printf 'FAIL US-1.AC1 sibling paths through the installed skills:\n%s\nFix: point each line at a file in a skill folder that has a SKILL.md (shared scripts go in direct/).\n' "$unresolved"; fail=1; }
-
 r=$d/r
 fixture() {
   rm -rf "$r"; mkdir -p "$r/skills/a" "$r/skills/old/scripts"; : > "$r/skills/old/scripts/tool"
@@ -38,6 +24,8 @@ for ref in '~/.claude/skills/old/scripts/tool' '${CLAUDE_SKILL_DIR}/../old/scrip
 done
 fixture '~/.claude/skills/old/scripts/tool' 1
 expect "US-1.AC2 missing file" "$r" 1 "skills/a/SKILL.md:3: ~/.claude/skills/old/scripts/tool: no such file in the repo. Fix: point this line at a file that exists, or add the file."
+fixture '${CLAUDE_SKILL_DIR}/references/gone.md' 0
+expect "missing file in the skill's own folder" "$r" 1 'skills/a/SKILL.md:3: ${CLAUDE_SKILL_DIR}/../a/references/gone.md: no such file in the repo. Fix: point this line at a file that exists, or add the file.'
 fixture '~/.claude/skills/<x>/scripts/tool' 0
 expect "US-1.AC2 placeholder skipped" "$r" 0 ""
 
@@ -46,14 +34,11 @@ git -C "$g" init -q; git -C "$g" add -A
 mkdir -p "$g/.claude/worktrees/x/docs"; printf 'run ~/.claude/skills/old/scripts/tool\n' > "$g/.claude/worktrees/x/docs/note.md"
 expect "US-1.AC1 untracked files skipped in a git repo" "$g" 0 ""
 
-stale='run ~/.claude/skills/old/scripts/tool'
-for kind in plain git; do
-  for hist in docs/x.md DECISIONS.md; do
-    hr=$d/hist-$kind-${hist%%/*}; mkdir -p "$hr/skills/a" "$hr/$(dirname "$hist")"
-    printf 'clean\n' > "$hr/skills/a/SKILL.md"; printf '%s\n' "$stale" > "$hr/$hist"
-    [ $kind = plain ] || { git -C "$hr" init -q; git -C "$hr" add -A; }
-    expect "history skipped ($kind): $hist" "$hr" 0 ""
-  done
+for hist in docs/x.md DECISIONS.md; do
+  mkdir -p "$g/docs" "$r/docs"; printf 'run ~/.claude/skills/old/scripts/tool\n' | tee "$r/$hist" > "$g/$hist"
 done
+git -C "$g" add -A docs DECISIONS.md
+expect "history skipped in a git repo" "$g" 0 ""
+expect "history skipped in a plain folder" "$r" 0 ""
 
 [ $fail = 0 ] && echo "OK lint-skill-paths-test"; exit $fail

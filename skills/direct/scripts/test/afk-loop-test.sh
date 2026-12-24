@@ -1,101 +1,90 @@
 #!/usr/bin/env bash
-# afk-loop-test.sh: drives afk-loop with a fake claude (no tokens). Prints FAIL lines, exit 1 on any.
 set -u
-s=$(cd "$(dirname "$0")/.." && pwd)
-d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
-fail=0
+. "$(dirname "$0")/lib-fixture.sh"
+export HOME=$d CALLS=$d/calls WF=$s/wf AFK_TTY=$d/tty
+export PATH=$d/bin:$PATH
+idx=docs/work/x/index.md spec=docs/work/x/spec.md
 mkdir -p "$d/bin"; printf '#!/bin/sh\n' > "$d/bin/osascript"
 cat > "$d/bin/claude" <<'C'
 #!/usr/bin/env bash
-idx=docs/work/x/index.md; wf=$WF
-printf '%s\n' "$*" >> "$CALLS"
-case "$2" in
-  "/direct"*)
-    if [ ! -e $idx ]; then
-      [ "$MODE" = newidx ] && {
-        printf '# X\n\nBranch: b\nTest command: `true`\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | done abc1234 |\n\n## Parts\n\n- P1: US-1.AC1; files: a.sh\n\n## Rulings\n' > $idx
-        git add -A; git commit -qm index; }
-    else
-      t=$("$wf" frontier $idx | head -1)
-      case "$MODE" in stuck) ;; block) "$wf" set $idx "$t" "blocked: ask-user: q" >/dev/null ;;
-        *) "$wf" done $idx "$t" "$(git rev-parse HEAD)" >/dev/null ;; esac
-    fi ;;
-  "/final-review"*)
-    pass=$(printf 'Verdict: PASS\nSpec: docs/work/x/spec.md\nRange: origin/main...%s\n\n## OPEN\n\nnone\n' "$(git rev-parse HEAD)")
-    if [ "$MODE" = badpass ]; then printf '%s\n' "$pass" | sed 's/^none$/q?/' > docs/work/x/review.md
-    elif grep -q F01 $idx; then printf '%s\n' "$pass" > docs/work/x/review.md
-    else echo "Verdict: FAIL" > docs/work/x/review.md
-      sed -i.bak 's/^| T02 .*/&\
-| F01 | fix | none | todo |/' $idx && rm $idx.bak; fi
-    git add -A; git commit -qm review ;;
-esac
+idx=docs/work/x/index.md review=docs/work/x/review.md
+git merge-base --is-ancestor "${TIP:-HEAD}" HEAD && has=yes || has=no
+echo "$* | base merged: $has" >> "$CALLS"
+pass() { printf 'Verdict: PASS\nSpec: docs/work/x/spec.md\nRange: origin/main...%s\n\n## OPEN\n\n%s\n' "$(git rev-parse HEAD)" "$1" > $review; }
+[ -e $idx ] || [ "$MODE" = stuck ] || MODE=newidx
+case "$MODE $2" in
+  newidx*) echo '| P1 | a | none | done abc1234 |' > $idx ;;
+  stuck*) ;;
+  block*/direct*) "$WF" set $idx "$("$WF" frontier $idx | head -1)" "blocked: ask-user: q" ;;
+  *"/direct"*) "$WF" done $idx "$("$WF" frontier $idx | head -1)" HEAD ;;
+  badpass*) pass 'q?' ;;
+  *) if grep -q F01 $idx; then pass none; else
+       echo "Verdict: FAIL" > $review; echo '| F01 | fix | none | todo |' >> $idx
+     fi ;;
+esac > /dev/null
+git add -A; git commit -qm session
 echo '{"result":"ok","session_id":"none"}'
 C
 chmod +x "$d/bin/"*
-repo() { # fresh repo with a 2-ticket index
-  rm -rf "$d/r"; mkdir -p "$d/r/docs/work/x"; cd "$d/r"; git init -q; git config user.email t@t; git config user.name t
-  echo spec > docs/work/x/spec.md
-  printf '# X\n\nBranch: b\nBase: origin/main\nTest command: `true`\n\n| Ticket | Title | Blocked by | Status |\n|---|---|---|---|\n| T01 | a | none | todo |\n| T02 | b | T01 | todo |\n\n## Rulings\n' > docs/work/x/index.md
-  git add -A; git commit -qm init
+
+feature() { # feature [<index row>...]
+  rm -rf "$d/r" "$CALLS" "$AFK_TTY"; repo "$d/r" b; cd "$d/r" || exit 1
+  mkdir -p docs/work/x; printf 'Base: origin/main\n' > $spec
+  [ $# = 0 ] || { echo 'Base: origin/main'; echo; printf '%s\n' "$@"; } > $idx
+  save . init
 }
-check() { # check <name> <want exit> <want output substring> <MODE>
-  repo; out=$(MODE=$4 WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md 2>&1); rc=$?
-  if [ $rc != "$2" ] || ! grep -qF "$3" <<<"$out"; then printf 'FAIL %s: exit %s\n%s\n' "$1" $rc "$out"; fail=1; fi
+two=('| T01 | a | none | todo |' '| T02 | b | T01 | todo |')
+afk() { # afk <name> <MODE> <exit> <output substring>
+  out=$(MODE=$2 "$s/afk-loop" $idx 2>&1); rc=$?
+  [ $rc = "$3" ] && grep -qF -- "$4" <<<"$out" || bad "$1: exit $rc, want $3 and '$4': $out"
 }
-check "fail then pass" 0 "afk-loop: PASS" ok
-check "blocked stops"  1 "afk-loop: blocked: T01 blocked: ask-user: q" block
-check "blocked fix"    1 "Fix: resolve the blocked part in docs/work/x/index.md" block
-check "stuck stops"    1 "afk-loop: build made no progress" stuck
-check "bad PASS stops" 1 "afk-loop: review.md says PASS but wf check-review disagrees: docs/work/x/review.md:7: OPEN is not none" badpass
-export AFK_TTY=$d/tty; rm -f "$AFK_TTY"; check "title names worktree" 1 "afk-loop: blocked" block
+every_call() { ! grep -vq -- "$1" "$CALLS" || bad "a session ran without '$1': $(head -1 "$CALLS")"; }
+first_is_direct() { grep -m1 '' "$CALLS" | grep -q -- "^-p /direct $spec AFK " || bad "$1: first session: $(head -1 "$CALLS")"; }
+
+feature "${two[@]}"; afk "a failed review is fixed and reviewed again" ok 0 "afk-loop: PASS"
+first_is_direct "parts to do"
+same "session order" "$(sed -E 's#^-p (/[a-z-]+).*#\1#' "$CALLS" | tr '\n' ' ')" "/direct /direct /final-review /direct /final-review "
+every_call '--disallowedTools AskUserQuestion --output-format'
+every_call '--model opus'
+every_call '--strict-mcp-config'
+
+feature "${two[@]}"; afk "a blocked part stops the loop" block 1 "afk-loop: blocked: T01 blocked: ask-user: q"
+grep -qF "Fix: resolve the blocked part in $idx" <<<"$out" || bad "blocked: no Fix: $out"
 for want in 'AFK r running [1] /direct' 'AFK r BLOCKED'; do
-  grep -qF "$want" "$AFK_TTY" 2>/dev/null || { echo "FAIL pane title missing '$want': $(tr -d '\033\007' < "$AFK_TTY" 2>/dev/null)"
-    echo "Fix: in afk-loop's title(), print 'AFK <worktree folder name> <status>' to \${AFK_TTY:-/dev/tty}."; fail=1; }
+  grep -qF "$want" "$AFK_TTY" || bad "pane title missing '$want': $(tr -d '\033\007' < "$AFK_TTY")"
 done
-unset AFK_TTY
-# every headless session gets AskUserQuestion removed; no /encode-comments session runs (/direct strips comments itself)
-export CALLS=$d/calls; rm -f "$CALLS"; check "calls logged" 0 "afk-loop: PASS" ok
-grep -v -q -- '--disallowedTools.*AskUserQuestion' "$CALLS" && { echo "FAIL a session ran without AskUserQuestion disallowed"; fail=1; }
-grep -v -q -- '--model opus' "$CALLS" && { echo "FAIL a session ran without --model opus: $(head -1 "$CALLS")"; echo "Fix: pass --model \"\${AFK_MODEL:-opus}\" to claude in afk-loop."; fail=1; }
-grep -v -q -- '--strict-mcp-config' "$CALLS" && { echo "FAIL a session ran without --strict-mcp-config: $(head -1 "$CALLS")"; echo "Fix: pass --strict-mcp-config to claude in afk-loop so idle MCP servers do not inflate context."; fail=1; }
-order=$(sed -E 's#^-p (/[a-z-]+).*#\1#' "$CALLS" | grep -v '^/direct' | tr '\n' ' ')
-[ "$order" = "/final-review /final-review " ] || { echo "FAIL session order: $order"; fail=1; }
-grep -q -- '--disallowedTools AskUserQuestion --output-format' "$CALLS" || { echo "FAIL no overlay file: want only AskUserQuestion disallowed"; fail=1; }
-# AFK_MODEL overrides the default --model opus
-repo; rm -f "$CALLS"; AFK_MODEL=sonnet MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
-grep -q -- '--model sonnet' "$CALLS" || { echo "FAIL AFK_MODEL=sonnet did not override --model: $(head -1 "$CALLS")"; echo "Fix: pass --model \"\${AFK_MODEL:-opus}\" in afk-loop."; fail=1; }
-# ~/.claude/checks/afk-disallowed-tools adds tools, one per line; comments and blank lines skipped
+feature "${two[@]}"; afk "a PASS that check-review refuses stops the loop" badpass 1 "afk-loop: review.md says PASS but wf check-review disagrees: docs/work/x/review.md:7: OPEN is not none"
+
 mkdir -p "$d/.claude/checks"; printf '# paid\nmcp__paid-a\n\nmcp__paid-b  # by hand\n' > "$d/.claude/checks/afk-disallowed-tools"
-rm -f "$CALLS"; check "overlay tools" 0 "afk-loop: PASS" ok
-grep -v -q -- '--disallowedTools mcp__paid-a mcp__paid-b AskUserQuestion --output-format' "$CALLS" && { echo "FAIL a session ran without the overlay tools disallowed: $(head -1 "$CALLS")"; fail=1; }
-rm -f "$d/.claude/checks/afk-disallowed-tools"
-repo; printf '\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files: b.sh\n' >> docs/work/x/index.md; git commit -qam parts
-rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
-first=$(head -1 "$CALLS" 2>/dev/null)
-case $first in "-p /direct docs/work/x/spec.md AFK "*) ;; *) echo "FAIL US-5.AC1 first session: $first"; fail=1 ;; esac
-for st in todo doing done; do
-  repo; sed -i.bak "s/^| T01 .*/| T01 | a | none | done abc1234 |/" docs/work/x/index.md && rm docs/work/x/index.md.bak
-  printf '| F01 | fix | none | %s |\n\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files: b.sh\n- F01: US-1.AC3; files: c.sh; fixes: review.md US-1.AC3\n' "$st" > "$d/rows"
-  sed -i.bak "/^| T02 /r $d/rows" docs/work/x/index.md && rm docs/work/x/index.md.bak
-  git add -A; git commit -qm 'fix round'
-  rm -f "$CALLS"; MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md >/dev/null 2>&1
-  first=$(head -1 "$CALLS" 2>/dev/null)
-  want="-p /direct docs/work/x/spec.md AFK "
-  case $first in "$want"*) ;; *) echo "FAIL US-3.AC1 F01 $st, first session: $first"; fail=1 ;; esac
-done
-repo; sed -i.bak 's/^| T01 .*/| T01 | a | none | done abc1234 |/; s/^| T02 .*/| T02 | b | T01 | doing |/' docs/work/x/index.md && rm docs/work/x/index.md.bak
-printf '\n## Parts\n\n- T01: US-1.AC1; files: a.sh\n- T02: US-1.AC2; files: b.sh\n' >> docs/work/x/index.md; git commit -qam 'crashed doing'
-rm -f "$CALLS"; out=$(MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md 2>&1)
-first=$(head -1 "$CALLS" 2>/dev/null)
-case $first in "-p /direct docs/work/x/spec.md AFK "*) ;; *) echo "FAIL only a doing row left (a crashed session): afk-loop must run /direct to reset it, first session: $first"; echo "Fix: in afk-loop, exit on a non-zero wf frontier only when a row is blocked; an exit 1 with only doing rows runs /direct."; printf '%s\n' "$out"; fail=1 ;; esac
-newfeat() {
-  rm -rf "$d/r"; mkdir -p "$d/r/docs/work/x"; cd "$d/r"; git init -q; git config user.email t@t; git config user.name t
-  printf '# X\n\nStatus: approved\nBase: origin/specbase\n' > docs/work/x/spec.md; git add -A; git commit -qm spec
+feature "${two[@]}"; AFK_MODEL=sonnet afk "no progress stops the loop" stuck 1 "afk-loop: build made no progress"
+every_call '--model sonnet'
+every_call '--disallowedTools mcp__paid-a mcp__paid-b AskUserQuestion --output-format'
+rm "$d/.claude/checks/afk-disallowed-tools"
+
+feature '| T01 | a | none | done abc1234 |' '| T02 | b | T01 | doing |'
+afk "a part left doing by a crashed session" stuck 1 "afk-loop: build made no progress"
+first_is_direct "only a doing row left"
+
+feature; afk "no index yet" ok 0 "afk-loop: PASS"
+first_is_direct "no index yet"
+grep -q -- "-p /final-review $spec AFK" "$CALLS" || bad "no review round after /direct wrote the index"
+feature; afk "/direct leaves no index" stuck 1 "/direct wrote no index"
+
+base_moves() { # base_moves <a.sh on origin/main>: a failed review, then origin/main moves
+  feature '| P1 | a | none | done abc1234 |' '| F01 | fix | none | todo |'
+  git update-ref refs/remotes/origin/main HEAD
+  rm -rf "$d/o.git"; git clone -q --bare . "$d/o.git"; git -C "$d/o.git" branch -q main b; git remote add origin "$d/o.git"
+  echo branch > a.sh; save . build
+  printf 'Verdict: FAIL\nRange: origin/main...%s\n' "$(git rev-parse HEAD)" > docs/work/x/review.md; save . review
+  rm -rf "$d/seed"; git clone -q -b main "$d/o.git" "$d/seed"; git -C "$d/seed" config user.email t@t; git -C "$d/seed" config user.name t
+  echo "$1" > "$d/seed/${2:-a.sh}"; save "$d/seed" moved; git -C "$d/seed" push -q origin main
+  TIP=$(git -C "$d/seed" rev-parse HEAD); export TIP
 }
-newfeat; rm -f "$CALLS"; out=$(MODE=newidx WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md 2>&1)
-first=$(head -1 "$CALLS" 2>/dev/null)
-case $first in "-p /direct docs/work/x/spec.md AFK "*) ;; *) echo "FAIL US-5.AC1 no index, first session: $first"; printf '%s\n' "$out"; fail=1 ;; esac
-grep -q -- '-p /final-review docs/work/x/spec.md AFK' "$CALLS" 2>/dev/null || { echo "FAIL US-5.AC1 no review round after /direct wrote the index"; fail=1; }
-newfeat; out=$(MODE=stuck WF=$s/wf PATH=$d/bin:$PATH HOME=$d "$s/afk-loop" docs/work/x/index.md 2>&1); rc=$?
-[ $rc = 1 ] && grep -qF '/direct wrote no index' <<<"$out" || { printf 'FAIL US-5.AC1 no index left: exit %s\n%s\n' $rc "$out"; fail=1; }
-[ $fail = 0 ] && echo "afk-loop: all tests pass"; exit $fail
+base_moves new other.sh; afk "base moved" ok 0 "afk-loop: PASS"
+every_call 'base merged: yes'
+grep -q -- "-p /final-review $spec AFK FULL " "$CALLS" || bad "the review after a base move was not FULL: $(cat "$CALLS")"
+base_moves conflicting; afk "base merge conflicts" ok 1 'Fix: run git merge origin/main, resolve the conflicts, commit, then run afk-loop again.'
+[ ! -e "$CALLS" ] || bad "a session ran after a conflicting merge: $(cat "$CALLS")"
+same "tree after a conflicting merge" "$(git status --porcelain)" ""
+
+exit $fail

@@ -14,6 +14,7 @@ list | LC_ALL=C sort | perl -e '
   while (my $f = <STDIN>) {
     chomp $f; open(my $h, "<", $f) or next;
     while (my $l = <$h>) {
+      if ($f =~ m{^skills/([^/]+)/}) { my $own = $1; $l =~ s{(\$\{CLAUDE_SKILL_DIR\}/)(?!\.\./)}{$1../$own/}g }
       while ($l =~ m{((?:~|\$HOME|\$\{HOME\})/\.claude/skills/|\$\{CLAUDE_SKILL_DIR\}/\.\./)([A-Za-z0-9_.-]+)((?:/[A-Za-z0-9_.-]+)*/?)}g) {
         my ($pre, $x, $rest) = ($1, $2, $3); $rest =~ s/\.+$//; my $ref = "$pre$x$rest";
         if (!-f "skills/$x/SKILL.md") {

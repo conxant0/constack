@@ -1,169 +1,212 @@
 #!/usr/bin/env bash
-# wf-test.sh: runs wf against small index, spec, and review fixtures. Prints FAIL lines, exit 1 on any.
 set -u
-wf=$(cd "$(dirname "$0")/.." && pwd)/wf
-d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 . "$(dirname "$0")/lib-fixture.sh"
-fail=0
+export HOME=$d; unset XDG_CONFIG_HOME
+ln -s "$s" "$d/installed"
+wf() { "$d/installed/wf" "$@"; }
+in_dir() { (cd "$1" && shift && wf "$@"); }
 
-index() {
-  local f=$d/$1.md; shift
-  { printf '# X: build index\n\nBranch: b\nBase: origin/main\nTest command: `true`\n\n'
+index() { # index <file> <table row>... [-- <Parts line>...]: rows start at line 10
+  local f=$1; shift
+  { printf '# X: build index\n\nSpec: docs/work/x/spec.md\nBranch: feature/x\nBase: origin/main\nTest command: `true`\n\n'
     printf '| Part | Title | Blocked by | Status |\n|---|---|---|---|\n'
-    printf '%s\n' "$@"; printf '\n## Rulings\n'; } > "$f"
+    while [ $# -gt 0 ] && [ "$1" != -- ]; do printf '%s\n' "$1"; shift; done
+    printf '\n## Parts\n\n'; [ $# -lt 2 ] || { shift; printf '%s\n' "$@"; }
+    printf '\n## Rulings\n'; } > "$f"
 }
-expect() {
-  local name=$1 want_rc=$2 want=$3 out rc; shift 3
-  out=$("$wf" "$@" 2>&1); rc=$?
-  if [ "$rc" != "$want_rc" ] || [ "$out" != "$want" ]; then
-    printf 'FAIL %s: exit %s, got:\n%s\nwant (exit %s):\n%s\n' "$name" "$rc" "$out" "$want_rc" "$want"; fail=1
-  fi
+spec() { # spec <file> [<sed script>]
+  printf '# X\n\nStatus: approved\nBranch: feature/x\nBase: origin/main\nDate: 2026-10-26\n\n## User stories\n\n### US-1 One\n\n- US-1.AC1: Given a, when b, then c.\n- US-1.AC1b: Given a, when b, then d.\n- US-1.AC2: Given a, when b, then e.\n\n### US-2 Two\n\n- US-2.AC1: Given a, when b, then the docs/work index updates.\n\n## Out of Scope\n\n- y (later)\n\n## Manual check\n\n1. z\n' > "$1"
+  [ -z "${2:-}" ] || sedi "$2" "$1"
 }
 
-index mixed '| P1 | a | none | done abc123 |' '| P2 | b | P1 | todo |' \
-  '| P3 | c | P1, P2 | todo |' '| P4 | d `x` | none | todo |' '| F01 | e | none | doing |'
-expect "runnable after done blockers" 0 $'P2\nP4' frontier "$d/mixed.md"
+i=$d/i.md
+index "$i" '| P1 | a | none | done abc123 |' '| P2 | b | P1 | todo |' '| P3 | c | P1, P2 | todo |' '| P4 | d `x` | none | todo |' '| F01 | e | none | doing |'
+expect "frontier: runnable after done blockers" 0 $'P2\nP4' wf frontier "$i"
+index "$i" '| P1 | a | none | done abc |' '| P2 | b | P1 | done def |'
+expect "frontier: all done" 0 "all done" wf frontier "$i"
+index "$i" '| P1 | a | none | blocked: review |' '| P2 | b | P1 | todo |'
+expect "frontier: stuck" 1 $'P1 blocked: review\nP2 todo' wf frontier "$i"
+index "$i" '| P1 | a | P9 | todo |'
+expect "frontier: unknown blocker" 2 "$i:10: P1 blocked by unknown part P9" wf frontier "$i"
+index "$i"
+expect "frontier: no rows" 2 "$i: no part rows" wf frontier "$i"
 
-index alldone '| P1 | a | none | done abc |' '| P2 | b | P1 | done def |'
-expect "all done" 0 "all done" frontier "$d/alldone.md"
-
-index stuck '| P1 | a | none | blocked: review |' '| P2 | b | P1 | todo |'
-expect "stuck" 1 $'P1 blocked: review\nP2 todo' frontier "$d/stuck.md"
-
-index unknown '| P1 | a | P9 | todo |'
-expect "unknown blocker" 2 "$d/unknown.md:9: P1 blocked by unknown part P9" frontier "$d/unknown.md"
-
-index empty
-expect "no rows" 2 "$d/empty.md: no part rows" frontier "$d/empty.md"
-
-# set / done / ruling edit the index and commit only it
-r=$d/repo; git init -q "$r"; git -C "$r" config user.email t@t; git -C "$r" config user.name t
-index ledger '| P1 | a | none | todo |' '| P2 | b `x|y` | P1 | todo |'
-cp "$d/ledger.md" "$r/index.md"; echo dirty > "$r/other"; git -C "$r" add . ; git -C "$r" commit -qm init
-echo more >> "$r/other"
-check() {
-  [ "$2" = "$3" ] || { printf 'FAIL %s: got %s, want %s\n' "$1" "$2" "$3"; fail=1; }
-}
-expect "set doing" 0 "" set "$r/index.md" P1 doing
-check "set row" "$(grep '^| P1' "$r/index.md")" "| P1 | a | none | doing |"
-check "set commit" "$(git -C "$r" log -1 --format=%s)" "docs(build): P1 doing"
-check "other file left alone" "$(git -C "$r" status --porcelain)" " M other"
+r=$d/ledger; repo "$r"; i=$r/index.md
+index "$i" '| P1 | a | none | todo |' '| P2 | b `x|y` | P1 | todo |'
+echo clean > "$r/other"; save "$r"; echo dirty > "$r/other"
+expect "set doing" 0 "" wf set "$i" P1 doing
+same "set row" "$(grep '^| P1' "$i")" "| P1 | a | none | doing |"
+same "set commit" "$(git -C "$r" log -1 --format=%s)" "docs(build): P1 doing"
+same "set leaves other files alone" "$(git -C "$r" status --porcelain)" " M other"
 sha=$(git -C "$r" rev-parse HEAD)
-expect "done" 0 "" done "$r/index.md" P2 "$sha"
-check "done row (pipe in title)" "$(grep '^| P2' "$r/index.md")" "| P2 | b \`x|y\` | P1 | done ${sha:0:8} |"
-check "done commit" "$(git -C "$r" log -1 --format=%s)" "docs(build): P2 done"
-expect "ruling" 0 "" ruling "$r/index.md" "P1: kept, because"
-check "ruling line" "$(tail -n 1 "$r/index.md")" "- $(date +%F), P1: kept, because"
-expect "bad status" 2 "bad status: finished (todo, doing, blocked: <reason>; use wf done for done)" set "$r/index.md" P1 finished
-expect "unknown id" 2 "$r/index.md: no part P9" set "$r/index.md" P9 doing
-expect "bad sha" 2 "not a commit: deadbeef" done "$r/index.md" P1 deadbeef
+expect "done" 0 "" wf done "$i" P2 "$sha"
+same "done row (pipe in title)" "$(grep '^| P2' "$i")" "| P2 | b \`x|y\` | P1 | done ${sha:0:8} |"
+same "done commit" "$(git -C "$r" log -1 --format=%s)" "docs(build): P2 done"
+expect "ruling" 0 "" wf ruling "$i" "P1: kept, because"
+same "ruling line" "$(tail -n 1 "$i")" "- $(date +%F), P1: kept, because"
+expect "set bad status" 2 "bad status: finished (todo, doing, blocked: <reason>; use wf done for done)" wf set "$i" P1 finished
+expect "set unknown id" 2 "$i: no part P9" wf set "$i" P9 doing
+expect "done bad sha" 2 "not a commit: deadbeef" wf done "$i" P1 deadbeef
 
-# check-spec: structural checks
-spec() {
-  printf '# X\n\nStatus: approved\nBranch: b\nBase: origin/main\nDate: 2026-10-26\n\n## User stories\n\n### US-1 One\n\n- US-1.AC1: Given a, when b, then c.\n- US-1.AC1b: Given a, when b, then d.\n- US-1.AC2: Given a, when b, then e.\n\n### US-2 Two\n\n- US-2.AC1: Given a, when b, then the docs/work index updates.\n\n## Out of Scope\n\n- y (later)\n\n## Manual check\n\n1. z\n' > "$d/$1.md"
-  [ -z "${2:-}" ] || sedi "$2" "$d/$1.md"
+check_spec() { # check_spec <name> <sed script> [<output, @ is the spec path>]
+  spec "$d/s.md" "$2"
+  expect "check-spec: $1" $(( $# > 2 )) "$(sed "s|@|$d/s.md|" <<<"${3:-}")" wf check-spec "$d/s.md"
 }
-spec sgood
-expect "check-spec clean" 0 "" check-spec "$d/sgood.md"
-spec snostatus '/^Status:/d'
-expect "spec missing Status" 1 "$d/snostatus.md:1: missing \"Status: draft|approved\" line" check-spec "$d/snostatus.md"
-spec sgap 's/US-1.AC2:/US-1.AC4:/'
-perl -i -pe 's{^(- US-1\.AC4:.*)$}{$1\n- US-1.AC10: Given a, when b, then g.}' "$d/sgap.md"
-expect "AC gap (retired numbers) passes" 0 "" check-spec "$d/sgap.md"
-spec sorder
-perl -i -pe 's{^(- US-1\.AC2:.*)$}{- US-1.AC3: Given a, when b, then g.\n$1}' "$d/sorder.md"
-expect "AC lower than the one above" 1 "$d/sorder.md:15: US-1.AC2 out of order, must be above AC3. Fix: number it above AC3 and never reuse a retired number." check-spec "$d/sorder.md"
-spec srepeat 's/US-1.AC2:/US-1.AC1:/'
-expect "AC repeated" 1 "$d/srepeat.md:14: US-1.AC1 appears twice
-$d/srepeat.md:14: US-1.AC1 out of order, must be above AC1. Fix: number it above AC1 and never reuse a retired number." check-spec "$d/srepeat.md"
-spec sstory 's/### US-2 Two/### US-3 Two/;s/US-2.AC1/US-3.AC1/'
-expect "story out of order" 1 "$d/sstory.md:16: US-3 out of order, want US-2 here" check-spec "$d/sstory.md"
-spec sgwt 's/Given a, when b, then e/When b, then e/'
-expect "AC not Given/when/then" 1 "$d/sgwt.md:14: US-1.AC2 is not Given / when / then" check-spec "$d/sgwt.md"
-spec sopen 's/^- y (later)/- OPEN: which y?/'
-expect "OPEN when approved" 1 "$d/sopen.md:22: OPEN: in an approved spec" check-spec "$d/sopen.md"
-spec sdraft 's/^- y (later)/- OPEN: which y?/;s/Status: approved/Status: draft/'
-expect "OPEN fine in a draft" 0 "" check-spec "$d/sdraft.md"
-spec sempty '/^1\. z/d'
-expect "empty Manual check" 1 "$d/sempty.md:24: section \"## Manual check\" is empty" check-spec "$d/sempty.md"
+check_spec "clean" ''
+check_spec "missing Status" '/^Status:/d' '@:1: missing "Status: draft|approved" line'
+check_spec "AC gaps (retired numbers) pass" 's/US-1.AC1b:/US-1.AC4:/;s/US-1.AC2:/US-1.AC10:/'
+check_spec "AC lower than the one above" 's/US-1.AC1b:/US-1.AC3:/' '@:14: US-1.AC2 out of order, must be above AC3. Fix: number it above AC3 and never reuse a retired number.'
+check_spec "AC repeated" 's/US-1.AC2:/US-1.AC1:/' '@:14: US-1.AC1 appears twice
+@:14: US-1.AC1 out of order, must be above AC1. Fix: number it above AC1 and never reuse a retired number.'
+check_spec "story out of order" 's/### US-2 Two/### US-3 Two/;s/US-2.AC1/US-3.AC1/' '@:16: US-3 out of order, want US-2 here'
+check_spec "AC not Given/when/then" 's/Given a, when b, then e/When b, then e/' '@:14: US-1.AC2 is not Given / when / then'
+check_spec "OPEN when approved" 's/^- y (later)/- OPEN: which y?/' '@:22: OPEN: in an approved spec'
+check_spec "OPEN in a draft" 's/^- y (later)/- OPEN: which y?/;s/Status: approved/Status: draft/'
+check_spec "empty Manual check" '/^1\. z/d' '@:24: section "## Manual check" is empty'
+check_spec "removed AC with its reason" 's/US-1.AC2: .*/US-1.AC2: removed (the owner, 2026-12-01: no per-account list)./'
+check_spec "removed AC with no reason" 's/US-1.AC2: .*/US-1.AC2: removed./' '@:14: US-1.AC2 is not Given / when / then'
 
-# gate
-g=$d/gate; mkdir -p "$g"
-printf '# X: build index\n\nSpec: docs/work/x/spec.md\nBranch: feature/x\nBase: origin/main\nTest command: `true`\n\n| Part | Title | Blocked by | Status |\n|---|---|---|---|\n| P1 | a | none | todo |\n| P2 | b | P1 | todo |\n\n## Rulings\n' > "$g/index.md"
-spec gs 's/^Branch: b/Branch: feature\/x/'; cp "$d/gs.md" "$g/spec.md"
-git -C "$g" init -q -b feature/x; git -C "$g" config user.email t@t; git -C "$g" config user.name t
-mkdir -p "$g/venv" && echo x > "$g/venv/x" && printf 'venv/\n' > "$g/.gitignore"
-printf 'venv/\n' > "$g/.worktreeinclude"
-git -C "$g" add -A; git -C "$g" commit -qm init
-expect "gate clean" 0 "" gate "$g/index.md"
+parts() { # parts <name> <exit> <output, @ is the index> <row>... -- <Parts line>...
+  local name=$1 rc=$2 want=$3; shift 3
+  index "$d/index.md" "$@"
+  printf -- '- US-1.AC%d: Given a, when b, then c.\n' 1 2 > "$d/spec.md"
+  expect "parts: $name" "$rc" "$(sed "s|@|$d/index.md|g" <<<"$want")" wf parts "$d/index.md"
+}
+free=('| P1 | a | none | todo |' '| P2 | b | none | todo |')
+chain=('| P1 | a | none | todo |' '| P2 | b | P1 | todo |')
+folder='and neither is blocked by the other. Fix: give the folder to one part, or order the two (one blocked by the other).'
+parts "AC in no part" 1 "$d/spec.md:2: US-1.AC2 is in no part. Fix: add it to a part under \"## Parts\" in @." "${chain[@]}" -- '- P1: US-1.AC1; files: a.sh' '- P2: none; files: b.sh'
+parts "every AC once, file shared along the chain" 0 "" "${chain[@]}" -- '- P1: US-1.AC1; files: a.sh' '- P2: US-1.AC2; files: b.sh, a.sh'
+parts "row and line mismatch" 1 '@:11: P2 has a row but no line under "## Parts". Fix: add "- P2: <AC ids>; files: <paths it owns>", or delete its row.
+@:16: P3 has a line under "## Parts" but no row. Fix: add its row to the table, or delete the line.' "${chain[@]}" -- '- P1: US-1.AC1, US-1.AC2; files: a.sh' '- P3: none; files: c.sh'
+parts "AC under two open parts" 1 '@:16: US-1.AC1 is listed under P1 and P2. Fix: leave it in one of them.' "${chain[@]}" -- '- P1: US-1.AC1, US-1.AC2; files: a.sh' '- P2: US-1.AC1; files: b.sh'
+parts "file shared by unordered parts" 1 '@:17: P1 and P2 both list src/a.py, and neither is blocked by the other. Fix: give the file to one part, or order the two (one blocked by the other).' "${free[@]}" '| P3 | c | P2 | todo |' -- '- P1: US-1.AC1; files: src/a.py, tests/a.py' '- P2: US-1.AC2; files: `src/b.py`, src/a.py' '- P3: none; files: src/c.py'
+parts "file shared across a longer chain" 0 "" "${chain[@]}" '| P3 | c | P2 | todo |' -- '- P1: US-1.AC1; files: a.py' '- P2: US-1.AC2; files: b.py' '- P3: none; files: a.py'
+parts "folder, then a file inside it" 1 "@:16: P1 lists a/ and P2 lists a/foo.py, which is inside it, $folder" "${free[@]}" -- '- P1: US-1.AC1; files: a/' '- P2: US-1.AC2; files: a/foo.py'
+parts "file, then the folder holding it" 1 "@:16: P2 lists a/ and P1 lists a/sub/x.py, which is inside it, $folder" "${free[@]}" -- '- P1: US-1.AC1; files: a/sub/x.py' '- P2: US-1.AC2; files: `a/`'
+parts "folder and a file inside it, ordered" 0 "" "${chain[@]}" -- '- P1: US-1.AC1; files: a/' '- P2: US-1.AC2; files: a/foo.py'
+parts "folder and a path that only starts with its name" 0 "" "${free[@]}" -- '- P1: US-1.AC1; files: a/' '- P2: US-1.AC2; files: ab/foo.py, a'
+
+g=$d/gate; repo "$g" feature/x; w=$g/docs/work/x; mkdir -p "$w" "$g/.venv"
+index "$w/index.md" '| P1 | a | none | todo |'; spec "$w/spec.md"
+echo x > "$g/.venv/x"; echo '.venv/' > "$g/.gitignore"; echo 'node_modules/' > "$g/.worktreeinclude"; save "$g"
+gate() { local name=$1 want=$2; shift 2; expect "gate: $name" $(( ${#want} > 0 )) "$want" wf gate "$@"; }
+todo="$w/index.md:1: not every part is done. Fix: run /direct docs/work/x/spec.md to build the parts still to do, then /final-review docs/work/x/spec.md."
+gate "clean" "" "$w/index.md"
+gate "--final with a part to do" "$todo" "$w/spec.md" --final
+gate "--direct with .venv not listed" "$g/.worktreeinclude: add .venv/ (ignored, so new worktrees lack it). Fix: add the line .venv/ to .worktreeinclude, commit, re-run." "$w/spec.md" --direct
+echo '.venv' >> "$g/.worktreeinclude"
+gate "uncommitted change" "$g: uncommitted changes (git status --porcelain is not empty)" "$w/spec.md"
+index "$w/index.md" '| P1 | a | none | done abc |'; save "$g"
+gate "--final with every part done" "" "$w/spec.md" --final
+gate "--direct approved, .venv listed" "" "$w/spec.md" --direct
 git -C "$g" checkout -qb other
-expect "gate wrong branch" 1 "$g/index.md:4: on branch other, want feature/x" gate "$g/index.md"
-git -C "$g" checkout -q feature/x; echo y >> "$g/spec.md"
-expect "gate dirty" 1 "$(cd "$g" && pwd -P): uncommitted changes (git status --porcelain is not empty)" gate "$g/spec.md"
-git -C "$g" checkout -q -- spec.md
-expect "gate --final not done" 1 "$g/index.md:1: not every part is done. Fix: run /direct docs/work/x/spec.md to build the parts still to do, then /final-review docs/work/x/spec.md." gate "$g/spec.md" --final
-sedi 's/| todo |/| done abc |/' "$g/index.md"; git -C "$g" commit -qam done
-expect "gate --final all done" 0 "" gate "$g/spec.md" --final
-expect "gate --direct approved" 0 "" gate "$g/spec.md" --direct
-sedi 's/^Status: approved/Status: draft/' "$g/spec.md"; git -C "$g" commit -qam draft
-expect "gate --direct draft" 1 "$g/spec.md:3: Status is draft, /direct needs approved. Fix: answer every OPEN: line, set Status: approved, commit, re-run." gate "$g/spec.md" --direct
-expect "gate bad mode" 2 "usage: wf gate <spec|index.md> [--final|--direct]" gate "$g/spec.md" --nope
+gate "wrong branch" "$w/index.md:4: on branch other, want feature/x" "$w/index.md"
+git -C "$g" checkout -q feature/x
+expect "gate: bad mode" 2 "usage: wf gate <spec|index.md> [--final|--direct]" wf gate "$w/spec.md" --nope
 
-# check-review: structural checks
-v=$d/rev; mkdir -p "$v/docs/work/x" "$v/src"; git -C "$v" init -q -b main; git -C "$v" config user.email t@t; git -C "$v" config user.name t
-spec vspec; cp "$d/vspec.md" "$v/docs/work/x/spec.md"; echo a > "$v/src/a.py"; git -C "$v" add -A; git -C "$v" commit -qm base
-echo b > "$v/src/a.py"; git -C "$v" commit -qam work; end=$(git -C "$v" rev-parse HEAD)
-review() {
-  printf '# X: final review\n\nVerdict: PASS\nSpec: docs/work/x/spec.md\nRange: main...%s\nMode: full\nDate: 2026-11-21\n\n## Missing proof\n\nnone\n\n## Full suite\n\n`true`: pass\n\n## Out of Scope\n\nnone.\n\n## Security\n\nnone.\n\n## Behaviour\n\nnone\n\n## Verify\n\nnot run: no verify skill\n\n## Fix lines\n\nnone\n\n## OPEN\n\nnone.\n' "$end" > "$v/docs/work/x/review.md"
-  [ -z "$1" ] || sedi "$1" "$v/docs/work/x/review.md"
+git -C "$g" checkout -qb main; save "$g" "main moves on"
+git -C "$g" update-ref refs/remotes/origin/main main; git -C "$g" checkout -q feature/x
+fix_row() { index "$w/index.md" '| P1 | a | none | done abc |' "| F01 | fix | none | $1 |"; save "$g"; }
+verdict() { printf 'Verdict: %s\nRange: origin/main...%s\n' "$1" "$(git -C "$g" rev-parse HEAD)" > "$w/review.md"; save "$g"; }
+lacks='HEAD lacks origin/main. Fix: run git merge origin/main, then re-run.'
+gate "no fix part, base not merged" "" "$w/spec.md" --direct
+fix_row todo;       gate "todo fix part, base not merged" "$w/index.md:11: F01 is todo and $lacks" "$w/spec.md" --direct
+fix_row 'done abc'; gate "done fix part, base not merged" "" "$w/spec.md" --direct
+verdict FAIL;       gate "index.md wins over a FAIL review.md" "" "$w/spec.md" --direct
+rm "$w/index.md";   save "$g"
+gate "solo FAIL review, base not merged" "$w/review.md:1: Verdict is FAIL and $lacks" "$w/spec.md" --direct
+gate "--final with no index" "" "$w/spec.md" --final
+verdict PASS;       gate "solo PASS review, base not merged" "" "$w/spec.md" --direct
+git -C "$g" update-ref -d refs/remotes/origin/main
+verdict FAIL;       gate "solo FAIL review, base unknown" "" "$w/spec.md" --direct
+fix_row todo;       gate "todo fix part, base unknown" "" "$w/spec.md" --direct
+git -C "$g" update-ref refs/remotes/origin/main main; git -C "$g" merge -q --no-edit origin/main
+rm "$w/index.md";   save "$g"
+gate "solo FAIL review, base merged" "" "$w/spec.md" --direct
+sedi 's/^Status: approved/Status: draft/' "$w/spec.md"; save "$g"
+gate "--direct on a draft" "$w/spec.md:3: Status is draft, /direct needs approved. Fix: answer every OPEN: line, set Status: approved, commit, re-run." "$w/spec.md" --direct
+
+v=$d/rev; repo "$v"; S=docs/work/x/spec.md; R=$v/docs/work/x/review.md; mkdir -p "$v/docs/work/x"
+spec "$v/$S"; save "$v"; end=$(git -C "$v" rev-parse HEAD)
+review() { # review [<sed script>]: a clean PASS at $end, edited
+  printf '# X: final review\n\nVerdict: PASS\nSpec: %s\nRange: main...%s\nMode: full\nDate: 2026-11-21\n\n## Missing proof\n\nnone\n\n## Full suite\n\n`true`: pass\n\n## Verify\n\nnot run: no verify skill\n\n## Fix lines\n\nnone\n\n## OPEN\n\nnone.\n' "$S" "$end" > "$R"
+  [ -z "${1:-}" ] || sedi "$1" "$R"
 }
-R=$v/docs/work/x/review.md
-review ""; expect "check-review clean PASS" 0 "" check-review "$R"
-git -C "$v" add -A; git -C "$v" commit -qm "docs(review): x pass"
-expect "check-review: review commit after the range is fine" 0 "" check-review "$R"
-review '/^## Missing proof/{n;n;s/none/US-2.AC1: no test or verify proof/;}'
-expect "check-review: PASS with missing proof" 1 "$R:11: Missing proof is not none, but Verdict is PASS. Fix: set Verdict: FAIL and fix the missing proofs." check-review "$R"
-review '/^## Fix lines/,$d'
-expect "check-review: older review with no Fix lines or OPEN" 0 "" check-review "$R"
-review '/^## Fix lines/{n;n;s/none/F01 a: fixes US-1.AC2/;}'
-expect "check-review: PASS with fix lines" 1 "$R:35: Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL." check-review "$R"
-review '/^## OPEN/{n;n;s/none./Should x be y?/;}'
-expect "check-review: PASS with OPEN" 1 "$R:39: OPEN is not none, but Verdict is PASS. Fix: set Verdict: FAIL and escalate OPEN items to the user." check-review "$R"
-review 's/^Verdict: PASS/Verdict: PASS (overruled by hand: J 2026-11-21)/;/^## OPEN/{n;n;s/none./Should x be y?/;}'
-expect "check-review: overruled PASS may keep OPEN" 0 "" check-review "$R"
-review 's/^not run: no verify skill/US-1.AC1: fail, got 3/'
-expect "check-review: PASS with verify fail" 1 "$R:31: Verify row says fail, but Verdict is PASS. Fix: set Verdict: FAIL and handle the failure or OPEN item." check-review "$R"
-review ""; git -C "$v" add -A; git -C "$v" commit -q --allow-empty -m "docs(review): again"; echo c > "$v/src/a.py"; git -C "$v" commit -qam later
-expect "check-review: stale PASS" 1 "$R:5: src/a.py changed since the Range end ${end:0:9}. Fix: re-run /final-review docs/work/x/spec.md (a delta run covers only these)." check-review "$R"
-expect "check-review: explicit head" 0 "" check-review "$R" HEAD~1
-review 's/^Range: main\.\.\..*/Range: main...HEAD/'
-expect "check-review: Range end HEAD" 1 "$R:5: Range end HEAD is not a commit sha. Fix: write Range: <BASE>...<HEAD sha> with the sha the review ran at." check-review "$R"
-git -C "$v" checkout -q -f -b rebased "$end~1"; echo z > "$v/src/z.py"; git -C "$v" add src/z.py; git -C "$v" commit -qm rebased; review ""
-expect "check-review: rebased branch" 1 "$R:5: Range end ${end:0:9} is not an ancestor of HEAD. Fix: re-run /final-review docs/work/x/spec.md at this branch." check-review "$R"
-git -C "$v" checkout -q -f main
-review 's/^Verdict: PASS/Verdict: FAIL/'
-expect "check-review: FAIL with nothing to do" 1 "$R:3: Verdict is FAIL, but Fix lines and OPEN are both none. Fix: list the fix items or OPEN questions.
-$R:5: src/a.py changed since the Range end ${end:0:9}. Fix: re-run /final-review docs/work/x/spec.md (a delta run covers only these)." check-review "$R"
-review 's/^Verdict: PASS/Verdict: FAIL/;/^## Fix lines/{n;n;s/none/F01 a: fixes US-1.AC2/;}'
-expect "check-review: FAIL with fix line, fresh" 0 "" check-review "$R" HEAD~1
+check_review() { # check_review <name> <sed script> [<output, @ is review.md>]
+  review "$2"
+  expect "check-review: $1" $(( $# > 2 )) "$(sed "s|@|$R|" <<<"${3:-}")" wf check-review "$R"
+}
+in_section() { echo "/^## $1/{n;n;s|.*|$2|;}"; }
+no_run() { echo "@:19: Verify says the verify skill did not run (\"$1\"), but Verdict is PASS. Fix: put that line under OPEN and set Verdict: FAIL; only \"not run: no verify skill\" leaves a PASS standing."; }
+missing='not run: verify skill missing: no SKILL.md'
+check_review "clean PASS" ''
+check_review "PASS with missing proof" "$(in_section 'Missing proof' 'US-2.AC1: no test')" '@:11: Missing proof is not none, but Verdict is PASS. Fix: set Verdict: FAIL and fix the missing proofs.'
+check_review "older review with no Fix lines or OPEN" '/^## Fix lines/,$d'
+check_review "PASS with fix lines" "$(in_section 'Fix lines' 'F01 a: fixes US-1.AC2')" '@:23: Fix lines is not none, but Verdict is PASS. Fix: set Verdict: FAIL.'
+check_review "PASS with OPEN" "$(in_section OPEN 'Should x be y?')" '@:27: OPEN is not none, but Verdict is PASS. Fix: set Verdict: FAIL and escalate OPEN items to the user.'
+check_review "overruled PASS may keep OPEN" "s/^Verdict: PASS/& (overruled by hand: J 2026-11-21)/;$(in_section OPEN 'Should x be y?')"
+check_review "PASS with a Verify fail" "$(in_section Verify 'US-1.AC1: fail, got 3')" '@:19: Verify row says fail, but Verdict is PASS. Fix: set Verdict: FAIL and handle the failure or OPEN item.'
+check_review "PASS with a Verify row not run" "$(in_section Verify 'US-1.AC1: not run, refused')" '@:19: Verify row says not run, but Verdict is PASS. Fix: set Verdict: FAIL and handle the failure or OPEN item.'
+check_review "no verify skill, with a note" "$(in_section Verify 'not run: no verify skill (no SKILL.md). 0 minutes.')"
+check_review "PASS with the verify skill missing" "$(in_section Verify "$missing")" "$(no_run "$missing")"
+check_review "a longer word after the harmless text counts" "$(in_section Verify 'not run: no verify skillset')" "$(no_run 'not run: no verify skillset')"
+check_review "FAIL with the verify skill missing under OPEN" "s/^Verdict: PASS/Verdict: FAIL/;$(in_section Verify "$missing");$(in_section OPEN "$missing")"
+check_review "FAIL with nothing to do" 's/^Verdict: PASS/Verdict: FAIL/' '@:3: Verdict is FAIL, but Fix lines and OPEN are both none. Fix: list the fix items or OPEN questions.'
+check_review "FAIL with a fix line" "s/^Verdict: PASS/Verdict: FAIL/;$(in_section 'Fix lines' 'F01 a: fixes US-1.AC2')"
+check_review "diff-only PASS" 's/^Spec: .*/Spec: none/'
+check_review "missing Spec line" '/^Spec:/d' "@:1: Spec: (none) cannot be read from $v. Fix: set Spec: to the spec path from the repo root, or \"none\" for a diff-only review."
+check_review "Range end HEAD" 's/^Range: .*/Range: main...HEAD/' '@:5: Range end HEAD is not a commit sha. Fix: write Range: <BASE>...<HEAD sha> with the sha the review ran at.'
+
+change() { # change <path>: the only file committed since the review
+  end=$(git -C "$v" rev-parse HEAD); review; mkdir -p "$(dirname "$v/$1")"; echo "$end" > "$v/$1"; save "$v"
+}
+for p in docs/guide.md skills/x/docs/notes.md README.md TODOS.md DECISIONS.md CHANGELOG.md skills/x/README.md; do
+  change "$p"; expect "check-review: $p changed since" 0 "" wf check-review "$R"
+done
+stale() { echo "$R:5: $1 changed since the Range end ${end:0:9}. Fix: re-run $2 (a delta run covers only these)."; }
+for p in skills/x/SKILL.md skills/x/references/helper.md CLAUDE.md .claude/rules/style.md skills/x/MYREADME.md src/a.py; do
+  change "$p"; expect "check-review: $p changed since" 1 "$(stale "$p" "/final-review $S")" wf check-review "$R"
+done
+expect "check-review: explicit head" 0 "" wf check-review "$R" HEAD~1
 review 's/^Spec: .*/Spec: none/'
-expect "check-review: diff-only PASS (Spec: none)" 0 "" check-review "$R" HEAD~1
-expect "check-review: diff-only stale PASS" 1 "$R:5: src/a.py changed since the Range end ${end:0:9}. Fix: re-run /final-review (a delta run covers only these)." check-review "$R"
-review '/^Spec:/d'
-expect "check-review: missing Spec line" 1 "$R:1: Spec: (none) cannot be read from $v. Fix: set Spec: to the spec path from the repo root, or \"none\" for a diff-only review." check-review "$R" HEAD~1
+expect "check-review: diff-only stale" 1 "$(stale src/a.py /final-review)" wf check-review "$R"
+end=$(git -C "$v" rev-parse HEAD); git -C "$v" checkout -q -f -b rebased HEAD~1; save "$v" rebased; review
+expect "check-review: rebased branch" 1 "$R:5: Range end ${end:0:9} is not an ancestor of HEAD. Fix: re-run /final-review $S at this branch." wf check-review "$R"
 
-# wf base
-b=$d/base; git init -q -b main "$b"; git -C "$b" commit -q --allow-empty -m x
-git -C "$b" update-ref refs/remotes/origin/main HEAD
-here=$PWD; cd "$b" || exit 1
-expect "base: nothing set" 2 "wf base: no base branch: constack.base is unset and origin/HEAD is missing. Fix: git config constack.base <branch>, or git remote set-head origin --auto" base
+b=$d/base; repo "$b"; save "$b"; git -C "$b" update-ref refs/remotes/origin/main HEAD
+expect "base: nothing set" 2 "wf base: no base branch: constack.base is unset and origin/HEAD is missing. Fix: git config constack.base <branch>, or git remote set-head origin --auto" in_dir "$b" base
 git -C "$b" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
-expect "base: origin/HEAD" 0 $'origin/main\nwf base: from origin/HEAD (git config constack.base <branch> overrides it)' base
-git -C "$b" config constack.base staging
-expect "base: constack.base" 0 $'origin/staging\nwf base: from git config constack.base' base
-git -C "$b" config constack.base origin/staging
-expect "base: constack.base with origin/" 0 $'origin/staging\nwf base: from git config constack.base' base
-expect "base: extra arg" 2 "usage: wf base" base x
-cd "$here" || exit 1
+expect "base: origin/HEAD" 0 $'origin/main\nwf base: from origin/HEAD (git config constack.base <branch> overrides it)' in_dir "$b" base
+for name in staging origin/staging; do
+  git -C "$b" config constack.base $name
+  expect "base: constack.base $name" 0 $'origin/staging\nwf base: from git config constack.base' in_dir "$b" base
+done
+expect "base: extra argument" 2 "usage: wf base" wf base x
 
-[ $fail = 0 ] && echo "wf: all tests pass"; exit $fail
+vskill() { expect "verify-skill: $1" "$3" "$4" in_dir "$2" verify-skill; }
+skill() { mkdir -p "$1"; echo s > "$1/SKILL.md"; }
+r=$d/own; repo "$r"; k=$r/.claude/skills; mkdir -p "$r/src" "$k/verify"; echo x > "$k/verify/tools.txt"
+vskill "untracked verify files do not count" "$r" 0 none
+save "$r"
+unset_="not run: verify skill missing: the repo keeps files under .claude/skills/verify/ but has no .claude/skills/verify/SKILL.md, and git config constack.verify is unset. Fix: set git config constack.verify <path to the skill's SKILL.md>, which the overlay's installer does."
+vskill "tracked verify files, config unset" "$r" 1 "$unset_"
+vskill "tracked verify files, config unset, from a subfolder" "$r/src" 1 "$unset_"
+git -C "$r" config constack.verify ""
+vskill "an empty config counts as unset" "$r" 1 "$unset_"
+skill "$d/overlay"; git -C "$r" config constack.verify "$d/overlay/SKILL.md"
+vskill "config names a skill" "$r" 0 "$d/overlay/SKILL.md"
+git -C "$r" config constack.verify "$d/gone/SKILL.md"
+vskill "config names a missing file" "$r" 1 "not run: verify skill missing: git config constack.verify names $d/gone/SKILL.md, which does not exist. Fix: install or sync the overlay that provides the verify skill, or correct git config constack.verify."
+skill "$k/verify-app"; mkdir -p "$k/verify-empty"
+vskill "one generated skill wins over the config" "$r" 0 "$k/verify-app/SKILL.md"
+vskill "one generated skill, from a subfolder" "$r/src" 0 "$k/verify-app/SKILL.md"
+skill "$k/verify-other"
+vskill "two generated skills" "$r" 1 "not run: verify skill missing: found 2 verify skills (.claude/skills/verify-app, .claude/skills/verify-other), and only one can be followed. Fix: merge them into one .claude/skills/verify-*/ folder, or add .claude/skills/verify/SKILL.md to say which to follow."
+skill "$k/verify"
+vskill "the repo's own skill wins over all" "$r" 0 "$k/verify/SKILL.md"
+vskill "the repo's own skill, from a subfolder" "$r/src" 0 "$k/verify/SKILL.md"
+vskill "outside a git repo" "$d" 2 "wf verify-skill: not in a git repo. Fix: run it from inside the repo under review."
+expect "verify-skill: extra argument" 2 "usage: wf verify-skill" wf verify-skill x
+
+exit $fail
