@@ -13,7 +13,7 @@ argument-hint: "[base branch]"
    >
    > **Bugs.** Look for anything that gives a user or caller a wrong result, a crash, a wrong charge, lost data, or access they should not have. Read the callers of what changed, not only the diff. Try old data and screens opened before the change, nothing matching, the same thing done twice or out of order, and other tools that read the same data. Run each one before you call it a bug, and spend nothing that costs money.
    >
-   > **Tests.** Break the changed lines that matter most, one at a time, and run the tests that cover them. Report each break that no test noticed. Put every line back.
+   > **Tests.** Break the changed lines that matter most, one at a time, and run the tests that cover them. Report each break that no test noticed. Put every line back. Report new tests that would fail for nothing a user would notice, and docstrings that carry a todo, an excuse or a how-it-works note.
    >
    > **Security.** Ask who could abuse this change, and try it: act as another account or a signed-out person, send hostile text, links and files, and follow outside text into any command, query, page or agent tool it reaches. Look for secrets or personal data in logs and replies.
    >

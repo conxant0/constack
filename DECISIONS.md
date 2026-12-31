@@ -16,7 +16,8 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
 - **The clean checkout test run.** In 33 paired runs it never found a failure caused by the environment. Full runs still take turns, now with the system's own lock command, because runs did wait for each other (4 of 9 in the product repo).
 - **Unattended runs (`/babysit`, `afk-loop`).** Building, reviewing and opening the PR now happen in one session, so nothing has to carry work between sessions.
 - **The separate security pass.** It raised 4 of the 272 findings in the product repo, and 3 changed the product, so it is kept as the second reviewer's focus instead of a stage of its own. This was not measured on its own.
-- **`/encode-comments` and `/retro`.** The first is a rule in `CLAUDE.md`. The second was never used in 45 days.
+- **`/retro`.** Never used in 45 days.
+- **`/encode-comments`.** Replaced by a commit check (`no-comments.py`), because asking was not enough: 9 of the owner's 57 product commits in three weeks still added comments, 123 in all. On 1,101 product files it found the same 14,589 comments as TypeScript's own parser. It reads only added lines, so other people's comments stay. It mostly stops clutter: 1 of the 123 was a todo. Take it out if it blocks good commits more than once or twice.
 - **`/resolve`.** Removed at the owner's request. `CLAUDE.md` still says to stop before turning a PR reviewer down.
 - **The commit check for home folder paths.** It fired three times outside its own development, each time on a scratch copy. Gives up: a Linux home folder path is no longer refused here. The private leak guard still refuses Mac ones.
 

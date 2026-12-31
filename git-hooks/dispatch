@@ -10,6 +10,11 @@ if [ "$name" = commit-msg ] && grep -qiE '^co-authored-by:.*(claude|anthropic)' 
   exit 1
 fi
 
+if [ "$name" = pre-commit ]; then
+  if command -v python3 >/dev/null; then "$(dirname "$0")/../no-comments.py" || exit 1
+  else echo "pre-commit: comments were not checked, python3 is missing. Fix: install python3." >&2; fi
+fi
+
 own=$(git rev-parse --git-common-dir 2>/dev/null)/hooks/$name
 [ -x "$own" ] && exec "$own" "$@"
 exit 0

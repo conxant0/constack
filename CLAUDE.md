@@ -10,7 +10,7 @@
 
 After my yes, go through step 4 without checking in. Stop and ask only for these, with your recommendation first:
 
-- weakening, skipping or deleting a check or an existing test so that new code passes
+- weakening, skipping (`--no-verify` too) or deleting a check or an existing test so that new code passes
 - raising a limit or a budget
 - calling something proven when it was not run, or was run against a fake
 - turning down something a PR reviewer asked for
@@ -25,7 +25,7 @@ Reproduce it before you fix it, on the real thing. Unless I asked for the fix, f
 - **Reuse first.** Before writing a general mechanism (caching, retries, shared requests), use what the repo or its packages have, or say in one line why they cannot do it.
 - **Delete bloat.** In what you touch, remove code, docs and to-dos nobody will use or act on. Do not park them for later.
 - **One status, not several flags.** When two or more booleans or empty fields together mean a mode, use one named status, changed in one place.
-- **No prose comments.** Keep licenses, shebangs, needed suppressions, public API docs, and notes on quirks of outside systems. Check your diff for them before you commit.
+- **No comments.** Make the code say it, and finish a todo or tell me about it. The commit check refuses new ones in Python, TypeScript and JavaScript; do the same elsewhere. Licences, instructions to tools and docstrings that say what something does may stay, and so may a note on how an outside system behaves, with a link. When a comment stated a rule a user would notice breaking and no test covers it, write that one test.
 - **Refactors keep behaviour.** Pin it with a test first, move every caller and delete the old way in the same change, and keep bug fixes out of it.
 - **Tests** fail when something a user or caller would notice breaks. See each one fail once. None for wording, constants, or removed things staying removed.
 - **A rule that is cheap to check** is a lint rule or a test, not a paragraph. Its message says how to fix the problem.
