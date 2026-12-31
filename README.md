@@ -11,7 +11,7 @@ A small way of working with coding agents: agree on what to build, let the agent
 
 `CLAUDE.md` holds the rules, and the agent runs steps 2 to 4 without checking in. No spec files, no per-feature folders, no scripts to keep in step.
 
-Also here: `/resolve` works through PR review comments, `/empirical-research` tests an idea before you adopt it, and `/bro` says the last answer again in plain words.
+Also here: `/empirical-research` tests an idea before you adopt it, and `/bro` says the last answer again in plain words.
 
 ## Install
 

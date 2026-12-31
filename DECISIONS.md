@@ -16,12 +16,14 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
 - **The clean checkout test run.** In 33 paired runs it never found a failure caused by the environment. Full runs still take turns, now with the system's own lock command, because runs did wait for each other (4 of 9 in the product repo).
 - **Unattended runs (`/babysit`, `afk-loop`).** Building, reviewing and opening the PR now happen in one session, so nothing has to carry work between sessions.
 - **The separate security pass.** It raised 4 of the 272 findings in the product repo, and 3 changed the product, so it is kept as the second reviewer's focus instead of a stage of its own. This was not measured on its own.
-- **`/encode-comments`, `/retro`, and the `gh` helper of `/resolve`.** The first is a rule in `CLAUDE.md`. The second was never used in 45 days. The third's special features were never needed.
+- **`/encode-comments` and `/retro`.** The first is a rule in `CLAUDE.md`. The second was never used in 45 days.
+- **`/resolve`.** Removed at the owner's request. `CLAUDE.md` still says to stop before turning a PR reviewer down.
 - **The commit check for home folder paths.** It fired three times outside its own development, each time on a scratch copy. Gives up: a Linux home folder path is no longer refused here. The private leak guard still refuses Mac ones.
 
 ## What replaced it, and how it did
 
 - **`/align` instead of `/grill-me`.** On three features whose later bugs the author had not seen, its plans raised 46% of the problems that came out later, against 32% for `/grill-me` and 31% with no skill (9 plans each, two blind graders). On two features the author did know, `/grill-me` was ahead, 79% to 71%. The skill is about two thirds of the length, and it asks as few questions (1.5, against 4.1 with no skill).
+- **`/align` has no limit on questions.** The first draft stopped at three, a number carried over from `/grill-me`. It made no real difference to how many were asked: an open request got 2 or 3 questions with it (5 plans) and 3 without it (4 plans), and a small one got 0 or 1 with it and 1 without it (3 plans each). The plans without the limit were counted, not graded. Probably the rule to ask only what the owner could decide differently is what keeps the list short.
 - **One session builds, then fresh reviewers try to break it.** Tested by rebuilding two shipped features from a plain request.
 
   | | Old workflow, as shipped | Plain build and one review | Plain build and the new `/final-review` |
@@ -38,7 +40,7 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
 
 ## Tested, no gain yet
 
-- **A design principles file and a project goals file.** Agents had to predict 35 real past choices of the owner. Averaged over 6 runs each, they got 78% right with nothing, 75% with ten principles written from older decisions, and 72% with principles and goals. Another project measured the same: 152 of 174 with and without. The principles were drafted by an agent in half an hour, not shaped by the owner, and one of them ("one goal, one pull request") turned a choice from 6 of 6 right to 1 of 6. So this says the first draft does not help, not that the idea cannot.
+- **A design principles file and a project goals file.** Agents had to predict 35 real past choices of the owner. Averaged over 6 runs each, they got 78% right with nothing, 75% with ten principles written from older decisions, and 72% with principles and goals. Another project measured the same: 152 of 174 with and without. The principles were drafted by an agent in half an hour, not shaped by the owner. Taking out one line gave 80%, and so did taking out a different line, with single choices flipping from 0 of 6 to 6 of 6 on edits that had nothing to do with them. So differences this small are noise: the test shows no gain and no loss. It also only measured guessing past choices, not the quality of what gets built. Whether to add them is the owner's call.
 
 ## Still in force from before
 

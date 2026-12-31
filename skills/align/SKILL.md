@@ -1,6 +1,6 @@
 ---
 name: align
-description: Agree on what to build before any code. Reads the code, proposes the smallest version, lists the calls that could surprise the user, asks at most three questions, then waits for a yes. Use when a request leaves open something people would see, or that gets saved, shown or charged, or when the user says "align".
+description: Agree on what to build before any code. Reads the code, proposes the smallest version, lists the calls that could surprise the user, asks what only the user can decide, then waits for a yes. Use when a request leaves open something people would see, or that gets saved, shown or charged, or when the user says "align".
 ---
 
 # /align
@@ -12,7 +12,7 @@ Reply with one short message in plain words:
 1. **Goal:** what changes for the person using it, in one or two lines.
 2. **Smallest version:** what you will build from what already exists, and what you will not build.
 3. **Calls I made:** numbered, so I can overrule one by number. List the ones that could surprise me, and check these places first, because that is where features break: nobody or nothing matches; old data, open screens and saved items from before the change; doing it twice or in a different order; other screens and tools that read the same data; size limits and failures; anything that charges, saves or shows data to someone new.
-4. **Questions:** none to three. Ask only when I could reasonably pick differently and the answer changes what gets built, saved, shown or charged. Give your recommendation with each.
+4. **Questions:** as many as the request needs, and none if nothing is open. Ask when I could reasonably pick differently and the answer changes what gets built, saved, shown or charged. Put the one that changes the most first, and give your recommendation with each. If an answer opens a new question, ask that too before you build.
 
 If your version stores, charges for or exposes something new, say so and name the cheaper version that does not.
 
