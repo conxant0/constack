@@ -15,6 +15,7 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
 - **`wf`, `index.md` and the parallel build tracking.** In 30 days of logs from one machine, about 5 to 10 of its refusals caught something real. The rest were paperwork, and three of them stopped unattended runs.
 - **The clean checkout test run.** In 33 paired runs it never found a failure caused by the environment. Full runs still take turns, now with the system's own lock command, because runs did wait for each other (4 of 9 in the product repo).
 - **Unattended runs (`/babysit`, `afk-loop`).** Building, reviewing and opening the PR now happen in one session, so nothing has to carry work between sessions.
+- **The separate security pass.** It raised 4 of the 272 findings in the product repo, and 3 changed the product, so it is kept as the second reviewer's focus instead of a stage of its own. This was not measured on its own.
 - **`/encode-comments`, `/retro`, and the `gh` helper of `/resolve`.** The first is a rule in `CLAUDE.md`. The second was never used in 45 days. The third's special features were never needed.
 - **The commit check for home folder paths.** It fired three times outside its own development, each time on a scratch copy. Gives up: a Linux home folder path is no longer refused here. The private leak guard still refuses Mac ones.
 
@@ -26,18 +27,18 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
   | | Old workflow, as shipped | Plain build and one review | Plain build and the new `/final-review` |
   |---|---|---|---|
   | Deliberate breaks the tests catch, small / medium feature | 95% / 96% | 83% / 77% | 92% / 91% |
-  | Bugs left after a blind hunt on each, small / medium feature | 5 / 6 | 3 / 5 | 5 / 4 |
-  | Ways left to charge for the wrong people | 1 | 2 | 1 |
+  | Known bugs still there, same checks on every version, small / medium feature | 5 / 6 | 3 / 5 | 3 / 2 |
+  | Of those, ways to charge for the wrong people (medium feature) | 1 | 2 | 1 |
 
-  Read it as "no worse", not "better": one rebuild per feature, the gaps are within noise, and the review's own fixes brought two of the bugs left. The new flow took 82 and 130 minutes from request to reviewed branch. Shipped features of about that size took 75 to 330, so it is simpler, not proven faster.
+  Read it as "no worse", not "better". The bug list was built from hunts on the first two columns, which favours the third. One blind hunt on the third found 6 more bugs a user could hit, 5 minor and 1 medium, and two came from the review's own fixes. Those 6 were not run on the other versions. It was one rebuild per feature, the test gaps are within noise, the build prompts already held choices the old planning had made, and `/align`, building and reviewing were tested apart, never as one run. The new flow took 82 and 130 minutes from request to reviewed branch. Shipped features of about that size took 75 to 330, so it is simpler, not proven faster.
 
 - **Two reviewers for money, permissions or saved data.** One reviewer missed both ways to charge for the wrong people on the medium feature. Two found one of them. Every version missed the other: an old copy of the page, kept open in another app. Gives up: time. The two reviews took 65 and 84 of those minutes, and were trimmed afterwards without a new run.
 - **Work is committed before the review, and compared with origin's copy of the base.** The first draft skipped both, and its own review caught it: the product repo's local base was 583 commits old.
 - **Reviewers name their model and run in the foreground.** The default model for subagents is a smaller one, and a session that ended early lost its reviewers' reports.
 
-## Tested and not adopted
+## Tested, no gain yet
 
-- **A design principles file and a project goals file.** Agents had to predict 35 real past choices of the owner. Averaged over 6 runs each, they got 78% right with nothing, 75% with ten principles written from older decisions, and 72% with principles and goals. Another project measured the same: 152 of 174 with and without. Try again when a principle exists that agents get wrong without it.
+- **A design principles file and a project goals file.** Agents had to predict 35 real past choices of the owner. Averaged over 6 runs each, they got 78% right with nothing, 75% with ten principles written from older decisions, and 72% with principles and goals. Another project measured the same: 152 of 174 with and without. The principles were drafted by an agent in half an hour, not shaped by the owner, and one of them ("one goal, one pull request") turned a choice from 6 of 6 right to 1 of 6. So this says the first draft does not help, not that the idea cannot.
 
 ## Still in force from before
 

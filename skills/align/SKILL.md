@@ -1,6 +1,6 @@
 ---
 name: align
-description: Agree on what to build before any code. Reads the code, proposes the smallest version, lists the calls that could surprise the user, asks at most three questions, then waits for a yes. Use when a request leaves open something people would see, or that gets saved, shown or charged, or when the user says "align" or "grill me".
+description: Agree on what to build before any code. Reads the code, proposes the smallest version, lists the calls that could surprise the user, asks at most three questions, then waits for a yes. Use when a request leaves open something people would see, or that gets saved, shown or charged, or when the user says "align".
 ---
 
 # /align

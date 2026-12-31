@@ -31,4 +31,4 @@ Needs `git`, `gh` and `node` (status line). Optional: [rtk](https://github.com/r
 
 ## Credits
 
-`/final-review` grew out of [anthropics/claude-code-security-review](https://github.com/anthropics/claude-code-security-review) (MIT). The idea of keeping only skills that teach judgment, and testing each one, is [Lauren Tan's](https://x.com/poteto/status/2137630422595231887).
+The idea of keeping only skills that teach judgment, and testing each one, is [Lauren Tan's](https://x.com/poteto/status/2137630422595231887).
