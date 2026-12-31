@@ -18,11 +18,12 @@ After my yes, go through step 4 without checking in. Stop and ask only for these
 
 ## Bugs
 
-Reproduce it first, on the real thing. Fix the cause, not the place it showed up, and check the other callers for the same mistake. After two failed fixes, stop editing and test the assumption they share. Take out anything a wrong guess left behind.
+Reproduce it before you fix it, on the real thing. Unless I asked for the fix, fix it only if people hit it in normal use, or if one hit is devastating: lost or leaked data, a wrong charge, a feature nobody can use. Otherwise leave it and tell me in one line. Fix the cause, not the place it showed up, and check the other callers for the same mistake. After two failed fixes, stop editing and test the assumption they share. Take out anything a wrong guess left behind.
 
 ## Code
 
 - **Reuse first.** Before writing a general mechanism (caching, retries, shared requests), use what the repo or its packages have, or say in one line why they cannot do it.
+- **Delete bloat.** In what you touch, remove code, docs and to-dos nobody will use or act on. Do not park them for later.
 - **One status, not several flags.** When two or more booleans or empty fields together mean a mode, use one named status, changed in one place.
 - **No prose comments.** Keep licenses, shebangs, needed suppressions, public API docs, and notes on quirks of outside systems. Check your diff for them before you commit.
 - **Refactors keep behaviour.** Pin it with a test first, move every caller and delete the old way in the same change, and keep bug fixes out of it.

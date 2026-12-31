@@ -38,9 +38,9 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
 - **Work is committed before the review, and compared with origin's copy of the base.** The first draft skipped both, and its own review caught it: the product repo's local base was 583 commits old.
 - **Reviewers name their model and run in the foreground.** The default model for subagents is a smaller one, and a session that ended early lost its reviewers' reports.
 
-## Tested, no gain yet
+## Tested, not added
 
-- **A design principles file and a project goals file.** Agents had to predict 35 real past choices of the owner. Averaged over 6 runs each, they got 78% right with nothing, 75% with ten principles written from older decisions, and 72% with principles and goals. Another project measured the same: 152 of 174 with and without. The principles were drafted by an agent in half an hour, not shaped by the owner. Taking out one line gave 80%, and so did taking out a different line, with single choices flipping from 0 of 6 to 6 of 6 on edits that had nothing to do with them. So differences this small are noise: the test shows no gain and no loss. It also only measured guessing past choices, not the quality of what gets built. Whether to add them is the owner's call.
+- **A design principles file and a project goals file.** Agents had to predict 35 real past choices of the owner. Averaged over 6 runs each, they got 78% right with nothing, 75% with ten principles written from older decisions, and 72% with principles and goals. Another project measured the same: 152 of 174 with and without. The principles were drafted by an agent in half an hour, not shaped by the owner. Taking out one line gave 80%, and so did taking out a different line, with single choices flipping from 0 of 6 to 6 of 6 on edits that had nothing to do with them. So differences this small are noise: the test shows no gain and no loss. It also only measured guessing past choices, not the quality of what gets built. A skill for either looked like too much for what it gave. Two of the owner's rules went into `CLAUDE.md` instead: fix only reproduced bugs that are common or devastating, and delete bloat.
 
 ## Still in force from before
 
