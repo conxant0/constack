@@ -1,64 +1,57 @@
 # Decisions
 
-Why the rules in this repo are the way they are. Only decisions still in force are here, plus what was tried and dropped. The full log up to 2026-12-23, with every retired stage, is in git: `git show a3b484f:DECISIONS.md`.
+Why this repo is the way it is. The log before the 2026-12-31 rewrite, with every retired stage, is in git: `git show aeeeecf:DECISIONS.md`.
 
-## Picking the route (`CLAUDE.md`)
-- **The track follows the kind of work; the fresh review follows what the diff touches (2026-12-15).** Why: the old size levels (1 to 3) tied planning and review together. A subtle bug off the risk list skipped the fresh review, while a clear one-field change on the list paid for a grill and a spec. Gives up: a bug fix or scoped change that hits a review trigger takes one more session.
-- **Skills, prompts and `CLAUDE.md` are product code, not docs (2026-12-15).** Why: they steer what agents do.
-- **Small diffs get fewer steps (2026-12-15).** Docs and single-file bug fixes off the review triggers need no worktree, and a review with no spec is reported in the reply. Gives up: that review leaves no committed record.
-- **`/direct` and `/final-review` start only when typed (2026-12-17).** Why: both run after `/clear`, so the session that wrote the code never reviews it. `/babysit` too: the owner chose to be the only one who starts a long unattended run. The model may start `/spec`, `/encode-comments`, `/pr`, `/resolve` and `/retro`, because the flag made it refuse steps `CLAUDE.md` told it to run. Gives up: an agent can open a draft PR or reply to reviewers without the owner typing the command.
-- **Reuse before you write (2026-12-23).** Why: an agent hand-wrote about 50 lines of caching in an app that already used React Query for it. It had seen React Query and never compared the two, so the rule asks for a stated reason. Rejected: a `/final-review` check, which fails only on real problems.
-- **In chat, a slash command with a file path goes in its own code block (2026-12-23).** Why: T3 Code 0.1.17 shows inline `/final-review docs/work/x/spec.md` as a `spec.md` link and the command is lost. Quoting the path was rejected because the quotes reach the skill. Delete the rule once T3 Code shows the inline form in full (`isSpacedAbsoluteFilePath` in its `packages/shared/src/markdownLinks.ts`).
+## How this repo is judged
 
-## Spec
-- **Every Decision a user can observe gets an example criterion (2026-10-29).** Why: a spec said what an unsupported filter should do, but no criterion showed it. Nothing checked it, and the app returned 0, which read as "none exist".
-- **One fresh subagent reads the spec cold, asks questions and proposes cuts.** Why: on one app spec, a second read after approval found two cuts (2026-12-10). The owner took both, and the feature needed no new write to stored data.
-- **The grill prices every new route, table, migration or stored write beside a cheaper version (2026-12-10).** Why: on that same spec, the extra scope came from one answer that sounded like a detail.
-- **Specs stay near 15 criteria. None are about tests, and inputs that share a rule share a criterion (2026-12-02).** Why: one feature of 70 criteria took three working days, about 548 million tokens and 4 test lines per product line.
-- **A criterion number is never reused or renumbered, and gaps are fine (2026-12-08).** Why: commits name criteria by number. Story numbers have no gaps, because a missing story is more likely a typo. Gives up: a deleted line can leave no record of who dropped it. `- US-n.ACm: removed (<who>, <date>: <why>).` keeps one.
-- **Removals and wording changes get no test (2026-12-01).** Why: about 400 of 3,200 test lines here failed only when someone reworded a sentence or typed an old thing back.
+1. Bugs that reach users do not go up.
+2. Tests still catch deliberate breaks as well as before.
+3. Time and tokens per feature go down.
+4. It stays small enough to read in ten minutes. A new skill, rule or script has to beat not having it, in a test (`/empirical-research`).
 
-## Build
-- **Each criterion gets the cheapest real proof: a run of the real app, or a test seen failing first (2026-12-11).** Why: the last 11 app PRs added 5.6 test lines per code line. Gives up: no script proves a test failed before its code, and nothing tries to break each criterion's test, so a weak test can reach the PR.
-- **Open questions are settled before any code (2026-11-27).** Why: in 4 replays of past features, 5 of the 6 bugs only the replays had came from a spec point the builder decided alone.
-- **Facts first, then the decision (2026-12-12).** Why: the most expensive model took 45% of the spend on four features mostly because it gathered its own evidence, 17 to 54 turns at a time.
-- **An unattended run blocks a part instead of taking its own recommendation on anything in the Escalate list (`skills/direct/references/decide.md`).** Why: one such pick would have changed app behaviour and a deliberate test (2026-10-29). Raising a limit is on that list because a limit is a budget, and automatic raises only go up.
-- **One session builds, unless the work splits into 2 to 4 parts that share nothing (2026-12-14).** Gives up, when it splits: each worker re-reads the spec and the code, the lead may resolve merges by hand, and app runs come only at the end.
-- **Comments are stripped before the full test run, and `/encode-comments` mostly suggests checks instead of writing them (2026-12-10).** Why: fewer tests and tokens. Gives up: suggestions from an unattended run live only in its log.
-- **Fix rounds skip the full test run (2026-12-12).** Why: it saves 6 to 10 minutes a round, and `/final-review` runs it next. Gives up: a fix that breaks an unrelated test is caught one step later.
-- **`Fix:` text belongs to checks, not to product tests (2026-12-08).** Why: one app PR spent about 192 lines wrapping such messages.
+## What the 2026-12-31 rewrite removed, and the evidence
 
-## Final review
-- **It fails only on real problems; the rest are PR notes (2026-12-11).** Why: 8 review rounds on six app features changed no product line and took 636 minutes.
-- **It hunts for bugs no criterion lists, and each must be reproduced (2026-11-19).** Why: four PR heads that had passed the review were sent back by the reviewer for states no criterion named. `/code-review` is not needed afterwards (2026-11-29). Gives up: cleanups, low-confidence findings and bugs no script reproduces.
-- **A second review covers only what changed since the last one, after a PASS or a FAIL (2026-12-02).** A change to tests or docs alone skips the security and bug passes. `FULL` forces a whole review, and `afk-loop` does so after merging the base branch. Why: repeat reviews of unchanged code cost about 20 hours on one feature. Gives up: a second look at old code. On that feature it found about 10 weak tests, and in the 2 December run none was a product bug.
-- **The clean checkout with no `.env` is tested first, and the normal checkout only if that fails (2026-12-12).** Why: the two never disagreed in 11 pairs, and skipping one saves about 21% of test time. Gives up: a test that fails only when an env var is set.
-- **Every full test run through the suite scripts leaves a line in `suite-runs.tsv`, in the shared git folder (2026-12-09).** Why: two ways of counting repeated runs gave 120 and 17. Since 2026-12-21, `review-lanes --reuse` reads it to skip a run that already passed on the same code.
-- **The security and bug passes read source files only (2026-12-12).** Why: the bug pass read 46 million tokens over 10 runs, and its largest outputs were tests, the changelog and work folders.
-- **`wf verify-skill` finds the skill that runs the real app (2026-11-28, 2026-12-12).** It looks for the repo's `verify`, then its one `verify-*`, then `git config constack.verify`. The config lets a private overlay hold the skill. A skill that is set up but missing fails the review, because it was once skipped silently. Gives up: once a repo has a `verify-*` skill, a missing overlay no longer fails the review on its own.
-- **The security prompt is adapted from `anthropics/claude-code-security-review` at commit c19afa74097b (MIT).**
+- **Spec files and the proof check.** Over 66 product features, the proof check raised 149 findings and 7 changed what a user would notice. The bug hunt raised 73 and 58 did. About half of the review rounds that raised something led only to tests, docs or nothing. At most 7 bugs across all features needed the spec to be found. The brief agreed in `/align` now goes to the reviewers and into the PR. Gives up: a numbered record of every rule.
+- **`wf`, `index.md` and the parallel build tracking.** In 30 days of logs from one machine, about 5 to 10 of its refusals caught something real. The rest were paperwork, and three of them stopped unattended runs.
+- **The clean checkout test run.** In 33 paired runs it never found a failure caused by the environment. Full runs still take turns, now with the system's own lock command, because runs did wait for each other (4 of 9 in the product repo).
+- **Unattended runs (`/babysit`, `afk-loop`).** Building, reviewing and opening the PR now happen in one session, so nothing has to carry work between sessions.
+- **The separate security pass.** It raised 4 of the 272 findings in the product repo, and 3 changed the product, so it is kept as the second reviewer's focus instead of a stage of its own. This was not measured on its own.
+- **`/retro`.** Never used in 45 days.
+- **`/encode-comments`.** Replaced by a commit check (`no-comments.py`), because asking was not enough: 8 of the owner's 57 product commits in three weeks still added comments. On 1,101 product files it found the same 14,589 comments as TypeScript's own parser. It reads only added lines, so other people's comments stay. It mostly stops clutter: one comment in over a hundred was a todo. Take it out if it blocks good commits more than once or twice.
+- **`/resolve`.** Removed at the owner's request. `CLAUDE.md` still says to stop before turning a PR reviewer down.
+- **The commit check for home folder paths.** It fired three times outside its own development, each time on a scratch copy. Gives up: a Linux home folder path is no longer refused here. The private leak guard still refuses Mac ones.
 
-## PR and unattended runs
-- **`/pr` opens the draft with no preview (2026-12-08).** Why: the owner reviews on GitHub, so the preview was a wait with no review in it. Gives up: a look at the title and body before the team can see them.
-- **`afk-loop` sets its own model and loads no global MCP servers (2026-12-12).** Why: 4 of 31 sessions had picked up a more expensive global model, and idle servers filled the context. Gives up: unattended sessions cannot call global MCP tools.
-- **`afk-loop` turns off the ask-the-user tool (2026-11-21).** Why: nobody is there to answer.
+## What replaced it, and how it did
 
-## This repo
-- **Finished `docs/work/` folders are deleted (2026-12-23).** Why: they were two thirds of the repo, and no skill reads a finished one. Gives up: an old review takes a `git log` to find.
-- **Tests that share a setup share a file (2026-12-23).** 27 test scripts for `/direct` became 6, on one helper (`lib-fixture.sh`), and `test/lint-skill-paths.sh` took over checking that the files a skill names exist. Dropped with no replacement: the run without `flock`, the 246-character limit on `/final-review`'s description, the check that `/retro`'s first step names its script, and `test/run-all.sh`'s demand for pytest.
-- **Scripts and tests run on macOS and Linux (2026-11-28).** Why: 4 of 27 test scripts failed on Linux. Every cause sat in the tests, mostly the macOS form of `sed -i`, which `test/lint-portable.sh` now refuses. A `SKIP` line counts as a failure, so a missing tool cannot look like a pass.
-- **`install.sh` removes dead links that point into this checkout, and no others (2026-11-28).** Why: a deleted skill would otherwise leave a dead command.
+- **`/align` instead of `/grill-me`.** On three features whose later bugs the author had not seen, its plans raised 46% of the problems that came out later, against 32% for `/grill-me` and 31% with no skill (9 plans each, two blind graders). On two features the author did know, `/grill-me` was ahead, 79% to 71%. The skill is about two thirds of the length, and it asks as few questions (1.5, against 4.1 with no skill).
+- **`/align` has no limit on questions.** The first draft stopped at three, a number carried over from `/grill-me`. It made no real difference to how many were asked: an open request got 2 or 3 questions with it (5 plans) and 3 without it (4 plans), and a small one got 0 or 1 with it and 1 without it (3 plans each). The plans without the limit were counted, not graded. Probably the rule to ask only what the owner could decide differently is what keeps the list short.
+- **One session builds, then fresh reviewers try to break it.** Tested by rebuilding two shipped features from a plain request.
 
-## Tried and dropped
-- **One file per ticket (`/slice`, then `/build`), dropped 2026-12-01.** It wrote 1,913 lines of planning where 56 did the job, and the tests were about as strong (4 replays).
-- **Breaking the code once per criterion to test its test, dropped 2026-12-11.** In a replay of 12 past tickets (2026-11-09) it caught 0 of 4 tests that could never fail. A second reviewer, asked only about test quality, caught 3 of 4 for about the same cost. That reviewer was dropped on 2026-12-11 too, when `/direct` went back to building in one session.
-- **Grading each criterion's test again in the final review, dropped 2026-12-10.** It repeated work the build had just done.
-- **Scripts that flag copied test code, dropped 2026-12-11** to make the build lighter.
-- **Tests that pin the wording of a prompt or skill, dropped 2026-12-01.** Every rewording cost an edit, and they caught nothing a user would notice.
+  | | Old workflow, as shipped | Plain build and one review | Plain build and the new `/final-review` |
+  |---|---|---|---|
+  | Deliberate breaks the tests catch, small / medium feature | 95% / 96% | 83% / 77% | 92% / 91% |
+  | Known bugs still there, same checks on every version, small / medium feature | 5 / 6 | 3 / 5 | 3 / 2 |
+  | Of those, ways to charge for the wrong people (medium feature) | 1 | 2 | 1 |
 
-## Still to measure
-- Next 2 app features after 2026-12-11: test lines per code line (target under 3.5), cost per criterion against $1.64, and review rounds that change no product line.
-- Next 5 app features after 2026-12-11: bugs found after the final review passed (manual check, PR review, CI, or a `fix(<feature>)` commit within 14 days of the merge), against the 4 features before it.
-- Next 2 parallel builds after 2026-12-14: time and cost per criterion against solo builds.
-- The final review's bug hunt: findings fixed against noise over 3 features (set 2026-11-19, no result recorded).
-- Late January 2027: if "Reuse before you write" has changed nothing, delete it. If hand-written copies keep appearing, have `/final-review` list them under PR notes.
+  Read it as "no worse", not "better". The bug list was built from hunts on the first two columns, which favours the third. One blind hunt on the third found 6 more bugs a user could hit, 5 minor and 1 medium, and two came from the review's own fixes. Those 6 were not run on the other versions. It was one rebuild per feature, the test gaps are within noise, the build prompts already held choices the old planning had made, and `/align`, building and reviewing were tested apart, never as one run. The new flow took 82 and 130 minutes from request to reviewed branch. Shipped features of about that size took 75 to 330, so it is simpler, not proven faster.
+
+- **Two reviewers for money, permissions or saved data.** One reviewer missed both ways to charge for the wrong people on the medium feature. Two found one of them. Every version missed the other: an old copy of the page, kept open in another app. Gives up: time. The two reviews took 65 and 84 of those minutes, and were trimmed afterwards without a new run.
+- **Work is committed before the review, and compared with origin's copy of the base.** The first draft skipped both, and its own review caught it: the product repo's local base was 583 commits old.
+- **Reviewers name their model and run in the foreground.** The default model for subagents is a smaller one, and a session that ended early lost its reviewers' reports.
+
+## Tested, not added
+
+- **A design principles file and a project goals file.** Agents had to predict 35 real past choices of the owner. Averaged over 6 runs each, they got 78% right with nothing, 75% with ten principles written from older decisions, and 72% with principles and goals. Another project measured the same: 152 of 174 with and without. The principles were drafted by an agent in half an hour, not shaped by the owner. Taking out one line gave 80%, and so did taking out a different line, with single choices flipping from 0 of 6 to 6 of 6 on edits that had nothing to do with them. So differences this small are noise: the test shows no gain and no loss. It also only measured guessing past choices, not the quality of what gets built. `CLAUDE.md` already holds the principles and loads in every session, so a skill would be a second place for the same rules. Two of the owner's went in there: fix only reproduced bugs that are common or devastating, and delete bloat. The owner dropped both skills.
+
+## Still in force from before
+
+- **The author of a change never reviews it.** Fresh reviewers get the brief and the diff, not the author's reasoning.
+- **Skills, prompts and `CLAUDE.md` are product code**, because they steer what agents do.
+- **`/pr` opens a draft with no preview.** The owner reviews on GitHub.
+- **Reuse before you write.** An agent once hand-wrote 50 lines of caching in an app that already had it.
+- **Tests that pin wording, or that a removed thing stays removed, are not written.** They cost an edit on every change and caught nothing.
+
+## Look again
+
+- After the next 5 features: bugs fixed within 14 days of merging. Before the rewrite it was 17 of 37 features. Also time from the yes to the draft PR.
+- If plans still miss page size limits and redirects, which `/align` missed in every run, add an example.

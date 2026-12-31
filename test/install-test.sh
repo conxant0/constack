@@ -38,15 +38,15 @@ h=$d/own; mkdir -p "$h/.claude"; echo "# mine" > "$h/.claude/CLAUDE.md"; echo '{
 grep -qF "add this line at the top so it loads constack's rules: @$repo/CLAUDE.md" <<<"$out" || f "own: no import instruction: $out"
 
 # an existing skill folder is left alone, reported, exit 1 with a Fix
-h=$d/conflict; mkdir -p "$h/.claude/skills/spec"; echo old > "$h/.claude/skills/spec/SKILL.md"; run "$h"
+h=$d/conflict; mkdir -p "$h/.claude/skills/align"; echo old > "$h/.claude/skills/align/SKILL.md"; run "$h"
 [ $rc = 1 ] || f "conflict: exit $rc, want 1"
 grep -qF "Fix: re-run as ./install.sh --replace" <<<"$out" || f "conflict: no Fix line: $out"
-[ "$(cat "$h/.claude/skills/spec/SKILL.md")" = old ] || f "conflict: existing skill touched"
+[ "$(cat "$h/.claude/skills/align/SKILL.md")" = old ] || f "conflict: existing skill touched"
 
 # --replace backs it up, then links
 run "$h" --replace; [ $rc = 0 ] || f "replace: exit $rc: $out"
-[ "$(readlink "$h/.claude/skills/spec")" = "$repo/skills/spec" ] || f "replace: spec not linked"
-ls "$h"/.claude/backups/constack-*/skills/spec/SKILL.md >/dev/null 2>&1 || f "replace: no backup of the old skill"
+[ "$(readlink "$h/.claude/skills/align")" = "$repo/skills/align" ] || f "replace: align not linked"
+ls "$h"/.claude/backups/constack-*/skills/align/SKILL.md >/dev/null 2>&1 || f "replace: no backup of the old skill"
 
 h=$d/prune; mkdir -p "$h/.claude/skills" "$h/.claude/hooks"
 ln -s "$repo/skills/no-such-skill" "$h/.claude/skills/no-such-skill"
@@ -67,10 +67,10 @@ run "$h"
 grep -q '^pruned' <<<"$out" && f "keep: pruned something: $out"
 
 # every script that starts with #! is executable after an install, even when a copy lost its modes
-src=$d/copy; mkdir -p "$src/skills/direct" "$d/modes"
+src=$d/copy; mkdir -p "$src" "$d/modes"
 cp "$repo/install.sh" "$repo/settings.example.json" "$src/"
-cp -R "$repo/skills/direct/scripts" "$src/skills/direct/"; cp -R "$repo/hooks" "$src/"
-scripts=$(grep -lE '^#!' "$src"/skills/direct/scripts/* "$src"/hooks/* 2>/dev/null); chmod -x $scripts
+cp -R "$repo/hooks" "$repo/skills" "$src/"
+scripts=$(grep -lE '^#!' "$src"/hooks/* 2>/dev/null); chmod -x $scripts
 HOME=$d/modes bash "$src/install.sh" >/dev/null 2>&1
 for p in $scripts; do [ -x "$p" ] || f "modes: ${p#"$src/"} is not executable after install.sh"; done
 

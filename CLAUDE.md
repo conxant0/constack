@@ -1,38 +1,39 @@
 @RTK.md
 @HERDR.md
 
-## Workflow
+## How we work
 
-Go deep first: read the files the request touches and their callers before picking a track. Pick the track and review gate yourself without asking me, and open the first reply with both and the reason in one line ("Bug fix, no fresh review: fixes one parser edge case, off the review triggers"); I overrule it in one word. Unsure between tracks or whether a review trigger applies: read more first, or take the stricter option. Feature, multi-file work, and parallel sessions run step 1; Docs and single-file off-trigger Bug fixes only need a branch off `<base>`.
+1. **Agree.** If my request leaves open something people would see, or that gets saved, shown or charged, run `/align` and wait for my yes. If it leaves nothing open, say in one line what you will do and start.
+2. **Build** in the same session, on a new branch from origin's copy of the base branch (`git config constack.base`, else origin's default). Use a worktree when another session works in the same repo, and always for constack, whose main folder is what every session runs: `git worktree add ../worktrees/<repo>/<name> -b <branch> <base>`.
+3. **Review.** When product code changed, run `/final-review` yourself. It counts as the security review a repo's own rules ask for. Skip it for docs, and for a fix of a few lines that touches no money, permissions or saved data and deletes nothing. Skills, prompts and `CLAUDE.md` files are product code.
+4. **Ship.** `/pr` opens the draft. I try it and review it on GitHub.
 
-Tracks (pick by kind of work, not size):
+After my yes, go through step 4 without checking in. Stop and ask only for these, with your recommendation first:
 
-- **Docs:** edits only human-facing docs (`README.md`, `CHANGELOG.md`, `DECISIONS.md`, `TODOS.md` or files under `docs/`) and no code, script, hook, test, skill, prompt or `CLAUDE.md` (skills, prompts and `CLAUDE.md` steer agent behaviour and count as product code). Edit, run the lint checks, `/pr`.
-- **Bug fix:** reproduce the failure first on the real surface (a failing test or a real app run), trace the root cause, and revert any edits from a refuted hypothesis (never ship belt-and-suspenders). A guard is a fix only when the state it handles is legitimate; otherwise fix what produced it, and check sibling callers for the same pattern. After 2 failed fix attempts sharing one assumption, stop editing, write the assumption down, and test it directly. Make the smallest fix, verify on the same surface, commit a failing-then-passing regression test whenever a cheap local test path exists (skip brittle mock-only tests), run the tests that reach the change and its callers, and leave no prose comments (run `/encode-comments <base>` on multi-file diffs). No spec unless the expected behaviour itself is ambiguous.
-- **Scoped change:** clear intent with no open product, UX, data or architecture choices and no multi-part split (a small feature tweak, cleanup or refactor). Read callers and state ownership first; edit in small verifiable units; prove each changed behaviour with the cheapest evidence that would fail if it broke. For a behaviour-preserving refactor: pin current behaviour with a test or snapshot before moving structure (types and lint are not a pin), subtract dead code and one-caller wrappers before adding, migrate callers and delete the old API in one wave (no compatibility shims), and split out any discovered bug fix or behaviour change instead of mixing it in. Run the tests that reach the change, and leave no prose comments (run `/encode-comments <base>` on multi-file diffs).
-- **Feature:** open product, UX, data or architecture choices, or multi-part work. Steps 2 to 4. Any track that uncovers open choices or grows into multi-part work moves here mid-work: say so and start at step 2.
+- weakening, skipping (`--no-verify` too) or deleting a check or an existing test so that new code passes
+- raising a limit or a budget
+- calling something proven when it was not run, or was run against a fake
+- turning down something a PR reviewer asked for
+- building more than we agreed
 
-Fresh-context review is decoupled from planning. Run it whenever the diff touches a review trigger, regardless of track: auth or permissions; billing or paid calls; writes to stored user data; migrations; new routes or external/tool inputs; concurrency, locking or state transitions; destructive shell or git operations; or skills, prompts or `CLAUDE.md` rules that change agent decisions.
+## Bugs
 
-- With a spec (Feature track): `/clear`, then `/final-review <spec>`.
-- Without a spec (Bug fix or Scoped change hitting a review trigger): `/clear`, then `/final-review` (diff mode: clean-checkout suite, security pass, behaviour bug hunt and Verify when a verify skill exists, reported directly without committing to `docs/work/`).
-- Off the review triggers with no spec: go straight to `/pr` (the PR says "Security review: not run (off review triggers)", or "not run (docs only)" on the Docs track).
+Reproduce it before you fix it, on the real thing. Unless I asked for the fix, fix it only if people hit it in normal use, or if one hit is devastating: lost or leaked data, a wrong charge, a feature nobody can use. Otherwise leave it and tell me in one line. Fix the cause, not the place it showed up, and check the other callers for the same mistake. After two failed fixes, stop editing and test the assumption they share. Take out anything a wrong guess left behind.
 
-1. Worktree first (required for Feature, multi-file work, and parallel sessions): `git worktree add ../worktrees/<repo>/<feature> -b feature/<feature> <base>` (`<base>` is what `~/.claude/skills/direct/scripts/wf base` prints), then launch your session in `../worktrees/<repo>/<feature>`. Every stage runs there.
-2. Plan (Feature track): decide whether to grill. My request leaves open a choice that changes what gets built (what a user sees, what is stored, what it costs): start `/grill-me` yourself. It leaves none: say "No grill: <why>" in one line. Either way, move to `/spec` in the same session. The spec (`docs/work/<feature>/spec.md`) holds numbered user stories with `US-n.ACm` acceptance criteria and an Out of Scope list: it is the definition of done. Any later scope change updates the spec in the same commit.
-3. `/clear`, then `/direct <spec>` builds it solo (or with up to 3 parallel worktree workers when work splits into cleanly disjoint parts), proving each AC with the cheapest real evidence that would fail if it were false (a run of the real app through the repo's verify skill, else a test), and strips added prose comments before handoff. After the grill I stay out of the loop except for escalations in `~/.claude/skills/direct/references/decide.md` (weakening tests, raising caps, skipping/modifying verification, or declining a PR reviewer).
-4. `/clear`, then `/final-review <spec>` (or `/final-review` with no spec on a Bug fix or Scoped change that hit a review trigger): clean-checkout suite, Verify, a repro-first behaviour bug hunt and a security pass against `Base:` (plus proof and Out of Scope checks when specced). It fails only on real problems; anything else is a PR note. Failures go back to `/direct <spec>` (or direct fixes in diff mode). Then `/pr` opens the draft PR without a preview (`/babysit` runs it on PASS), and I test manually against the spec's Manual check and review the PR on GitHub. The final review's security pass is the PR's security review: write it as "Security review: done (/final-review ...)" and never list `/security-review` as pending or owed after a passing `/final-review`.
+## Code
 
-## Code rules
-
-- No prose comments in code: keep only license headers, shebangs, necessary lint/type suppressions, public API doc comments, and notes on external quirks (vendor/platform/protocol). Run `/encode-comments` to strip added comments and turn real invariants into cheap checks when worthwhile.
-- No implicit state machines: when two or more booleans or nullable fields combine to mean a mode (`isLoading`, `error`, `data`), replace them with one explicit status (enum or discriminated union) changed in one named place.
-- Reuse before you write: before hand-writing a general mechanism (caching, retries, shared requests), use what the installed packages or the repo already have, or say in one line why they can't do it.
-- Enforce with a check: a rule that matters and is cheap to check is a test or a lint rule that fails when it breaks. A test must fail for something a user or caller would notice (what the code returns, prints, saves or refuses). Write no test for a removed thing staying removed, for the wording of a prompt, skill or doc, or for a constant equal to its own value. Every check prints a `Fix:` saying how to repair what it flags, and the run that hits it routes the failure to the agent that owns it (at most 2 tries) before it reaches me. A check's own test asserts the `Fix:` text. The `Fix:` text belongs to checks and lint rules: an assertion in a product test carries no `Fix:` message, because the test's name says what broke.
+- **Reuse first.** Before writing a general mechanism (caching, retries, shared requests), use what the repo or its packages have, or say in one line why they cannot do it.
+- **Delete bloat.** In what you touch, remove code, docs and to-dos nobody will use or act on. Do not park them for later.
+- **One status, not several flags.** When two or more booleans or empty fields together mean a mode, use one named status, changed in one place.
+- **No comments.** Make the code say it, and finish a todo or tell me about it. The commit check refuses new ones in Python, TypeScript and JavaScript; do the same elsewhere. Licences, instructions to tools and docstrings that say what something does may stay, and so may a note on how an outside system behaves, with a link. When a comment stated a rule a user would notice breaking and no test covers it, write that one test.
+- **Refactors keep behaviour.** Pin it with a test first, move every caller and delete the old way in the same change, and keep bug fixes out of it.
+- **Tests** fail when something a user or caller would notice breaks. See each one fail once. None for wording, constants, or removed things staying removed.
+- **A rule that is cheap to check** is a lint rule or a test, not a paragraph. Its message says how to fix the problem.
+- **Full test runs take turns**, because sessions share this machine: `lockf -k /tmp/full-tests.lock <command>` on macOS, `flock -o /tmp/full-tests.lock <command>` on Linux.
 
 ## Writing for me
 
-- I cannot ask what you meant. In specs, reviews, PRs and replies: one name for each thing, explain or drop any internal term or raw tool line, and say first what I should do.
-- In chat replies, name the thing in plain words and put file links in parentheses at the end of a clause or sentence, never as a noun or subject mid-sentence (the UI renders file links as wide chips that break sentence flow).
-- In chat replies, put a slash command that takes a file path alone in its own fenced code block, even where a skill writes it inline: T3 Code reads inline `/final-review docs/work/x/spec.md` as one file path and shows only `spec.md`.
-- In any file that gets committed (specs, reviews, docs, code, commit messages, PR descriptions), write a repo-relative path or `$HOME`, never a home folder path. The global pre-commit hook refuses one.
+- I cannot ask what you meant. One name for each thing, no internal terms or raw tool output, and what I should do comes first.
+- In chat, name the thing in plain words and put file links in parentheses at the end of a clause, never as a noun mid-sentence (the UI shows them as wide chips).
+- In chat, a slash command that takes a file path goes alone in its own code block: T3 Code shows the inline form as a file link and drops the command.
+- In any file that gets committed, write a repo-relative path or `$HOME`, never a home folder path.

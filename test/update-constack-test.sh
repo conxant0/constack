@@ -33,6 +33,12 @@ mk ok; push_new ok b; run "$d/ok"
 [ "$(git -C "$d/ok" rev-parse HEAD)" = "$(git -C "$d/ok.git" rev-parse main)" ] || f "ok: main not updated"
 [ -e "$d/skillshare-ran" ] || f "ok: skillshare sync did not run"
 
+# a skill in the checkout that is not installed: warned until it is
+mk skills; mkdir -p "$d/skills.src/skills/new"; push_new skills skills/new/SKILL.md; run "$d/skills"
+grep -qF "$d/skills has skills that are not installed: new. Fix: run $d/skills/install.sh." <<<"$(msg)" || f "new skill: no warning: $out"
+mkdir -p "$HOME/.claude/skills"; ln -s "$d/skills/skills/new" "$HOME/.claude/skills/new"; run "$d/skills"
+[ -z "$out" ] || f "installed skill: printed: $out"
+
 # on a feature branch: warned with the branch and a Fix, exit 0
 mk feat; git -C "$d/feat" checkout -q -b feature/x; run "$d/feat"
 [ $rc = 0 ] || f "feat: exit $rc"
