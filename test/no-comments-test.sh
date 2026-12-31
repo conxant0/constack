@@ -29,8 +29,9 @@ passes i.tsx $'// eslint-disable-next-line no-console\nconst u = "https://a.b" +
 passes j.ts $'// The API returns 200 with an error inside.\n// https://example.com/docs/errors\nconst a = 1'
 passes k.py $'# Copyright 2026 Someone\n# Licensed under MIT\nx = 1'
 passes l.md '# A heading'
-passes m.tsx $'const a = <code>// hi</code>\nconst b = <p>src/*.ts</p>'
+passes m.tsx $'const a = <code>// hi</code>\nconst b = <p>src/*.ts and */</p>'
 passes n.py 'x = f()  # pyright: ignore'
+blocked q.js $'// global state shared by every request\nlet a = 1'
 blocked o.jsx $'const a = [<B c={1} />, // home\n]'
 blocked p.mjs $'const a = `${b ? `x` : {c: 1}.c}` // why'
 passes routeTree.gen.ts '// made by a tool'
@@ -39,7 +40,11 @@ printf '# old\nx = 1\n' > old.py; git add -A; git commit -q --no-verify -m old
 passes old.py $'# old\nx = 2'
 printf 'x = 1  # beside\n' > near.py; git add -A; git commit -q --no-verify -m near
 passes near.py 'x = 2  # beside'
-printf 'x = 2\n' > old.py; passes h.py $'def g():\n    # old\n    return 2'
+printf '/**\n * Adds two\n * numbers.\n */\nfunction a() {}\n' > doc.js; git add -A; git commit -q --no-verify -m doc
+passes doc.js $'  /**\n   * Adds two\n   * numbers.\n   */\n  function a() {}'
+passes doc.js $'  /**\n   * Adds two\n   * integers.\n   */\n  function a() {}'
+blocked doc.js $'  /**\n   * Adds two\n   * whole numbers.\n   * Todo: floats.\n   */\n  function a() {}'
+printf 'x = 2\n' > old.py; passes taken.py $'def g():\n    # old\n    return 2'
 
 printf 'x = 1\n' > part.py; git add part.py; printf '# not staged\nx = 1\n' > part.py
 out=$(git commit -q -m part 2>&1) || f "a comment that is not in the commit blocked it: $out"
