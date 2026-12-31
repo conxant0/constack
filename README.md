@@ -21,7 +21,7 @@ git clone <this repo> && cd constack && ./install.sh
 
 It links the skills, hooks and status line into `~/.claude`, so `git pull` here updates them. Run it again when a skill is added. It never changes a `CLAUDE.md` or `settings.json` you already have: it prints the one import line to add, and you merge `settings.example.json` by hand. Other things already there are left alone too (`--replace` moves them to `~/.claude/backups/` first). Each session start pulls this checkout, so change constack in a worktree, never in this folder.
 
-Needs `git`, `gh` and `node` (status line). Optional: [rtk](https://github.com/rtk-ai/rtk), herdr (`HERDR.md`).
+Needs `git`, `gh`, `jq` (hooks) and `node` (status line). Optional: [rtk](https://github.com/rtk-ai/rtk), herdr (`HERDR.md`).
 
 - **Base branch:** `git config constack.base <branch>` in a repo, else origin's default branch.
 - **Private PR rules:** `/pr` also follows `~/.claude/checks/pr.md` when it exists.

@@ -2,7 +2,8 @@
 # SessionStart: remove worktrees whose branch has a PR merged into the repo's base
 # (git config constack.base, else origin/HEAD).
 # `git worktree remove` without --force refuses a worktree with uncommitted or
-# untracked files, so unsaved work is never deleted; those are reported instead.
+# untracked files; those are reported instead. Git-ignored files (.env, local
+# databases) go with the worktree.
 # DRY_RUN=1 lists what would go without removing anything.
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 git remote get-url origin 2>/dev/null | grep -q github.com || exit 0
