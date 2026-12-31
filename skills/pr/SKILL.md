@@ -6,7 +6,7 @@ argument-hint: "[base branch]"
 
 # /pr
 
-1. **Check.** Stop on the base branch or with uncommitted changes. The base is the argument, else `git config constack.base`, else origin's default branch. Follow `~/.claude/checks/pr.md` too when it exists.
+1. **Check.** Stop on the base branch or with uncommitted changes. The base is the argument, else `git config constack.base`, else origin's default branch. Fetch, and compare against origin's copy of it. Follow `~/.claude/checks/pr.md` too when it exists.
 2. **Read the whole diff** and describe what it does now, not what was planned.
 3. **Write it.** Title: `type(scope): summary`. Body, leaving out what does not apply:
    - **What this does:** two or three plain sentences. The problem before, and what changes.

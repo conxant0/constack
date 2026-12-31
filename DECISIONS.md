@@ -16,11 +16,11 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
 - **The clean checkout test run.** In 33 paired runs it never found a failure caused by the environment. Full runs still take turns, now with the system's own lock command, because runs did wait for each other (4 of 9 in the product repo).
 - **Unattended runs (`/babysit`, `afk-loop`).** Building, reviewing and opening the PR now happen in one session, so nothing has to carry work between sessions.
 - **`/encode-comments`, `/retro`, and the `gh` helper of `/resolve`.** The first is a rule in `CLAUDE.md`. The second was never used in 45 days. The third's special features were never needed.
-- **The commit check for home folder paths.** It fired three times outside its own development, each time on a scratch copy. The private leak guard still covers this repo.
+- **The commit check for home folder paths.** It fired three times outside its own development, each time on a scratch copy. Gives up: a Linux home folder path is no longer refused here. The private leak guard still refuses Mac ones.
 
 ## What replaced it, and how it did
 
-- **`/align` instead of `/grill-me`.** On three features whose later bugs the author had not seen, its plans raised 46% of the problems that came out later, against 32% for `/grill-me` and 31% with no skill (9 plans each, two blind graders). On two features the author did know, `/grill-me` was ahead, 79% to 71%. It is half the length, and it asks as few questions (1.5, against 4.1 with no skill).
+- **`/align` instead of `/grill-me`.** On three features whose later bugs the author had not seen, its plans raised 46% of the problems that came out later, against 32% for `/grill-me` and 31% with no skill (9 plans each, two blind graders). On two features the author did know, `/grill-me` was ahead, 79% to 71%. The skill is about two thirds of the length, and it asks as few questions (1.5, against 4.1 with no skill).
 - **One session builds, then fresh reviewers try to break it.** Tested by rebuilding two shipped features from a plain request.
 
   | | Old workflow, as shipped | Plain build and one review | Plain build and the new `/final-review` |
@@ -32,11 +32,12 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
   Read it as "no worse", not "better": one rebuild per feature, the gaps are within noise, and the review's own fixes brought two of the bugs left. The new flow took 82 and 130 minutes from request to reviewed branch. Shipped features of about that size took 75 to 330, so it is simpler, not proven faster.
 
 - **Two reviewers for money, permissions or saved data.** One reviewer missed both ways to charge for the wrong people on the medium feature. Two found one of them. Every version missed the other: an old copy of the page, kept open in another app. Gives up: time. The two reviews took 65 and 84 of those minutes, and were trimmed afterwards without a new run.
+- **Work is committed before the review, and compared with origin's copy of the base.** The first draft skipped both, and its own review caught it: the product repo's local base was 583 commits old.
 - **Reviewers name their model and run in the foreground.** The default model for subagents is a smaller one, and a session that ended early lost its reviewers' reports.
 
 ## Tested and not adopted
 
-- **A design principles file and a project goals file.** Agents had to predict 35 real past choices of the owner. They got 78% right with nothing, 75% with ten principles written from older decisions, and 72% with principles and goals. Another project measured the same: 152 of 174 with and without. Try again when a principle exists that agents get wrong without it.
+- **A design principles file and a project goals file.** Agents had to predict 35 real past choices of the owner. Averaged over 6 runs each, they got 78% right with nothing, 75% with ten principles written from older decisions, and 72% with principles and goals. Another project measured the same: 152 of 174 with and without. Try again when a principle exists that agents get wrong without it.
 
 ## Still in force from before
 

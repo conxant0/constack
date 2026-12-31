@@ -1,7 +1,8 @@
 #!/bin/bash
 # SessionStart: pull each constack checkout, sync skillshare, then warn when a checkout is not on its
 # default branch or does not match origin's copy of it. Every session reads its skills from these
-# folders, so either case means sessions run something other than the merged workflow.
+# folders, so either case means sessions run something other than the merged workflow. Also warns about a skill
+# that is in a checkout but not installed.
 # CONSTACK_REPOS: colon-separated checkouts (default ~/Developer/constack:~/Developer/constack-ff).
 IFS=: read -r -a repos <<<"${CONSTACK_REPOS:-$HOME/Developer/constack:$HOME/Developer/constack-ff}"
 to=; command -v timeout >/dev/null && to="timeout 12" # stock macOS has no timeout; the hook has 20s
@@ -20,6 +21,8 @@ msg=
 for i in "${!repos[@]}"; do
   r=${repos[$i]}
   git -C "$r" rev-parse --git-dir >/dev/null 2>&1 || continue
+  new=; for s in "$r"/skills/*/SKILL.md; do n=$(basename "$(dirname "$s")"); [ -f "$s" ] && [ ! -e "$HOME/.claude/skills/$n" ] && new="$new $n"; done
+  [ -z "$new" ] || msg="$msg$r has skills that are not installed:$new. Fix: run $r/install.sh. "
   want=$(git -C "$r" symbolic-ref -q --short refs/remotes/origin/HEAD); want=${want#origin/}; want=${want:-main}
   have=$(git -C "$r" symbolic-ref -q --short HEAD) || have=
   if [ "$have" != "$want" ]; then

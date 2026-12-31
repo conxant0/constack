@@ -19,7 +19,7 @@ Also here: `/resolve` works through PR review comments, `/empirical-research` te
 git clone <this repo> && cd constack && ./install.sh
 ```
 
-It links the skills, hooks and status line into `~/.claude`, so `git pull` here updates them. Run it again when a skill is added. It adds one import line to your `~/.claude/CLAUDE.md`, copies `settings.json` only when you have none, and leaves anything already there alone (`--replace` moves it to `~/.claude/backups/` first). Each session start pulls this checkout, so change constack in a worktree, never in this folder.
+It links the skills, hooks and status line into `~/.claude`, so `git pull` here updates them. Run it again when a skill is added. It never changes a `CLAUDE.md` or `settings.json` you already have: it prints the one import line to add, and you merge `settings.example.json` by hand. Other things already there are left alone too (`--replace` moves them to `~/.claude/backups/` first). Each session start pulls this checkout, so change constack in a worktree, never in this folder.
 
 Needs `git`, `gh` and `node` (status line). Optional: [rtk](https://github.com/rtk-ai/rtk), herdr (`HERDR.md`).
 
