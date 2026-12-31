@@ -25,6 +25,7 @@ Needs `git`, `gh`, `jq` (hooks), `python3` (comment check) and `node` (status li
 
 - **Base branch:** `git config constack.base <branch>` in a repo, else origin's default branch.
 - **Private PR rules:** `/pr` also follows `~/.claude/checks/pr.md` when it exists.
+- **Repos with their own `core.hooksPath`** (husky does this) skip these git hooks. Unset it there and link the repo's hooks from `.git/hooks` instead.
 - **Tests:** `test/run-all.sh`.
 
 `DECISIONS.md` says why it is this small, with the numbers.

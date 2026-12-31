@@ -11,8 +11,9 @@ if [ "$name" = commit-msg ] && grep -qiE '^co-authored-by:.*(claude|anthropic)' 
 fi
 
 if [ "$name" = pre-commit ]; then
-  if command -v python3 >/dev/null; then "$(dirname "$0")/../no-comments.py" || exit 1
-  else echo "pre-commit: comments were not checked, python3 is missing. Fix: install python3." >&2; fi
+  python3 -I "$(dirname "$0")/../no-comments.py"; rc=$?
+  [ $rc = 3 ] && exit 1
+  [ $rc = 0 ] || echo "pre-commit: comments were not checked. Fix: repair python3 or no-comments.py, the error is above." >&2
 fi
 
 own=$(git rev-parse --git-common-dir 2>/dev/null)/hooks/$name

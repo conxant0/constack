@@ -29,14 +29,30 @@ passes i.tsx $'// eslint-disable-next-line no-console\nconst u = "https://a.b" +
 passes j.ts $'// The API returns 200 with an error inside.\n// https://example.com/docs/errors\nconst a = 1'
 passes k.py $'# Copyright 2026 Someone\n# Licensed under MIT\nx = 1'
 passes l.md '# A heading'
+passes m.tsx $'const a = <code>// hi</code>\nconst b = <p>src/*.ts</p>'
+passes n.py 'x = f()  # pyright: ignore'
+blocked o.jsx $'const a = [<B c={1} />, // home\n]'
+blocked p.mjs $'const a = `${b ? `x` : {c: 1}.c}` // why'
 passes routeTree.gen.ts '// made by a tool'
 
 printf '# old\nx = 1\n' > old.py; git add -A; git commit -q --no-verify -m old
 passes old.py $'# old\nx = 2'
+printf 'x = 1  # beside\n' > near.py; git add -A; git commit -q --no-verify -m near
+passes near.py 'x = 2  # beside'
 printf 'x = 2\n' > old.py; passes h.py $'def g():\n    # old\n    return 2'
+
+printf 'x = 1\n' > part.py; git add part.py; printf '# not staged\nx = 1\n' > part.py
+out=$(git commit -q -m part 2>&1) || f "a comment that is not in the commit blocked it: $out"
+git checkout -q part.py
 
 git checkout -q -b theirs; printf '# theirs\nz = 1\n' > t.py; echo theirs > l.md; git add -A; git commit -q --no-verify -m theirs
 git checkout -q main; echo mine > l.md; git commit -qam mine
 git merge -q theirs >/dev/null 2>&1; echo both > l.md; git add -A
 out=$(git commit -q --no-edit 2>&1) || f "a merge that brings someone else's comment was blocked: $out"
+git checkout -q -b squash main~1; git merge -q --squash theirs >/dev/null 2>&1; git add -A
+out=$(git commit -q -m squash 2>&1) || f "a squash that brings someone else's comment was blocked: $out"
+
+printf '#!/bin/sh\nexit 127\n' > "$d/python3"; chmod +x "$d/python3"; echo a >> l.md; git add -A
+out=$(PATH=$d:$PATH git commit -q -m x 2>&1) || f "a broken python3 stopped the commit: $out"
+grep -q 'were not checked. Fix:' <<<"$out" || f "a broken python3 was not reported: $out"
 exit $fail
