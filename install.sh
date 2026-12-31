@@ -3,7 +3,7 @@
 #   skills/<name>, statusline.js, hooks/<file>  -> symlinks into this checkout
 #   CLAUDE.md                                   -> your ~/.claude/CLAUDE.md imports ours (@<path>), so your own rules stay
 #   settings.json                               -> copied from settings.example.json when missing, else merge by hand
-#   git config --global core.hooksPath          -> git-hooks/ (blocks Claude Co-Authored-By lines and staged home folder paths, then runs each repo's own hooks)
+#   git config --global core.hooksPath          -> git-hooks/ (blocks Claude Co-Authored-By lines, then runs each repo's own hooks)
 # A path that already exists and is not our link is left alone and reported (exit 1). --replace moves each one to
 # ~/.claude/backups/constack-<time>/ first, then links.
 set -u
@@ -27,7 +27,7 @@ for l in "$dst"/skills/* "$dst"/hooks/*; do t=$(readlink "$l") || continue
 for s in "$src"/skills/*/; do link "skills/$(basename "$s")" "$dst/skills/$(basename "$s")"; done
 for h in "$src"/hooks/*; do link "hooks/$(basename "$h")" "$dst/hooks/$(basename "$h")"; done
 link statusline.js "$dst/statusline.js"
-chmod +x "$src"/skills/direct/scripts/{wf,afk-loop,review-lanes,suite} "$src"/hooks/* 2>/dev/null
+chmod +x "$src"/hooks/* 2>/dev/null
 
 import="@$src/CLAUDE.md"
 if [ ! -e "$dst/CLAUDE.md" ]; then printf '%s\n' "$import" > "$dst/CLAUDE.md"; echo "added  $dst/CLAUDE.md (imports $src/CLAUDE.md)"
