@@ -35,7 +35,7 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
 
   Read it as "no worse", not "better". The bug list was built from hunts on the first two columns, which favours the third. One blind hunt on the third found 6 more bugs a user could hit, 5 minor and 1 medium, and two came from the review's own fixes. Those 6 were not run on the other versions. It was one rebuild per feature, the test gaps are within noise, the build prompts already held choices the old planning had made, and `/align`, building and reviewing were tested apart, never as one run. The new flow took 82 and 130 minutes from request to reviewed branch. Shipped features of about that size took 75 to 330, so it is simpler, not proven faster.
 
-- **One session builds, and shares the work with subagents when it really splits.** Tested on 2027-01-01 by building two shipped features again, two builds per way, all on the same model. Blind agents found the bugs, and the same checks ran on every build, before and after `/final-review`.
+- **The building session chooses whether to use subagents.** Tested on 2027-01-01 by building two shipped features again, two builds per way, all on the same model. Blind agents found the bugs, and the same checks ran on every build, before and after `/final-review`.
 
   | Average of two builds | One session, small / large feature | Main agent writes no code, subagents do, small / large feature |
   |---|---|---|
@@ -44,7 +44,7 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
   | Bugs before the review | 5.5 / 2.0 | 2.0 / 0.5 |
   | Bugs after the review | 3.5 / 1.5 | 2.0 / 0.5 |
 
-  By the rule set beforehand, subagents won on bugs for the small feature. For the large one they won before the review, only just, and no longer after it. The owner kept one session anyway: 11 of the 12 different bugs were minor wording in help texts and messages, and the only wrong number came from a subagent build. Subagents were slower because nobody split the code: in all four builds one subagent wrote all of it, after 3 to 6 minutes of instructions. Gives up: one or two fewer wording bugs per feature. The exception, subagents for big parts that do not depend on each other, is not tested. Neither feature split that way.
+  By the rule set beforehand, subagents won on bugs for the small feature. For the large one they won before the review, only just, and no longer after it. The owner did not make subagents the rule: 11 of the 12 different bugs were minor wording in help texts and messages, and the only wrong number came from a subagent build. Subagents were slower because nobody split the code: in all four builds one subagent wrote all of it, after 3 to 6 minutes of instructions. So neither way is the default. The session picks what is fastest with the fewest bugs, and can change course, because how the work splits often shows only once it is in the code. Letting it choose is not tested.
 
 - **Two reviewers for money, permissions or saved data.** One reviewer missed both ways to charge for the wrong people on the medium feature. Two found one of them. Every version missed the other: an old copy of the page, kept open in another app. Gives up: time. The two reviews took 65 and 84 of those minutes, and were trimmed afterwards without a new run.
 - **Work is committed before the review, and compared with origin's copy of the base.** The first draft skipped both, and its own review caught it: the product repo's local base was 583 commits old.
@@ -65,5 +65,5 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
 ## Look again
 
 - After the next 5 features: bugs fixed within 14 days of merging. Before the rewrite it was 17 of 37 features. Also time from the yes to the draft PR.
-- The first time a build uses subagents: was it faster than one session would have been, and did the parts fit together? If not, take the exception out.
+- The first builds that use subagents: were they faster than one session would have been, and did the parts fit together? If not, go back to one session.
 - If plans still miss page size limits and redirects, which `/align` missed in every run, add an example.
