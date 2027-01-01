@@ -35,7 +35,7 @@ Why this repo is the way it is. The log before the 2026-12-31 rewrite, with ever
 
   Read it as "no worse", not "better". The bug list was built from hunts on the first two columns, which favours the third. One blind hunt on the third found 6 more bugs a user could hit, 5 minor and 1 medium, and two came from the review's own fixes. Those 6 were not run on the other versions. It was one rebuild per feature, the test gaps are within noise, the build prompts already held choices the old planning had made, and `/align`, building and reviewing were tested apart, never as one run. The new flow took 82 and 130 minutes from request to reviewed branch. Shipped features of about that size took 75 to 330, so it is simpler, not proven faster.
 
-- **The session writes the code itself, unless the work really splits.** Tested on 2027-01-01 by building two shipped features again, two builds per way, all on the same model. Blind agents found the bugs, and the same checks ran on every build, before and after `/final-review`.
+- **One session builds, and shares the work with subagents when it really splits.** Tested on 2027-01-01 by building two shipped features again, two builds per way, all on the same model. Blind agents found the bugs, and the same checks ran on every build, before and after `/final-review`.
 
   | Average of two builds | One session, small / large feature | Main agent writes no code, subagents do, small / large feature |
   |---|---|---|
