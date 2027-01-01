@@ -5,7 +5,7 @@ A small way of working with coding agents: agree on what to build, let the agent
 | Step | Command | What it leaves |
 |---|---|---|
 | 1. Agree | `/align` | A short brief in the chat, after your yes |
-| 2. Build | none, the same session carries on | Code and tests |
+| 2. Build | none, the same session carries on, with subagents only for big parts that do not depend on each other | Code and tests |
 | 3. Review | `/final-review` | Proven bugs fixed, each with a test |
 | 4. Ship | `/pr` | A draft PR with the brief and what was checked |
 

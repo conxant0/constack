@@ -4,7 +4,7 @@
 ## How we work
 
 1. **Agree.** If my request leaves open something people would see, or that gets saved, shown or charged, run `/align` and wait for my yes. If it leaves nothing open, say in one line what you will do and start.
-2. **Build** in the same session, on a new branch from origin's copy of the base branch (`git config constack.base`, else origin's default). Use a worktree when another session works in the same repo, and always for constack, whose main folder is what every session runs: `git worktree add ../worktrees/<repo>/<name> -b <branch> <base>`.
+2. **Build** in the same session and write the code yourself, on a new branch from origin's copy of the base branch (`git config constack.base`, else origin's default). Use subagents only when the work has two or more big parts that can be built at the same time without waiting for each other or editing the same files, and give them `model: opus`, not the subagent default. If you would have to explain most of the code to them first, do it yourself. Use a worktree when another session works in the same repo, and always for constack, whose main folder is what every session runs: `git worktree add ../worktrees/<repo>/<name> -b <branch> <base>`.
 3. **Review.** When product code changed, run `/final-review` yourself. It counts as the security review a repo's own rules ask for. Skip it for docs, and for a fix of a few lines that touches no money, permissions or saved data and deletes nothing. Skills, prompts and `CLAUDE.md` files are product code.
 4. **Ship.** `/pr` opens the draft. I try it and review it on GitHub.
 
